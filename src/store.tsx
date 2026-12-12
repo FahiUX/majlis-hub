@@ -60,7 +60,7 @@ export interface AppState {
 }
 
 const initial: AppState = {
-  authed: true,
+  authed: false, // stakeholders sign in themselves (2026-12-13); any phone + any 6-digit code opens Aina's demo account
   userName: 'Aina',
   phone: '+60 12-778 4021',
   email: 'aina.rahman@contoh.my',
@@ -144,13 +144,14 @@ const initial: AppState = {
   featured: [7, 10, 21],
 };
 
-const KEY = 'weev.en.v1';
+/** v2: start signed out; old v1 sessions were auto-signed-in as the demo couple */
+const KEY = 'weev.en.v2';
+/** first visit on this browser: App sends a fresh visitor from Home to the login screen after the splash */
+export const FIRST_VISIT = (() => { try { return !localStorage.getItem(KEY); } catch { return false; } })();
 const load = (): AppState => {
   try {
     const s = localStorage.getItem(KEY);
-    if (s) return { ...initial, ...JSON.parse(s) };
-    // a fresh visitor arriving on an invite link is a guest, never the seeded demo couple (R9 guest privacy)
-    return location.hash.startsWith('#/jemputan') ? { ...initial, authed: false } : initial;
+    return s ? { ...initial, ...JSON.parse(s) } : initial;
   } catch { return initial; }
 };
 
@@ -170,7 +171,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   applyOverlay({ mine: loadReviews(), suspended: s.suspended, hiddenReviews: s.hiddenReviews, removedReels: s.videos.filter(v => v.status === 'removed').map(v => v.id), me: { id: ME_VENDOR, about: s.listing.about, packages: s.listing.packages, blocked: s.listing.blocked, replies: s.listing.replies, gallery: s.listing.gallery, cancelPolicy: s.listing.cancelPolicy } });
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode: demo still works in memory */ } }, [s]);
   const set = useCallback((fn: (s: AppState) => Partial<AppState>) => setS(p => ({ ...p, ...fn(p) })), []);
-  const reset = useCallback(() => setS(initial), []);
+  // reset restores the sample data but keeps you signed in
+  const reset = useCallback(() => setS(p => ({ ...initial, authed: p.authed })), []);
   const toast = useCallback((msg: string, tone: ToastTone = 'ok', action?: ToastAction) => {
     setToast(msg);
     setTone(tone);

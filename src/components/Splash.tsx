@@ -30,7 +30,8 @@ function shouldShow(): boolean {
   } catch {
     /* storage blocked: still show once per load */
   }
-  return !location.hash || location.hash === '#/' || location.hash === '#';
+  // '#home' is the stakeholder link (prototype.html#home)
+  return ['', '#', '#/', '#home', '#/home'].includes(location.hash);
 }
 
 export function Splash() {

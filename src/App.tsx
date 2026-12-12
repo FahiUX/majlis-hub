@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef } from 'react';
 import { CircleCheckBig, Clapperboard, Info, Home, MessageCircle, Search, CalendarHeart } from 'lucide-react';
-import { StoreProvider, useStore } from './store';
-import { nav, useRoute, type Route } from './router';
+import { FIRST_VISIT, StoreProvider, useStore } from './store';
+import { nav, swap, useRoute, type Route } from './router';
 import { Button, EmptyState, cx } from './components/ui';
 import { Splash } from './components/Splash';
 import { tx } from './prefs';
@@ -114,11 +114,16 @@ export function Toast({ desk }: { desk?: boolean }) {
   );
 }
 
+/** once per page load (Shell remounts on a language switch) */
+let sentToLogin = false;
+
 function Shell() {
   const r = useRoute();
   const { s } = useStore();
   const main = useRef<HTMLElement>(null);
   useEffect(() => { main.current?.scrollTo(0, 0); }, [r.path]);
+  // first visit: splash, then the login screen (the stakeholder signs in themselves); Skip still browses as a guest
+  useEffect(() => { if (FIRST_VISIT && !sentToLogin && !s.authed && [undefined, 'home'].includes(r.parts[0])) { sentToLogin = true; swap('/masuk'); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Wave 2 admin console is a desktop web app (1440 baseline), not the phone frame
   if (r.parts[0] === 'admin' && !s.authed) return <div className="w-full h-dvh flex flex-col justify-center bg-kertas"><LoginGate r={r} /></div>;
   if (r.parts[0] === 'admin') return <div className="relative w-full h-dvh flex flex-col bg-kertas"><Fragment key={r.path}><AdminApp r={r} /></Fragment><Toast desk /></div>;
