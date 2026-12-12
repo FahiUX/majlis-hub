@@ -6,7 +6,6 @@ import './splash.css';
  * Uses the exact brand-locked paths from public/brand/weev-wordmark.svg (never redrawn).
  * Plays once per browser session on Home (or anytime with ?splash=1). Tap to skip.
  */
-const KEY = 'weev.splash.v3';
 const AUTO_CLOSE_MS = 2250;
 const EXIT_DURATION_MS = 440;
 
@@ -20,19 +19,11 @@ const W_RIBBON_BORDER_D =
 const W_RIBBON_FILL_D =
   'M1435.0,2991.5C1417.6,2987.6 1406.5,2978.9 1374.1,2944.0C1287.0,2850.4 1228.6,2746.6 1226.2,2681.4C1224.7,2638.2 1248.9,2596.0 1285.5,2578.4C1299.8,2571.4 1301.4,2573.9 1293.2,2590.3C1266.0,2644.8 1299.8,2730.3 1392.2,2840.6C1448.6,2907.9 1476.4,2928.3 1511.9,2928.4C1533.4,2928.5 1533.5,2928.8 1518.2,2947.3C1486.2,2985.8 1463.4,2997.9 1435.0,2991.5Z';
 
-function shouldShow(): boolean {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-  const forced = location.search.includes('splash') || location.hash.includes('splash');
-  if (forced) return true;
-  try {
-    if (sessionStorage.getItem(KEY)) return false;
-    sessionStorage.setItem(KEY, '1');
-  } catch {
-    /* storage blocked: still show once per load */
-  }
-  // '#home' is the stakeholder link (prototype.html#home)
-  return ['', '#', '#/', '#home', '#/home'].includes(location.hash);
-}
+/** plays on every page load / refresh (stakeholder demo, 2026-12-13); skipped for guest invite links and the admin console.
+ *  Computed once per load (StrictMode-safe); `done` stops a replay when the app remounts on a language switch. */
+const SHOW_ON_LOAD = !matchMedia('(prefers-reduced-motion: reduce)').matches && !/^#\/?(jemputan|admin)/.test(location.hash);
+let done = false;
+const shouldShow = () => SHOW_ON_LOAD && !done;
 
 export function Splash() {
   const [show, setShow] = useState(shouldShow);
@@ -48,7 +39,7 @@ export function Splash() {
 
   useEffect(() => {
     if (!leaving) return;
-    const t = setTimeout(() => setShow(false), EXIT_DURATION_MS);
+    const t = setTimeout(() => { done = true; setShow(false); }, EXIT_DURATION_MS);
     return () => clearTimeout(t);
   }, [leaving]);
 
