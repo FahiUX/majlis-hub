@@ -1,5 +1,5 @@
 import { TODAY, addDays } from '../../store';
-import { effective } from '../booking/money';
+import { effective, feeOf } from '../booking/money';
 import type { AuditEntry, Booking, BookingStatus } from '../../data/types';
 
 /** admin console logic: SLA, suspend warning, cancellation flag, CSV, booking timeline, audit entries */
@@ -45,20 +45,30 @@ export function downloadCsv(name: string, rows: (string | number | undefined)[][
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** total collected WEEV booking-fee revenue (paid and not refunded) */
+export const feeRevenue = (bookings: Booking[]) =>
+  bookings.reduce((t, b) => {
+    const f = feeOf(b);
+    return t + (f.paidAt && !f.refundedAt ? f.amount : 0);
+  }, 0);
+
 /** per-booking audit timeline derived from the booking's own dates (no event log in the front-end demo) */
 export function timeline(b: Booking): { at?: string; text: string }[] {
   const st = effective(b);
-  const t: { at?: string; text: string }[] = [{ at: b.createdAt, text: 'Permintaan tempahan dihantar' }];
-  if (b.depositDeadline) t.push({ at: addDays(b.depositDeadline, -30), text: 'Vendor terima · deposit perlu dibayar dalam 30 hari' });
-  for (const p of b.payments) if (p.paidAt) t.push({ at: p.paidAt, text: `${p.label} dibayar` });
-  const firstPaid = b.payments.find(p => p.paidAt)?.paidAt;
-  if (firstPaid && ['confirmed', 'completed', 'reviewed'].includes(st)) t.push({ at: firstPaid, text: 'Disahkan · tarikh dikunci' });
-  if (st === 'expired') t.push({ at: addDays(b.createdAt, 2), text: 'Tamat tempoh · tiada balasan vendor dalam 48 jam' });
-  if (st === 'lapsed') t.push({ at: b.depositDeadline, text: 'Luput · deposit tidak dibayar sebelum tarikh akhir' });
-  if (st === 'completed' || st === 'reviewed') t.push({ at: b.date, text: 'Majlis selesai' });
-  if (st === 'reviewed') t.push({ text: 'Pelanggan menulis ulasan' });
-  if (st === 'declined') t.push({ text: `Ditolak vendor${b.cancelReason ? ': ' + b.cancelReason : ''}` });
-  if (st === 'cancelled') t.push({ text: `Dibatalkan${b.cancelReason ? ': ' + b.cancelReason : ''}` });
+  const fee = feeOf(b);
+  const t: { at?: string; text: string }[] = [{ at: b.createdAt, text: 'Booking request sent' }];
+  if (b.depositDeadline) t.push({ at: addDays(b.depositDeadline, -30), text: 'Vendor accepted · booking fee due within 30 days' });
+  if (fee.paidAt) t.push({ at: fee.paidAt, text: 'Booking fee paid · date locked' });
+  if (fee.refundedAt) t.push({ at: fee.refundedAt, text: 'Booking fee refunded' });
+  for (const p of b.payments) {
+    if (p.paidAt) t.push({ at: p.paidAt, text: `${p.label} paid to vendor (customer marked)${p.vendorConfirmedAt ? ' · vendor confirmed' : ''}` });
+  }
+  if (st === 'expired') t.push({ at: addDays(b.createdAt, 2), text: 'Expired · no vendor response within 48 hours' });
+  if (st === 'lapsed') t.push({ at: b.depositDeadline, text: 'Lapsed · booking fee not paid before deadline' });
+  if (st === 'completed' || st === 'reviewed') t.push({ at: b.date, text: 'Event completed' });
+  if (st === 'reviewed') t.push({ text: 'Customer wrote a review' });
+  if (st === 'declined') t.push({ text: `Declined by vendor${b.cancelReason ? ': ' + b.cancelReason : ''}` });
+  if (st === 'cancelled') t.push({ text: `Cancelled${b.cancelReason ? ': ' + b.cancelReason : ''}` });
   // dated events in order, undated outcomes last
   return t.sort((x, y) => (x.at ?? '9999').localeCompare(y.at ?? '9999'));
 }
@@ -83,9 +93,9 @@ if (typeof process !== 'undefined' && process.argv[1]?.endsWith('logic.ts')) {
   console.assert(cancelFlags([{ ...base, status: 'cancelled' }, { ...base, status: 'declined' }, { ...base, vendorId: 6, status: 'cancelled' }]).join() === '5', 'flag');
   console.assert(csv([['a,b', 'say "hi"', 3], ['=SUM(A1)', undefined, 'x\ny']]) === '"a,b","say ""hi""",3\r\n\'=SUM(A1),,"x\ny"', `csv ${csv([['a,b', 'say "hi"', 3], ['=SUM(A1)', undefined, 'x\ny']])}`);
   const tl = timeline(base).map(e => e.text);
-  console.assert(tl[0].startsWith('Permintaan') && tl.includes('Disahkan · tarikh dikunci'), `timeline ${tl}`);
-  const tlc = timeline({ ...base, status: 'cancelled', cancelReason: 'Tangguh', payments: [] });
-  console.assert(tlc[tlc.length - 1].text === 'Dibatalkan: Tangguh' && !tlc[tlc.length - 1].at, 'undated outcome last');
-  console.assert(logEntry('Lulus', 'X', undefined, new Date(2026, 10, 11, 9, 5)).at === `${TODAY} 09:05`, 'stamp');
+  console.assert(tl[0].startsWith('Booking') && tl.includes('Booking fee paid · date locked'), `timeline ${tl}`);
+  const tlc = timeline({ ...base, status: 'cancelled', cancelReason: 'Postponed', payments: [] });
+  console.assert(tlc[tlc.length - 1].text === 'Cancelled: Postponed' && !tlc[tlc.length - 1].at, 'undated outcome last');
+  console.assert(logEntry('Approved', 'X', undefined, new Date(2026, 10, 11, 9, 5)).at === `${TODAY} 09:05`, 'stamp');
   console.log('ok');
 }

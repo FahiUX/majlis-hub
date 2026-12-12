@@ -17,20 +17,20 @@ export default function AuditLog() {
   const actions = [...new Set(all.map(e => e.action))].sort();
   return (
     <>
-      <PageHead title="Log audit" sub="Setiap keputusan admin direkodkan dan tidak boleh diubah."
-        right={<Btn v="secondary" onClick={() => downloadCsv(`log-audit-${new Date().toISOString().slice(0, 10)}.csv`, [['ID', 'Masa', 'Admin', 'Tindakan', 'Sasaran', 'Sebab'], ...rows.map(e => [e.id, e.at, e.who, e.action, e.target, e.reason])])}>
-          <Download className="w-4 h-4 shrink-0" />Eksport CSV</Btn>} />
+      <PageHead title="Audit log" sub="Every admin decision is logged and cannot be altered."
+        right={<Btn v="secondary" onClick={() => downloadCsv(`audit-log-${new Date().toISOString().slice(0, 10)}.csv`, [['ID', 'Time', 'Admin', 'Action', 'Target', 'Reason'], ...rows.map(e => [e.id, e.at, e.who, e.action, e.target, e.reason])])}>
+          <Download className="w-4 h-4 shrink-0" />Export CSV</Btn>} />
       <div className="w-full flex flex-row items-center justify-between gap-3">
-        <SearchBox label="Cari sasaran, admin atau sebab" value={q} onChange={setQ} />
-        <Select label="Tindakan" value={action} onChange={setAction} options={[['', 'Semua tindakan'], ...actions.map(a => [a, a] as [string, string])]} />
+        <SearchBox label="Search target, admin or reason" value={q} onChange={setQ} />
+        <Select label="Action" value={action} onChange={setAction} options={[['', 'All actions'], ...actions.map(a => [a, a] as [string, string])]} />
       </div>
-      {rows.length === 0 ? <Card><EmptyState icon={<ScrollText className="w-6 h-6 shrink-0" />} title="Tiada rekod sepadan" /></Card> : (
-        <Table label="Log audit" rows={rows} k={e => e.id} h="h-[52px]" cols={[
-          { h: 'Masa', w: 'w-[150px] shrink-0', c: e => <T>{e.at}</T> },
+      {rows.length === 0 ? <Card><EmptyState icon={<ScrollText className="w-6 h-6 shrink-0" />} title="No matching records" /></Card> : (
+        <Table label="Audit log" rows={rows} k={e => e.id} h="h-[52px]" cols={[
+          { h: 'Time', w: 'w-[150px] shrink-0', c: e => <T>{e.at}</T> },
           { h: 'Admin', w: 'w-[120px] shrink-0', c: e => <T>{e.who}</T> },
-          { h: 'Tindakan', w: 'w-[190px] shrink-0', c: e => <T strong>{e.action}</T> },
-          { h: 'Sasaran', w: 'flex-1 min-w-0', c: e => <span className="flex-1 min-w-0 truncate" title={e.target}>{e.target}</span> },
-          { h: 'Sebab', w: 'flex-1 min-w-0', c: e => <span className="flex-1 min-w-0 truncate text-body" title={e.reason}>{e.reason ?? '—'}</span> },
+          { h: 'Action', w: 'w-[190px] shrink-0', c: e => <T strong>{e.action}</T> },
+          { h: 'Target', w: 'flex-1 min-w-0', c: e => <span className="flex-1 min-w-0 truncate" title={e.target}>{e.target}</span> },
+          { h: 'Reason', w: 'flex-1 min-w-0', c: e => <span className="flex-1 min-w-0 truncate text-body" title={e.reason}>{e.reason ?? '—'}</span> },
         ]} />
       )}
     </>

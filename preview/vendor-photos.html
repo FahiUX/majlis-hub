@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WEEV Vendor Photos — Generated Malaysian Wedding Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --aubergine: #2E1741;
+      --linen: #FAF7EF;
+      --pink: #DB619B;
+      --gold: #E8B536;
+      --emerald: #059669;
+      --muted: #6E6277;
+      --line: rgba(46, 23, 65, 0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Nunito', -apple-system, sans-serif;
+      background: #F6F3EB;
+      color: var(--aubergine);
+      padding-bottom: 64px;
+    }
+    header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .title-wrap h1 {
+      font-family: 'Fraunces', serif;
+      font-size: 24px;
+      font-weight: 600;
+    }
+    .title-wrap p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .pill-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      background: var(--linen);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .pill strong { color: var(--pink); }
+    main {
+      max-width: 1400px;
+      margin: 28px auto 0;
+      padding: 0 28px;
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 32px 0 16px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+    }
+    .section-head h2 {
+      font-family: 'Fraunces', serif;
+      font-size: 22px;
+    }
+    .section-head span {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(46, 23, 65, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      cursor: zoom-in;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 26px rgba(46, 23, 65, 0.1);
+    }
+    .thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      background: var(--linen);
+    }
+    .meta {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cat {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--pink);
+      background: rgba(219, 97, 155, 0.12);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .badge-new {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--emerald);
+      background: rgba(5, 150, 105, 0.12);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .name {
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .file {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(29, 20, 38, 0.9);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 24px;
+    }
+    .modal.open { display: flex; }
+    .modal-inner {
+      background: #FFFFFF;
+      border-radius: 20px;
+      max-width: 960px;
+      width: 100%;
+      overflow: hidden;
+    }
+    .modal-bar {
+      padding: 14px 20px;
+      background: var(--linen);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+    }
+    .modal-bar button {
+      border: none;
+      background: transparent;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--aubergine);
+    }
+    .modal-img {
+      width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      background: #140A1C;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-wrap">
+      <h1>WEEV Vendor Photos Gallery</h1>
+      <p>Location: <code>public/img/gen/</code> · Click any photo to inspect full resolution</p>
+    </div>
+    <div class="pill-row">
+      <div class="pill">New Expansion: <strong>17 Photos</strong></div>
+      <div class="pill">Existing Set: <strong>15 Photos</strong></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="section-head">
+      <h2>Newly Generated Expansion (26 Nov – 7 Dec 2026)</h2>
+      <span>7 via Native AI + 10 via Qwen-Image 3.0 · Zero cross-category fallbacks</span>
+    </div>
+    <div class="grid">
+      <div class="card" onclick="zoom('../public/img/gen/mc-2.jpg', 'MC · Malay Male Dewan MC (mc-2.jpg)')">
+        <img class="thumb" src="../public/img/gen/mc-2.jpg" alt="mc-2">
+        <div class="meta">
+          <div class="row"><span class="cat">MC</span><span class="badge-new">NEW · Native AI</span></div>
+          <div class="name">Malay Male Dewan MC</div>
+          <div class="file">public/img/gen/mc-2.jpg</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="zoom('../public/img/gen/mc-3.jpg', 'MC · Malay Female Wedding MC (mc-3.jpg)')">
+        <img class="thumb" src="../public/img/gen/mc-3.jpg" alt="mc-3">
+        <div class="meta">
+          <div class="row"><span class="cat">MC</span><span class="badge-new">NEW · Native AI</span></div>
+          <div class="name">Malay Female Wedding MC</div>
+          <div class="file">public/img/gen/mc-3.jpg</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="zoom('../public/img/gen/mc-4.jpg', 'MC · Malay MC at Podium (mc-4.jpg)')">
+        <img class="thumb" src="../public/img/gen/mc-4.jpg" alt="mc-4">
+        <div class="meta">
+          <div class="row"><span class="cat">MC</span><span class="badge-new">NEW · Qwen 3.0</span></div>
+          <div class="name">Malay Wedding MC at Podium</div>
+          <div class="file">public/img/gen/mc-4.jpg</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="zoom('../public/img/gen/band-2.jpg', 'Band · Acoustic Garden Duo (band-2.jpg)')">
+        <img class="thumb" src="../public/img/gen/band-2.jpg" alt="band-2">
+        <div class="meta">
+          <div class="row"><span class="cat">Band</span><span class="badge-new">NEW · Native AI</span></div>
+          <div class="name">Acoustic Garden Wedding Duo</div>
+          <div class="file">public/img/gen/band-2.jpg</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="zoom('../public/img/gen/band-3.jpg', 'Band · 4-Piece Banquet Hall Band (band-3.jpg)')">
+        <img class="thumb" src="../public/img/gen/band-3.jpg" alt="band-3">
+        <div class="meta">
+          <div class="row"><span class="cat">Band</span><span class="badge-new">NEW · Qwen 3.0</span></div>
+          <div class="name">4-Piece Live Banquet Band</div>
+          <div class="file">public/img/gen/band-3.jpg</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="zoom('../public/img/gen/band-4.jpg', 'Band · Acoustic Garden Reception Duo (band-4.jpg)')">
+        <img class="thumb" src="../public/img/gen/band-4.jpg" alt="band-4">
+        <div class="meta">
+          <div class="row"><span class="cat">Band</span><span class="badge-new">NEW · Qwen 3.0</span></div>
+          <div class="name">Acoustic Garden Reception Duo</div>
+          <div class="file">public/img/gen/band-4.jpg</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="zoom('../public/img/gen/makeup-3.jpg', 'Mak Andam · Pinning Lace Veil (makeup-3.jpg)')">
+        <img class="thumb" src="../public/img/gen/makeup-3.jpg" alt="makeup-3">
+        <div class="meta">
+          <div class="row"><span class="cat">Mak Andam</span><span class="badge-new">NEW · Qwen 3.0</span></div>
+          <div class="name">Mak Andam Pinning Lace Veil</div>
+          <div class="file">public/img/gen/makeup-3.jpg</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="zoom('../public/img/gen/decor-2.jpg', 'Pelamin · Glasshouse Garden Pelamin (decor-2.jpg)')">
+        <img class="thumb" src="../public/img/gen/decor-2.jpg" alt="decor-2">
+        <div class="meta">
+          <div class="row"><span class="cat">Pelamin &amp; Dekor</span><span class="badge-new">NEW · Native AI</span></div>
+          <div class="name">Glasshouse Garden Pelamin</div>
+          <div class="file">public/img/gen/decor-2.jpg</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="zoom('../public/img/gen/bride-2.jpg', 'Bride Assistant · Adjusting Veil (bride-2.jpg)')">
+        <img class="thumb" src="../public/img/gen/bride-2.jpg" alt="bride-2">
+        <div class="meta">
+          <div class="row"><span class="cat">Bride Assistant</span><span class="badge-new">NEW · Native AI</span></div>
+          <div class="name">Bride Assistant Adjusting Veil</div>
+          <div class="file">public/img/gen/bride-2.jpg</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="zoom('../public/img/gen/bride-3.jpg', 'Bride Assistant · Hotel Suite Veil &amp; Songket (bride-3.jpg)')">
+        <img class="thumb" src="../public/img/gen/bride-3.jpg" alt="bride-3">
+        <div class="meta">
+          <div class="row"><span class="cat">Bride Assistant</span><span class="badge-new">NEW · Qwen 3.0</span></div>
+          <div class="name">Hotel Suite Veil &amp; Songket</div>
+          <div class="file">public/img/gen/bride-3.jpg</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="zoom('../public/img/gen/bride-4.jpg', 'Bride Assistant · Coordinating Dulang Hantaran (bride-4.jpg)')">
+        <img class="thumb" src="../public/img/gen/bride-4.jpg" alt="bride-4">
+        <div class="meta">
+          <div class="row"><span class="cat">Bride Assistant</span><span class="badge-new">NEW · Qwen 3.0</span></div>
+          <div class="name">Coordinating Dulang Hantaran</div>
+          <div class="file">public/img/gen/bride-4.jpg</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="zoom('../public/img/gen/kompang-2.jpg', 'Kompang · 5-Man Emerald Troupe (kompang-2.jpg)')">
+        <img class="thumb" src="../public/img/gen/kompang-2.jpg" alt="kompang-2">
+        <div class="meta">
+          <div class="row"><span class="cat">Kompang</span><span class="badge-new">NEW · Native AI</span></div>
+          <div class="name">5-Man Emerald Kompang Troupe</div>
+          <div class="file">public/img/gen/kompang-2.jpg</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="zoom('../public/img/gen/kompang-3.jpg', 'Kompang · Dewan Entrance Welcome (kompang-3.jpg)')">
+        <img class="thumb" src="../public/img/gen/kompang-3.jpg" alt="kompang-3">
+        <div class="meta">
+          <div class="row"><span class="cat">Kompang</span><span class="badge-new">NEW · Qwen 3.0</span></div>
+          <div class="name">Dewan Entrance Kompang Welcome</div>
+          <div class="file">public/img/gen/kompang-3.jpg</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="zoom('../public/img/gen/kompang-4.jpg', 'Kompang · Maroon Hadrah Aisle Procession (kompang-4.jpg)')">
+        <img class="thumb" src="../public/img/gen/kompang-4.jpg" alt="kompang-4">
+        <div class="meta">
+          <div class="row"><span class="cat">Kompang</span><span class="badge-new">NEW · Qwen 3.0</span></div>
+          <div class="name">Maroon Hadrah Aisle Procession</div>
+          <div class="file">public/img/gen/kompang-4.jpg</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="zoom('../public/img/gen/inai-2.jpg', 'Inai · Maroon Bridal Henna on Songket (inai-2.jpg)')">
+        <img class="thumb" src="../public/img/gen/inai-2.jpg" alt="inai-2">
+        <div class="meta">
+          <div class="row"><span class="cat">Inai</span><span class="badge-new">NEW · Native AI</span></div>
+          <div class="name">Bridal Inai on Ivory Songket</div>
+          <div class="file">public/img/gen/inai-2.jpg</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="zoom('../public/img/gen/inai-3.jpg', 'Inai · Malam Berinai Floral Piping (inai-3.jpg)')">
+        <img class="thumb" src="../public/img/gen/inai-3.jpg" alt="inai-3">
+        <div class="meta">
+          <div class="row"><span class="cat">Inai</span><span class="badge-new">NEW · Qwen 3.0</span></div>
+          <div class="name">Malam Berinai Floral Piping</div>
+          <div class="file">public/img/gen/inai-3.jpg</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="zoom('../public/img/gen/inai-4.jpg', 'Inai · Deep-Maroon Bridal Hands &amp; Bouquet (inai-4.jpg)')">
+        <img class="thumb" src="../public/img/gen/inai-4.jpg" alt="inai-4">
+        <div class="meta">
+          <div class="row"><span class="cat">Inai</span><span class="badge-new">NEW · Qwen 3.0</span></div>
+          <div class="name">Deep-Maroon Inai Hands &amp; Bouquet</div>
+          <div class="file">public/img/gen/inai-4.jpg</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2>Previously Generated Vendor Set</h2>
+      <span>Baseline category &amp; gallery photos in public/img/gen/</span>
+    </div>
+    <div class="grid">
+      <div class="card" onclick="zoom('../public/img/gen/photographer.jpg', 'photographer.jpg')"><img class="thumb" src="../public/img/gen/photographer.jpg" alt="photographer"><div class="meta"><div class="name">photographer.jpg</div></div></div>
+      <div class="card" onclick="zoom('../public/img/gen/couple.jpg', 'couple.jpg')"><img class="thumb" src="../public/img/gen/couple.jpg" alt="couple"><div class="meta"><div class="name">couple.jpg</div></div></div>
+      <div class="card" onclick="zoom('../public/img/gen/pelamin.jpg', 'pelamin.jpg')"><img class="thumb" src="../public/img/gen/pelamin.jpg" alt="pelamin"><div class="meta"><div class="name">pelamin.jpg</div></div></div>
+      <div class="card" onclick="zoom('../public/img/gen/venue.jpg', 'venue.jpg')"><img class="thumb" src="../public/img/gen/venue.jpg" alt="venue"><div class="meta"><div class="name">venue.jpg</div></div></div>
+      <div class="card" onclick="zoom('../public/img/gen/makeup.jpg', 'makeup.jpg')"><img class="thumb" src="../public/img/gen/makeup.jpg" alt="makeup"><div class="meta"><div class="name">makeup.jpg</div></div></div>
+      <div class="card" onclick="zoom('../public/img/gen/band.jpg', 'band.jpg')"><img class="thumb" src="../public/img/gen/band.jpg" alt="band"><div class="meta"><div class="name">band.jpg</div></div></div>
+      <div class="card" onclick="zoom('../public/img/gen/mc.jpg', 'mc.jpg')"><img class="thumb" src="../public/img/gen/mc.jpg" alt="mc"><div class="meta"><div class="name">mc.jpg</div></div></div>
+      <div class="card" onclick="zoom('../public/img/gen/bride-assistant.jpg', 'bride-assistant.jpg')"><img class="thumb" src="../public/img/gen/bride-assistant.jpg" alt="bride-assistant"><div class="meta"><div class="name">bride-assistant.jpg</div></div></div>
+      <div class="card" onclick="zoom('../public/img/gen/kompang.jpg', 'kompang.jpg')"><img class="thumb" src="../public/img/gen/kompang.jpg" alt="kompang"><div class="meta"><div class="name">kompang.jpg</div></div></div>
+      <div class="card" onclick="zoom('../public/img/gen/inai.jpg', 'inai.jpg')"><img class="thumb" src="../public/img/gen/inai.jpg" alt="inai"><div class="meta"><div class="name">inai.jpg</div></div></div>
+      <div class="card" onclick="zoom('../public/img/gen/planning.jpg', 'planning.jpg')"><img class="thumb" src="../public/img/gen/planning.jpg" alt="planning"><div class="meta"><div class="name">planning.jpg</div></div></div>
+    </div>
+  </main>
+
+  <div class="modal" id="modal" onclick="closeModal()">
+    <div class="modal-inner" onclick="event.stopPropagation()">
+      <div class="modal-bar">
+        <span id="modalTitle"></span>
+        <button onclick="closeModal()">&times;</button>
+      </div>
+      <img class="modal-img" id="modalImg" src="" alt="">
+    </div>
+  </div>
+
+  <script>
+    function zoom(src, title) {
+      document.getElementById('modalImg').src = src;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modal').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  </script>
+</body>
+</html>

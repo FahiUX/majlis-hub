@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WEEV — Luxury Logo Evolution & Inspiration Suite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --merlot: #481226;
+            --gold: #E5BE64;
+            --silk: #FAF7F4;
+            --card-border: #E8DFD8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #FAF7F4;
+            color: #222;
+            padding: 48px 24px;
+            line-height: 1.6;
+        }
+        .container { max-width: 1240px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 56px; }
+        .badge {
+            display: inline-block;
+            background: rgba(229, 190, 100, 0.15);
+            color: #8A1C3E;
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 6px 16px;
+            border-radius: 999px;
+            border: 1px solid rgba(229, 190, 100, 0.4);
+            margin-bottom: 16px;
+        }
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            color: var(--merlot);
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+        p.subtitle {
+            font-size: 17px;
+            color: #665;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            color: var(--merlot);
+            margin: 48px 0 20px;
+            border-bottom: 2px solid #E8DFD8;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .section-title span {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: #8A1C3E;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* 3 Master Concepts */
+        .concepts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+            margin-bottom: 48px;
+        }
+        @media (max-width: 992px) { .concepts-grid { grid-template-columns: 1fr; } }
+        
+        .concept-card {
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 14px 40px rgba(72, 18, 38, 0.06);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .concept-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 50px rgba(72, 18, 38, 0.12);
+        }
+        .img-wrap {
+            position: relative;
+            width: 100%;
+            height: 280px;
+            background: #20050e;
+            overflow: hidden;
+        }
+        .img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .card-body {
+            padding: 24px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .concept-tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: #C2952E;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+        }
+        .concept-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: var(--merlot);
+            margin-bottom: 10px;
+        }
+        .concept-desc {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            flex: 1;
+        }
+        .btn-vectorcraft {
+            display: block;
+            background: var(--merlot);
+            color: #fff;
+            text-decoration: none;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13px;
+            text-align: center;
+            border: 1px solid var(--gold);
+            transition: background 0.2s;
+        }
+        .btn-vectorcraft:hover {
+            background: #601934;
+        }
+
+        /* User Inspiration Row */
+        .insp-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+        @media (max-width: 900px) { .insp-grid { grid-template-columns: repeat(2, 1fr); } }
+        .insp-card {
+            background: #fff;
+            border: 1px solid #E8DFD8;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+        .insp-card img {
+            width: 100%;
+            height: 130px;
+            object-fit: contain;
+            border-radius: 6px;
+            background: #faf7f5;
+        }
+        .insp-card span {
+            display: block;
+            margin-top: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge">WEEV Brand Identity Suite</div>
+            <h1>Elevated Logo Design Concepts</h1>
+            <p class="subtitle">Directly synthesized from your curated Logobook inspirations, geometric floral monograms, and wedding royalty references.</p>
+        </header>
+
+        
+        
+        
+        
+        
+        <!-- LOGO KIT (final/) -->
+        <div style="margin-bottom: 56px; background: #fff; border-radius: 28px; padding: 36px; border: 2px solid #E8DFD8; box-shadow: 0 16px 45px rgba(46,23,65,0.06);">
+            <div style="margin-bottom: 24px; border-bottom: 2px solid #FAF7EF; padding-bottom: 16px;">
+                <span style="background: #DB619B; color: #fff; font-weight: 700; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; padding: 5px 14px; border-radius: 999px;">Logo Kit · v1</span>
+                <h2 style="font-family: 'Playfair Display', serif; font-size: 32px; color: #2E1741; margin-top: 8px;">Final Logo Variants</h2>
+                <p style="font-size: 14px; color: #665; margin: 0;">Vector masters in <code>preview/logos/final/svg/</code>, transparent PNGs in <code>final/png/</code>, favicons in <code>final/favicon/</code>, app icons (iOS, Android, web) in <code>final/app-icons/</code>.</p>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px;">
+                <div style="background:#FAF7EF; border-radius:16px; padding:14px; border:1px solid #E8DFD8; text-align:center;">
+                    <img src="logos/final/svg/weev-logo-primary.svg" alt="Primary logo" style="width:100%; height:180px; object-fit:contain;">
+                    <p style="font-size:12px; margin:8px 0 0; color:#2E1741;">Primary logo<br><code style="font-size:10px; opacity:.7;">svg/weev-logo-primary.svg</code></p>
+                </div>
+                <div style="background:#2E1741; border-radius:16px; padding:14px; border:1px solid #E8DFD8; text-align:center;">
+                    <img src="logos/final/svg/weev-logo-primary-white.svg" alt="Primary · on dark" style="width:100%; height:180px; object-fit:contain;">
+                    <p style="font-size:12px; margin:8px 0 0; color:#FAF7EF;">Primary · on dark<br><code style="font-size:10px; opacity:.7;">svg/weev-logo-primary-white.svg</code></p>
+                </div>
+                <div style="background:#FAF7EF; border-radius:16px; padding:14px; border:1px solid #E8DFD8; text-align:center;">
+                    <img src="logos/final/svg/weev-logo-hero.svg" alt="Hero (with nest)" style="width:100%; height:180px; object-fit:contain;">
+                    <p style="font-size:12px; margin:8px 0 0; color:#2E1741;">Hero (with nest)<br><code style="font-size:10px; opacity:.7;">svg/weev-logo-hero.svg</code></p>
+                </div>
+                <div style="background:#2E1741; border-radius:16px; padding:14px; border:1px solid #E8DFD8; text-align:center;">
+                    <img src="logos/final/svg/weev-logo-hero-white.svg" alt="Hero · on dark" style="width:100%; height:180px; object-fit:contain;">
+                    <p style="font-size:12px; margin:8px 0 0; color:#FAF7EF;">Hero · on dark<br><code style="font-size:10px; opacity:.7;">svg/weev-logo-hero-white.svg</code></p>
+                </div>
+                <div style="background:#FAF7EF; border-radius:16px; padding:14px; border:1px solid #E8DFD8; text-align:center;">
+                    <img src="logos/final/svg/weev-wordmark-tagline.svg" alt="Wordmark + tagline" style="width:100%; height:180px; object-fit:contain;">
+                    <p style="font-size:12px; margin:8px 0 0; color:#2E1741;">Wordmark + tagline<br><code style="font-size:10px; opacity:.7;">svg/weev-wordmark-tagline.svg</code></p>
+                </div>
+                <div style="background:#2E1741; border-radius:16px; padding:14px; border:1px solid #E8DFD8; text-align:center;">
+                    <img src="logos/final/svg/weev-wordmark-tagline-white.svg" alt="Wordmark + tagline · on dark" style="width:100%; height:180px; object-fit:contain;">
+                    <p style="font-size:12px; margin:8px 0 0; color:#FAF7EF;">Wordmark + tagline · on dark<br><code style="font-size:10px; opacity:.7;">svg/weev-wordmark-tagline-white.svg</code></p>
+                </div>
+                <div style="background:#FAF7EF; border-radius:16px; padding:14px; border:1px solid #E8DFD8; text-align:center;">
+                    <img src="logos/final/svg/weev-wordmark.svg" alt="Wordmark" style="width:100%; height:180px; object-fit:contain;">
+                    <p style="font-size:12px; margin:8px 0 0; color:#2E1741;">Wordmark<br><code style="font-size:10px; opacity:.7;">svg/weev-wordmark.svg</code></p>
+                </div>
+                <div style="background:#2E1741; border-radius:16px; padding:14px; border:1px solid #E8DFD8; text-align:center;">
+                    <img src="logos/final/svg/weev-wordmark-white.svg" alt="Wordmark · on dark" style="width:100%; height:180px; object-fit:contain;">
+                    <p style="font-size:12px; margin:8px 0 0; color:#FAF7EF;">Wordmark · on dark<br><code style="font-size:10px; opacity:.7;">svg/weev-wordmark-white.svg</code></p>
+                </div>
+                <div style="background:#FAF7EF; border-radius:16px; padding:14px; border:1px solid #E8DFD8; text-align:center;">
+                    <img src="logos/final/svg/weev-w-mark.svg" alt="W mark" style="width:100%; height:180px; object-fit:contain;">
+                    <p style="font-size:12px; margin:8px 0 0; color:#2E1741;">W mark<br><code style="font-size:10px; opacity:.7;">svg/weev-w-mark.svg</code></p>
+                </div>
+                <div style="background:#2E1741; border-radius:16px; padding:14px; border:1px solid #E8DFD8; text-align:center;">
+                    <img src="logos/final/svg/weev-w-mark-white.svg" alt="W mark · on dark" style="width:100%; height:180px; object-fit:contain;">
+                    <p style="font-size:12px; margin:8px 0 0; color:#FAF7EF;">W mark · on dark<br><code style="font-size:10px; opacity:.7;">svg/weev-w-mark-white.svg</code></p>
+                </div>
+                <div style="background:#FAF7EF; border-radius:16px; padding:14px; border:1px solid #E8DFD8; text-align:center;">
+                    <img src="logos/final/svg/weev-tempa.svg" alt="Tempa" style="width:100%; height:180px; object-fit:contain;">
+                    <p style="font-size:12px; margin:8px 0 0; color:#2E1741;">Tempa<br><code style="font-size:10px; opacity:.7;">svg/weev-tempa.svg</code></p>
+                </div>
+                <div style="background:#FAF7EF; border-radius:16px; padding:14px; border:1px solid #E8DFD8; text-align:center;">
+                    <img src="logos/final/svg/weev-tempa-nest.svg" alt="Tempa + nest" style="width:100%; height:180px; object-fit:contain;">
+                    <p style="font-size:12px; margin:8px 0 0; color:#2E1741;">Tempa + nest<br><code style="font-size:10px; opacity:.7;">svg/weev-tempa-nest.svg</code></p>
+                </div>
+                <div style="background:#FAF7EF; border-radius:16px; padding:14px; border:1px solid #E8DFD8; text-align:center;">
+                    <div style="height:180px; display:flex; align-items:center; justify-content:center; gap:18px;">
+                        <img src="logos/final/favicon/favicon.svg" width="96" height="96" alt="Favicon"><img src="logos/final/favicon/favicon-32.png" width="32" height="32" alt=""><img src="logos/final/favicon/favicon-16.png" width="16" height="16" alt="">
+                    </div>
+                    <p style="font-size:12px; margin:8px 0 0; color:#2E1741;">Favicon (96 / 32 / 16)<br><code style="font-size:10px; opacity:.7;">favicon/</code></p>
+                </div>
+                <div style="background:#FAF7EF; border-radius:16px; padding:14px; border:1px solid #E8DFD8; text-align:center;">
+                    <div style="height:180px; display:flex; align-items:center; justify-content:center; gap:14px;">
+                        <img src="logos/final/app-icons/ios/icon-180.png" width="96" height="96" style="border-radius:22px" alt="App icon"><img src="logos/final/app-icons/ios/icon-60.png" width="48" height="48" style="border-radius:11px" alt="">
+                    </div>
+                    <p style="font-size:12px; margin:8px 0 0; color:#2E1741;">App icon (iOS / Android / web)<br><code style="font-size:10px; opacity:.7;">app-icons/</code></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- FINAL LOCKUP: TEMPA + HEART W -->
+        <div style="margin-bottom: 56px; background: #fff; border-radius: 28px; padding: 36px; border: 2px solid #E8DFD8; box-shadow: 0 16px 45px rgba(46,23,65,0.06);">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; border-bottom: 2px solid #FAF7EF; padding-bottom: 16px;">
+                <div>
+                    <span style="background: #2E1741; color: #FAF7EF; font-weight: 700; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; padding: 5px 14px; border-radius: 999px;">Approved ✓</span>
+                    <h2 style="font-family: 'Playfair Display', serif; font-size: 32px; color: #2E1741; margin-top: 8px;">Final Lockup: Tempa + Heart W</h2>
+                </div>
+                <p style="font-size: 14px; color: #665; max-width: 520px; margin: 0;">Uniting Tempa the Weaver Bird with the iconic Direction 1 heart-W wordmark — leaning from behind the celebration platform (no legs, clean composition).</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); max-width: 1050px; gap: 24px;">
+                <!-- APPROVED: Final lockup -->
+                <div style="background: #FAF7EF; border-radius: 18px; padding: 18px; border: 2px solid #2E1741; text-align: center; display: flex; flex-direction: column;">
+                    <img src="logos/final/weev-tempa-final.jpg" alt="WEEV final logo: Tempa + heart-ribbon W" style="width: 100%; height: 320px; object-fit: contain; border-radius: 12px; background: #FAF7EF; margin-bottom: 14px;">
+                    <span style="font-size: 11px; font-weight: 700; color: #DB619B; text-transform: uppercase; letter-spacing: 1px;">Approved logo · 18 Nov 2026</span>
+                    <h4 style="font-size: 18px; color: #2E1741; margin: 4px 0;">Tempa + Heart-Ribbon W</h4>
+                    <p style="font-size: 13px; color: #665; line-height: 1.4; flex: 1;">Tempa from mascot-6 (unchanged) with the Direction 1 heart-ribbon W, same height and baseline as "eev". Hero version (with nest), for banners and landing page.</p>
+                </div>
+
+                <!-- APPROVED: Primary (no nest) -->
+                <div style="background: #FAF7EF; border-radius: 18px; padding: 18px; border: 2px solid #2E1741; text-align: center; display: flex; flex-direction: column;">
+                    <img src="logos/final/weev-tempa-final-nonest.jpg" alt="WEEV primary logo without nest" style="width: 100%; height: 320px; object-fit: contain; border-radius: 12px; background: #FAF7EF; margin-bottom: 14px;">
+                    <span style="font-size: 11px; font-weight: 700; color: #DB619B; text-transform: uppercase; letter-spacing: 1px;">Primary · everyday use</span>
+                    <h4 style="font-size: 18px; color: #2E1741; margin: 4px 0;">Tempa + Heart-Ribbon W (no nest)</h4>
+                    <p style="font-size: 13px; color: #665; line-height: 1.4; flex: 1;">Nest removed from the approved logo. Known issue: pencil-cap / wing junction is a little heavy; fixed in the vector redraw.</p>
+                </div>
+
+                <!-- Icon C: Tempa App Icon -->
+                <div style="background: #FAF7EF; border-radius: 18px; padding: 18px; border: 1px solid #E8DFD8; text-align: center; display: flex; flex-direction: column;">
+                    <img src="logos/final/weev-app-icon-tempa.png" alt="WEEV App Icon: Tempa" style="width: 100%; height: 260px; object-fit: contain; border-radius: 12px; background: #FAF7EF; margin-bottom: 14px;">
+                    <span style="font-size: 11px; font-weight: 700; color: #2E1741; text-transform: uppercase; letter-spacing: 1px;">App Icon · Approved</span>
+                    <h4 style="font-size: 18px; color: #2E1741; margin: 4px 0;">Tempa Mascot App Icon</h4>
+                    <p style="font-size: 13px; color: #665; line-height: 1.4; flex: 1;">iOS squircle app icon — centered Tempa bust with golden crown, sunglasses, and cheerful open smile on Royal Aubergine (#2E1741).</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- WORDMARK W OPTIONS GALLERY -->
+        <div style="margin-bottom: 56px; background: #fff; border-radius: 28px; padding: 36px; border: 2px solid #E8DFD8; box-shadow: 0 16px 45px rgba(46,23,65,0.06);">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; border-bottom: 2px solid #FAF7EF; padding-bottom: 16px;">
+                <div>
+                    <span style="background: #2E1741; color: #FAF7EF; font-weight: 700; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; padding: 5px 14px; border-radius: 999px;">Symbol Architecture</span>
+                    <h2 style="font-family: 'Playfair Display', serif; font-size: 32px; color: #2E1741; margin-top: 8px;">Wordmark W Options</h2>
+                </div>
+                <p style="font-size: 14px; color: #665; max-width: 520px; margin: 0;">Standalone wordmark explorations replacing the heart-blob with scalable brand geometry — featuring master lockup, iOS squircle app icon, and 32px favicon scalability.</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                <!-- Option 1: Woven W -->
+                <div style="background: #FAF7EF; border-radius: 18px; padding: 14px; border: 1px solid #E8DFD8; text-align: center; display: flex; flex-direction: column;">
+                    <img src="logos/w-option-1-woven.jpg" alt="Option 1: The Woven W" style="width: 100%; height: 200px; object-fit: contain; border-radius: 12px; background: #FAF7EF; margin-bottom: 12px;">
+                    <span style="font-size: 11px; font-weight: 700; color: #DB619B; text-transform: uppercase; letter-spacing: 1px;">Option 1: The Woven W</span>
+                    <h4 style="font-size: 16px; color: #2E1741; margin: 4px 0;">Woven Threads</h4>
+                    <p style="font-size: 12px; color: #665; line-height: 1.4; flex: 1;">Two strands (aubergine + pink) interlacing over-under like woven basket thread — WEEV = weave.</p>
+                </div>
+
+                <!-- Option 2: Clean Heart Weave -->
+                <div style="background: #FAF7EF; border-radius: 18px; padding: 14px; border: 1px solid #E8DFD8; text-align: center; display: flex; flex-direction: column;">
+                    <img src="logos/w-option-2-heart-clean.jpg" alt="Option 2: Clean Heart Weave" style="width: 100%; height: 200px; object-fit: contain; border-radius: 12px; background: #FAF7EF; margin-bottom: 12px;">
+                    <span style="font-size: 11px; font-weight: 700; color: #2E1741; text-transform: uppercase; letter-spacing: 1px;">Option 2: Heart Weave</span>
+                    <h4 style="font-size: 16px; color: #2E1741; margin: 4px 0;">Clean Heart Weave</h4>
+                    <p style="font-size: 12px; color: #665; line-height: 1.4; flex: 1;">Direction 1 heart-W silhouette cleaned up with one smooth pink diagonal weave — zero ribbon loop clutter.</p>
+                </div>
+
+                <!-- Option 3: Location Pin -->
+                <div style="background: #FAF7EF; border-radius: 18px; padding: 14px; border: 1px solid #E8DFD8; text-align: center; display: flex; flex-direction: column;">
+                    <img src="logos/w-option-3-pin.jpg" alt="Option 3: Location Pin W" style="width: 100%; height: 200px; object-fit: contain; border-radius: 12px; background: #FAF7EF; margin-bottom: 12px;">
+                    <span style="font-size: 11px; font-weight: 700; color: #E8B536; text-transform: uppercase; letter-spacing: 1px;">Option 3: Location Pin</span>
+                    <h4 style="font-size: 16px; color: #2E1741; margin: 4px 0;">Vendor Map Pin</h4>
+                    <p style="font-size: 12px; color: #665; line-height: 1.4; flex: 1;">Middle peak rises into a pink &amp; gold location pin — instantly finding vendors and venues near you.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- EVENT-NEUTRAL MASCOTS GALLERY -->
+        <div style="margin-bottom: 56px; background: #fff; border-radius: 28px; padding: 36px; border: 2px solid #E8DFD8; box-shadow: 0 16px 45px rgba(46,23,65,0.06);">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; border-bottom: 2px solid #FAF7EF; padding-bottom: 16px;">
+                <div>
+                    <span style="background: #E8B536; color: #2E1741; font-weight: 700; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; padding: 5px 14px; border-radius: 999px;">Event-Neutral Direction</span>
+                    <h2 style="font-family: 'Playfair Display', serif; font-size: 32px; color: #2E1741; margin-top: 8px;">Event-Neutral Mascots</h2>
+                </div>
+                <p style="font-size: 14px; color: #665; max-width: 520px; margin: 0;">Beyond romance: versatile mascots for weddings, birthdays, kenduri, aqiqah, and corporate events with zero bridal bias.</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 300px)); gap: 20px;">
+                <!-- Mascot 6: Weaver Bird -->
+                <div style="background: #FAF7EF; border-radius: 18px; padding: 14px; border: 1px solid #E8DFD8; text-align: center; display: flex; flex-direction: column;">
+                    <img src="logos/mascot-6-tempua.jpg" alt="Tempa the Weaver Bird" style="width: 100%; height: 200px; object-fit: contain; border-radius: 12px; background: #fff; margin-bottom: 12px;">
+                    <span style="font-size: 11px; font-weight: 700; color: #E8B536; text-transform: uppercase; letter-spacing: 1px;">6. The Weaver Bird</span>
+                    <h4 style="font-size: 16px; color: #2E1741; margin: 4px 0;">Tempa</h4>
+                    <p style="font-size: 12px; color: #665; line-height: 1.4; flex: 1;">WEEV = weave — weaves vendors and people together for any celebration.</p>
+                </div>
+
+                <!-- Mascot 7: Bee -->
+                <div style="background: #FAF7EF; border-radius: 18px; padding: 14px; border: 1px solid #E8DFD8; text-align: center; display: flex; flex-direction: column;">
+                    <img src="logos/mascot-7-bee.jpg" alt="Buzz the Bee" style="width: 100%; height: 200px; object-fit: contain; border-radius: 12px; background: #fff; margin-bottom: 12px;">
+                    <span style="font-size: 11px; font-weight: 700; color: #2E1741; text-transform: uppercase; letter-spacing: 1px;">7. The Bee</span>
+                    <h4 style="font-size: 16px; color: #2E1741; margin: 4px 0;">Buzz</h4>
+                    <p style="font-size: 12px; color: #665; line-height: 1.4; flex: 1;">Busy, organized planner keeping every event perfectly on schedule.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5 MASCOT EXPLORATION GALLERY -->
+        <div style="margin-bottom: 56px; background: #fff; border-radius: 28px; padding: 36px; border: 2px solid #E8DFD8; box-shadow: 0 16px 45px rgba(46,23,65,0.06);">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; border-bottom: 2px solid #FAF7EF; padding-bottom: 16px;">
+                <div>
+                    <span style="background: #DB619B; color: #fff; font-weight: 700; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; padding: 5px 14px; border-radius: 999px;">Mascot Exploration Suite</span>
+                    <h2 style="font-family: 'Playfair Display', serif; font-size: 32px; color: #2E1741; margin-top: 8px;">5 Creative Mascot Alternatives</h2>
+                </div>
+                <p style="font-size: 14px; color: #665; max-width: 520px; margin: 0;">Reimagining the cool sunglasses mascot for weddings &amp; events without using an anatomical brain.</p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px;">
+                <!-- Mascot 1: Lovebird -->
+                <div style="background: #FAF7EF; border-radius: 18px; padding: 14px; border: 1px solid #E8DFD8; text-align: center; display: flex; flex-direction: column;">
+                    <img src="logos/mascot-1-lovebird.jpg" alt="Weevie the Lovebird" style="width: 100%; height: 180px; object-fit: contain; border-radius: 12px; background: #fff; margin-bottom: 12px;">
+                    <span style="font-size: 11px; font-weight: 700; color: #DB619B; text-transform: uppercase; letter-spacing: 1px;">1. The Lovebird</span>
+                    <h4 style="font-size: 16px; color: #2E1741; margin: 4px 0;">Weevie</h4>
+                    <p style="font-size: 12px; color: #665; line-height: 1.4; flex: 1;">Carrier of wedding rings &amp; romantic celebrations.</p>
+                </div>
+
+                <!-- Mascot 2: Otter -->
+                <div style="background: #FAF7EF; border-radius: 18px; padding: 14px; border: 1px solid #E8DFD8; text-align: center; display: flex; flex-direction: column;">
+                    <img src="logos/mascot-2-otter.jpg" alt="Otto the Otter" style="width: 100%; height: 180px; object-fit: contain; border-radius: 12px; background: #fff; margin-bottom: 12px;">
+                    <span style="font-size: 11px; font-weight: 700; color: #E8B536; text-transform: uppercase; letter-spacing: 1px;">2. The Otter</span>
+                    <h4 style="font-size: 16px; color: #2E1741; margin: 4px 0;">Otto</h4>
+                    <p style="font-size: 12px; color: #665; line-height: 1.4; flex: 1;">Pairs for life, holding hands so they never drift.</p>
+                </div>
+
+                <!-- Mascot 3: Heart-Bot -->
+                <div style="background: #FAF7EF; border-radius: 18px; padding: 14px; border: 1px solid #E8DFD8; text-align: center; display: flex; flex-direction: column;">
+                    <img src="logos/mascot-3-heartbot.jpg" alt="Weev-E Heart-Bot" style="width: 100%; height: 180px; object-fit: contain; border-radius: 12px; background: #fff; margin-bottom: 12px;">
+                    <span style="font-size: 11px; font-weight: 700; color: #2E1741; text-transform: uppercase; letter-spacing: 1px;">3. The Heart-Bot</span>
+                    <h4 style="font-size: 16px; color: #2E1741; margin: 4px 0;">Weev-E</h4>
+                    <p style="font-size: 12px; color: #665; line-height: 1.4; flex: 1;">Smart AI concierge on a digital tablet.</p>
+                </div>
+
+                <!-- Mascot 4: Knotty -->
+                <div style="background: #FAF7EF; border-radius: 18px; padding: 14px; border: 1px solid #E8DFD8; text-align: center; display: flex; flex-direction: column;">
+                    <img src="logos/mascot-4-knotty.jpg" alt="Knotty Ribbon" style="width: 100%; height: 180px; object-fit: contain; border-radius: 12px; background: #fff; margin-bottom: 12px;">
+                    <span style="font-size: 11px; font-weight: 700; color: #DB619B; text-transform: uppercase; letter-spacing: 1px;">4. The Ribbon Knot</span>
+                    <h4 style="font-size: 16px; color: #2E1741; margin: 4px 0;">Knotty</h4>
+                    <p style="font-size: 12px; color: #665; line-height: 1.4; flex: 1;">Tying the knot &amp; weaving community together.</p>
+                </div>
+
+                <!-- Mascot 5: Macaron -->
+                <div style="background: #FAF7EF; border-radius: 18px; padding: 14px; border: 1px solid #E8DFD8; text-align: center; display: flex; flex-direction: column;">
+                    <img src="logos/mascot-5-macaron.jpg" alt="Sir Velvet Macaron" style="width: 100%; height: 180px; object-fit: contain; border-radius: 12px; background: #fff; margin-bottom: 12px;">
+                    <span style="font-size: 11px; font-weight: 700; color: #8A1C3E; text-transform: uppercase; letter-spacing: 1px;">5. The Macaron</span>
+                    <h4 style="font-size: 16px; color: #2E1741; margin: 4px 0;">Sir Velvet</h4>
+                    <p style="font-size: 12px; color: #665; line-height: 1.4; flex: 1;">Dapper French macaron for sweet party celebrations.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3 FRESH CREATIVE MASCOT DIRECTIONS -->
+        <div style="margin-bottom: 56px;">
+            <div style="font-family: 'Playfair Display', serif; font-size: 28px; color: #2E1741; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+                Fresh Creative Brand Explorations
+                <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; color: #DB619B; text-transform: uppercase; letter-spacing: 1.5px;">Generated from Stakeholder Idea</span>
+            </div>
+            <p style="font-size: 15px; color: #665; margin-bottom: 28px; max-width: 780px;">Three bespoke, elevated visual executions taking the stakeholder's approved concept (Cool Smart Brain Mascot + Heart 'weev' Wordmark) into complete product reality.</p>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+                <!-- Direction 1 -->
+                <div style="background: #fff; border-radius: 20px; overflow: hidden; border: 1px solid #E8DFD8; box-shadow: 0 12px 35px rgba(46,23,65,0.06); display: flex; flex-direction: column;">
+                    <div style="width: 100%; height: 260px; background: #FAF7EF;">
+                        <img src="logos/weev-direction-1-vector-mascot.jpg" alt="Direction 1: Vector Neo-Illustration" style="width: 100%; height: 100%; object-fit: contain;">
+                    </div>
+                    <div style="padding: 20px; flex: 1; display: flex; flex-direction: column;">
+                        <span style="font-size: 11px; font-weight: 700; color: #DB619B; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">Direction 1 · 2D Flat Vector</span>
+                        <h3 style="font-family: 'Playfair Display', serif; font-size: 20px; color: #2E1741; margin-bottom: 8px;">Clean Neo-Vector Identity</h3>
+                        <p style="font-size: 13px; color: #555; line-height: 1.5;">Bespoke 2D illustration with custom-drawn wire-bound event checklist, interlocking rings, and a balanced heart-ribbon 'w' wordmark.</p>
+                    </div>
+                </div>
+
+                <!-- Direction 2 -->
+                <div style="background: #fff; border-radius: 20px; overflow: hidden; border: 1px solid #E8DFD8; box-shadow: 0 12px 35px rgba(46,23,65,0.06); display: flex; flex-direction: column;">
+                    <div style="width: 100%; height: 260px; background: #FAF7EF;">
+                        <img src="logos/weev-direction-2-3d-vinyl.jpg" alt="Direction 2: 3D Matte Vinyl Toy" style="width: 100%; height: 100%; object-fit: contain;">
+                    </div>
+                    <div style="padding: 20px; flex: 1; display: flex; flex-direction: column;">
+                        <span style="font-size: 11px; font-weight: 700; color: #E8B536; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">Direction 2 · 3D Claymorphism</span>
+                        <h3 style="font-family: 'Playfair Display', serif; font-size: 20px; color: #2E1741; margin-bottom: 8px;">3D Designer Vinyl Figurine</h3>
+                        <p style="font-size: 13px; color: #555; line-height: 1.5;">Tactile matte vinyl toy character with glossy sunglasses and embossed 3D heart wordmark. Ideal for app store feature cards and landing page hero.</p>
+                    </div>
+                </div>
+
+                <!-- Direction 3 -->
+                <div style="background: #fff; border-radius: 20px; overflow: hidden; border: 1px solid #E8DFD8; box-shadow: 0 12px 35px rgba(46,23,65,0.06); display: flex; flex-direction: column;">
+                    <div style="width: 100%; height: 260px; background: #FAF7EF;">
+                        <img src="logos/weev-direction-3-platform-suite.jpg" alt="Direction 3: Platform Suite & App Icon" style="width: 100%; height: 100%; object-fit: contain;">
+                    </div>
+                    <div style="padding: 20px; flex: 1; display: flex; flex-direction: column;">
+                        <span style="font-size: 11px; font-weight: 700; color: #2E1741; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">Direction 3 · Full App Suite</span>
+                        <h3 style="font-family: 'Playfair Display', serif; font-size: 20px; color: #2E1741; margin-bottom: 8px;">Navbar Lockup &amp; App Icon</h3>
+                        <p style="font-size: 13px; color: #555; line-height: 1.5;">Complete platform kit: Mascot celebrating with confetti &amp; checklist, horizontal navbar header lockup, and glowing iOS squircle app icon.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- OFFICIAL STAKEHOLDER-APPROVED MASCOT BRAND IDENTITY -->
+        <div style="background: #FAF7EF; border-radius: 28px; padding: 40px; margin-bottom: 48px; border: 3px solid #2E1741; box-shadow: 0 25px 60px rgba(46,23,65,0.12);">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; border-bottom: 2px solid rgba(46,23,65,0.1); padding-bottom: 18px;">
+                <div>
+                    <span style="display: inline-block; background: #2E1741; color: #FAF7EF; font-weight: 800; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; padding: 6px 16px; border-radius: 999px; margin-bottom: 8px;">⭐️ Stakeholder Approved Official Identity</span>
+                    <h2 style="font-family: 'Playfair Display', serif; font-size: 34px; color: #2E1741; margin: 0;">WEEV: Smart Event Mascot &amp; Heart Wordmark</h2>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="logos/trashcan/weev-mascot-master.svg" target="_blank" style="background: #2E1741; color: #FAF7EF; padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 13px; text-decoration: none;">View SVG</a>
+                    <a href="logos/trashcan/weev-mascot-master.vectorcraft" style="background: #DB619B; color: #fff; padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 13px; text-decoration: none;">Open in VectorCraft</a>
+                    <a href="logos/trashcan/weev-mascot-master.ai" style="background: #fff; color: #2E1741; padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 13px; text-decoration: none; border: 1px solid #2E1741;">Illustrator (.ai)</a>
+                    <a href="logos/trashcan/weev-mascot-master.pdf" style="background: #fff; color: #2E1741; padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 13px; text-decoration: none; border: 1px solid #2E1741;">Vector PDF</a>
+                </div>
+            </div>
+
+            <!-- Master Artwork Grid -->
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 32px; align-items: center;">
+                <div style="background: #fff; border-radius: 20px; padding: 24px; border: 1px solid #E8DFD8; box-shadow: 0 10px 30px rgba(0,0,0,0.04); text-align: center;">
+                    <div style="font-size: 12px; font-weight: 700; color: #2E1741; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px;">✨ Full Master Brand Lockup (100% Vector)</div>
+                    <img src="logos/trashcan/weev-mascot-master.svg" alt="WEEV Mascot Master Lockup" style="width: 100%; max-width: 650px; display: block; margin: 0 auto;">
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div style="background: #fff; border-radius: 16px; padding: 18px; border: 1px solid #E8DFD8; text-align: center;">
+                        <div style="font-size: 11px; font-weight: 700; color: #DB619B; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px;">App Icon · Mascot</div>
+                        <img src="logos/trashcan/weev-app-icon-mascot.svg" alt="Mascot Icon" style="width: 120px; height: 120px; object-fit: cover; border-radius: 24px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); display: block; margin: 0 auto;">
+                    </div>
+                    <div style="background: #fff; border-radius: 16px; padding: 18px; border: 1px solid #E8DFD8; text-align: center;">
+                        <div style="font-size: 11px; font-weight: 700; color: #2E1741; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px;">Favicon · Heart 'W'</div>
+                        <img src="logos/trashcan/weev-app-icon-heart.svg" alt="Heart W Icon" style="width: 120px; height: 120px; object-fit: cover; border-radius: 24px; box-shadow: 0 8px 20px rgba(0,0,0,0.08); display: block; margin: 0 auto;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Color Palette Chips -->
+            <div style="margin-top: 32px; padding-top: 24px; border-top: 1px dashed rgba(46,23,65,0.2); display: flex; gap: 16px; flex-wrap: wrap; align-items: center;">
+                <span style="font-size: 12px; font-weight: 700; color: #2E1741; text-transform: uppercase; letter-spacing: 1px;">Official Palette:</span>
+                <div style="display: flex; align-items: center; gap: 8px; background: #fff; padding: 6px 14px; border-radius: 999px; border: 1px solid #E8DFD8;">
+                    <span style="width: 16px; height: 16px; border-radius: 50%; background: #2E1741; display: inline-block;"></span>
+                    <span style="font-size: 12px; font-weight: 600; color: #2E1741;">Royal Aubergine #2E1741</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; background: #fff; padding: 6px 14px; border-radius: 999px; border: 1px solid #E8DFD8;">
+                    <span style="width: 16px; height: 16px; border-radius: 50%; background: #DB619B; display: inline-block;"></span>
+                    <span style="font-size: 12px; font-weight: 600; color: #2E1741;">Bubblegum Pink #DB619B</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; background: #fff; padding: 6px 14px; border-radius: 999px; border: 1px solid #E8DFD8;">
+                    <span style="width: 16px; height: 16px; border-radius: 50%; background: #E396B1; display: inline-block;"></span>
+                    <span style="font-size: 12px; font-weight: 600; color: #2E1741;">Brain Pink #E396B1</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; background: #fff; padding: 6px 14px; border-radius: 999px; border: 1px solid #E8DFD8;">
+                    <span style="width: 16px; height: 16px; border-radius: 50%; background: #E8B536; display: inline-block;"></span>
+                    <span style="font-size: 12px; font-weight: 600; color: #2E1741;">Sunshine Gold #E8B536</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; background: #fff; padding: 6px 14px; border-radius: 999px; border: 1px solid #E8DFD8;">
+                    <span style="width: 16px; height: 16px; border-radius: 50%; background: #FAF7EF; border: 1px solid #ccc; display: inline-block;"></span>
+                    <span style="font-size: 12px; font-weight: 600; color: #2E1741;">Warm Linen #FAF7EF</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2-TONE RAZOR-SHARP GEOMETRIC SECTION -->
+        <div style="background: #230811; border-radius: 28px; padding: 40px; margin-bottom: 40px; border: 2px solid #F5E0B8; box-shadow: 0 25px 60px rgba(0,0,0,0.5);">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; border-bottom: 1px solid rgba(245,224,184,0.3); padding-bottom: 18px;">
+                <div>
+                    <span style="display: inline-block; background: #F5E0B8; color: #230811; font-weight: 800; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; padding: 5px 14px; border-radius: 999px; margin-bottom: 8px;">2-Tone Razor Sharp · Pure Mathematical Geometry</span>
+                    <h2 style="font-family: 'Playfair Display', serif; font-size: 32px; color: #FAF7F4; margin: 0;">Concept B: 2-Tone Precision Vectors</h2>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="logos/trashcan/weev-concept-b-2tone-sharp.svg" target="_blank" style="background: #F5E0B8; color: #230811; padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 13px; text-decoration: none;">View SVG</a>
+                    <a href="logos/trashcan/weev-concept-b-2tone-sharp.vectorcraft" style="background: rgba(255,255,255,0.1); color: #FAF7F4; padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 13px; text-decoration: none; border: 1px solid rgba(245,224,184,0.4);">VectorCraft (.vectorcraft)</a>
+                    <a href="logos/trashcan/weev-concept-b-2tone-sharp.ai" style="background: rgba(255,255,255,0.1); color: #FAF7F4; padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 13px; text-decoration: none; border: 1px solid rgba(245,224,184,0.4);">Illustrator (.ai)</a>
+                    <a href="logos/trashcan/weev-concept-b-2tone-sharp.pdf" style="background: rgba(255,255,255,0.1); color: #FAF7F4; padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 13px; text-decoration: none; border: 1px solid rgba(245,224,184,0.4);">PDF (.pdf)</a>
+                    <a href="logos/trashcan/weev-concept-b-2tone-sharp.eps" style="background: rgba(255,255,255,0.1); color: #FAF7F4; padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 13px; text-decoration: none; border: 1px solid rgba(245,224,184,0.4);">EPS (.eps)</a>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center;">
+                <!-- 2-Tone Board Render -->
+                <div style="background: rgba(0,0,0,0.3); border-radius: 20px; padding: 20px; border: 1px solid rgba(245,224,184,0.25); text-align: center;">
+                    <div style="font-size: 12px; font-weight: 700; color: #F5E0B8; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px;">✨ 2-Tone Clean Salon Board</div>
+                    <img src="logos/trashcan/weev-concept-b-2tone-sharp.svg" alt="2-Tone Board SVG" style="width: 100%; max-width: 440px; border-radius: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.6); display: block; margin: 0 auto;">
+                </div>
+
+                <!-- 2-Tone Transparent Emblem -->
+                <div style="background: rgba(0,0,0,0.3); border-radius: 20px; padding: 20px; border: 1px solid rgba(245,224,184,0.25); text-align: center;">
+                    <div style="font-size: 12px; font-weight: 700; color: #F5E0B8; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px;">✨ 2-Tone Standalone Emblem (Transparent)</div>
+                    <div style="background: repeating-conic-gradient(#3a0e1e 0% 25%, #230811 0% 50%) 50% / 20px 20px; border-radius: 16px; padding: 24px;">
+                        <img src="logos/trashcan/weev-concept-b-2tone-sharp-emblem.svg" alt="2-Tone Emblem SVG" style="width: 100%; max-width: 400px; display: block; margin: 0 auto;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1:1 PURE VECTOR 3D MASTERPIECE SECTION -->
+        <div style="background: linear-gradient(135deg, #2A0914 0%, #481226 50%, #1A040C 100%); border-radius: 28px; padding: 40px; margin-bottom: 56px; border: 1.5px solid #E5BE64; box-shadow: 0 25px 60px rgba(0,0,0,0.4);">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; border-bottom: 1px solid rgba(229,190,100,0.3); padding-bottom: 20px;">
+                <div>
+                    <span style="display: inline-block; background: rgba(229,190,100,0.2); color: #E5BE64; font-weight: 700; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; padding: 5px 14px; border-radius: 999px; margin-bottom: 8px; border: 1px solid rgba(229,190,100,0.4);">100% Pure Scalable SVG Vector (Zero Rasters)</span>
+                    <h2 style="font-family: 'Playfair Display', serif; font-size: 34px; color: #FAF7F4; margin: 0;">Concept B: The 3D Chiseled Eternal Swash</h2>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="logos/trashcan/weev-concept-b-3d-pure-vector.svg" target="_blank" style="background: #E5BE64; color: #2A0914; padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">View Pure SVG</a>
+                    <a href="logos/trashcan/weev-concept-b-3d-pure-vector.vectorcraft" style="background: rgba(255,255,255,0.1); color: #FAF7F4; padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 13px; text-decoration: none; border: 1px solid rgba(229,190,100,0.4);">VectorCraft (.vectorcraft)</a>
+                    <a href="logos/trashcan/weev-concept-b-3d-pure-vector.ai" style="background: rgba(255,255,255,0.1); color: #FAF7F4; padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 13px; text-decoration: none; border: 1px solid rgba(229,190,100,0.4);">Illustrator (.ai)</a>
+                    <a href="logos/trashcan/weev-concept-b-3d-pure-vector.pdf" style="background: rgba(255,255,255,0.1); color: #FAF7F4; padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 13px; text-decoration: none; border: 1px solid rgba(229,190,100,0.4);">Vector PDF (.pdf)</a>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center;">
+                <!-- Pure Vector Render -->
+                <div style="background: rgba(0,0,0,0.3); border-radius: 20px; padding: 20px; border: 1px solid rgba(229,190,100,0.25); text-align: center;">
+                    <div style="font-size: 12px; font-weight: 700; color: #E5BE64; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px;">✨ 100% SVG Vector (Multi-Stop Linear Gradients &amp; Faceted Paths)</div>
+                    <img src="logos/trashcan/weev-concept-b-3d-pure-vector.svg" alt="Pure Vector 3D SVG" style="width: 100%; max-width: 440px; border-radius: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.6); display: block; margin: 0 auto;">
+                    <p style="font-size: 12px; color: rgba(250,247,244,0.7); margin-top: 14px;">Scales infinitely from 16px favicon to 20-meter stadium billboard without a single pixel of blur.</p>
+                </div>
+
+                <!-- Original Reference Photo -->
+                <div style="background: rgba(0,0,0,0.3); border-radius: 20px; padding: 20px; border: 1px solid rgba(229,190,100,0.25); text-align: center;">
+                    <div style="font-size: 12px; font-weight: 700; color: #FAF7F4; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px;">📸 Original Photorealistic Mockup</div>
+                    <img src="logos/weev-direction-2-eternal-swash.jpg" alt="Photorealistic 3D Concept B" style="width: 100%; max-width: 440px; border-radius: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.6); display: block; margin: 0 auto;">
+                    <p style="font-size: 12px; color: rgba(250,247,244,0.7); margin-top: 14px;">Brushed gold chiseled metal on velvet merlot salon board.</p>
+                </div>
+            </div>
+
+            <!-- Standalone Transparent Emblem -->
+            <div style="margin-top: 32px; background: rgba(255,255,255,0.04); border-radius: 18px; padding: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; border: 1px dashed rgba(229,190,100,0.3);">
+                <div style="display: flex; align-items: center; gap: 24px;">
+                    <div style="width: 100px; height: 100px; background: repeating-conic-gradient(#3a0e1e 0% 25%, #2a0914 0% 50%) 50% / 20px 20px; border-radius: 14px; padding: 8px; display: flex; align-items: center; justify-content: center;">
+                        <img src="logos/trashcan/weev-concept-b-3d-pure-vector-emblem.svg" alt="Emblem SVG" style="max-width: 100%; max-height: 100%;">
+                    </div>
+                    <div>
+                        <div style="font-family: 'Playfair Display', serif; font-size: 20px; color: #FAF7F4;">Isolated 3D Emblem (Transparent Vector)</div>
+                        <p style="font-size: 13px; color: rgba(250,247,244,0.7); max-width: 480px;">Ready to drop into mobile app headers, website navbars, watermarks, stamps, and embroidery.</p>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <a href="logos/trashcan/weev-concept-b-3d-pure-vector-emblem.svg" target="_blank" style="background: #E5BE64; color: #2A0914; padding: 10px 16px; border-radius: 8px; font-weight: 700; font-size: 12px; text-decoration: none;">Download Emblem SVG</a>
+                    <a href="logos/trashcan/weev-concept-b-3d-pure-vector-emblem.vectorcraft" style="background: rgba(255,255,255,0.1); color: #FAF7F4; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 12px; text-decoration: none; border: 1px solid rgba(229,190,100,0.4);">VectorCraft</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">
+            Three New Master Concepts
+            <span>3A + 3B Imperial Palette</span>
+        </div>
+
+        <div class="concepts-grid">
+            <!-- Concept 1 -->
+            <div class="concept-card">
+                <div class="img-wrap">
+                    <img src="logos/weev-direction-1-sovereign-lotus.jpg" alt="The Sovereign Lotus">
+                </div>
+                <div class="card-body">
+                    <div class="concept-tag">Concept A · Botanical Crown</div>
+                    <div class="concept-title">The Sovereign Lotus</div>
+                    <div class="concept-desc">
+                        A symmetrical geometric monogram uniting the letter 'W' with an unfolding royal lotus bloom and imperial crown. Hot-stamped in Champagne Gold on raw deckle-edge Imperial Merlot cotton cardstock.
+                    </div>
+                    <a href="logos/trashcan/insp-lotus-w.vectorcraft" class="btn-vectorcraft">Open VectorCraft Vector (.vectorcraft)</a>
+                </div>
+            </div>
+
+            <!-- Concept 2 -->
+            <div class="concept-card">
+                <div class="img-wrap">
+                    <img src="logos/weev-direction-2-eternal-swash.jpg" alt="The Eternal Swash Serif">
+                </div>
+                <div class="card-body">
+                    <div class="concept-tag">Concept B · High Couture</div>
+                    <div class="concept-title">The Eternal Swash Serif</div>
+                    <div class="concept-desc">
+                        A high-fashion Roman Didot serif 'W' intertwined with a seamless calligraphic infinity ribbon swash that loops through the baseline. Evokes bridal couture, royal invitations, and luxury weddings.
+                    </div>
+                    <a href="logos/trashcan/insp-swash-w.vectorcraft" class="btn-vectorcraft">Open VectorCraft Vector (.vectorcraft)</a>
+                </div>
+            </div>
+
+            <!-- Concept 3 -->
+            <div class="concept-card">
+                <div class="img-wrap">
+                    <img src="logos/weev-direction-3-crown-knot.jpg" alt="The Interwoven Crown Knot">
+                </div>
+                <div class="card-body">
+                    <div class="concept-tag">Concept C · Heritage Tiara</div>
+                    <div class="concept-title">The Interwoven Crown Knot</div>
+                    <div class="concept-desc">
+                        A modern monoline continuous ribbon emblem combining a royal wedding crown (inspired by Malay songket tanjak origami folds) with the letter 'W'. Hot-stamped in gold foil on silk stationery.
+                    </div>
+                    <a href="logos/trashcan/insp-crown-w.vectorcraft" class="btn-vectorcraft">Open VectorCraft Vector (.vectorcraft)</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">
+            Your Curated Inspirations
+            <span>From /Users/fahi.abss/Desktop/LOgo</span>
+        </div>
+
+        <div class="insp-grid">
+            <div class="insp-card">
+                <img src="inspiration/logo_1.png" alt="Inspiration 1">
+                <span>1. 3D Ribbon Wave 'W'</span>
+            </div>
+            <div class="insp-card">
+                <img src="inspiration/logo_2.png" alt="Inspiration 2">
+                <span>2. Filigree Tiara 'W'</span>
+            </div>
+            <div class="insp-card">
+                <img src="inspiration/logo_3.png" alt="Inspiration 3">
+                <span>3. Modern Architectural 'W'</span>
+            </div>
+            <div class="insp-card">
+                <img src="inspiration/logo_4.png" alt="Inspiration 4">
+                <span>4. Geometric Lotus Monograms</span>
+            </div>
+            <div class="insp-card">
+                <img src="inspiration/logo_5.png" alt="Inspiration 5">
+                <span>5. Roman Serif + Infinity Swash</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

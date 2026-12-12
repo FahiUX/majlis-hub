@@ -24,30 +24,30 @@ const ownOn = (v: Vendor, ev: MajlisEvent | null, bookings: Booking[]) => !!ev &
 const refund = (v: Vendor) => Math.round((mainPkg(v).price * mainPkg(v).depositPct) / 100 / 2);
 
 export const rowsFor = (ev: MajlisEvent | null, bookings: Booking[], onPhoto: (v: Vendor, i: number) => void): Row[] => [
-  { label: 'Harga dari', h: 'h-[52px]', cell: v => <b className="num">{rm(fromPrice(v))}</b>, score: v => -fromPrice(v) },
-  { label: 'Rating', h: 'h-[52px]', cell: v => <b className="w-fit flex flex-row items-center gap-1 num"><Star className="w-3.5 h-3.5 shrink-0 fill-current" />{v.rating.toFixed(1)}</b>, score: v => v.rating },
-  { label: 'Ulasan sebenar', h: 'h-[52px]', cell: v => <span className="num">{v.reviews}</span>, score: v => v.reviews },
-  { label: 'Jarak', h: 'h-[52px]', cell: v => <span className="num">{v.km} km</span>, score: v => -v.km },
-  { label: 'Disahkan', h: 'h-[52px]', cell: v => <span className="w-fit flex flex-row items-center gap-1 text-hijau">{v.freelancer ? <BadgeCheck className="w-4 h-4 shrink-0" /> : <ShieldCheck className="w-4 h-4 shrink-0" />}{v.freelancer ? 'Freelancer' : 'SSM'}</span> },
+  { label: 'Starting price', h: 'h-[52px]', cell: v => <b className="num">{rm(fromPrice(v))}</b>, score: v => -fromPrice(v) },
+  { label: 'Rating', h: 'h-[52px]', cell: v => <b className="w-fit flex flex-row items-center gap-1 num"><Star className="w-3.5 h-3.5 shrink-0 fill-emas text-emas-teks" />{v.rating.toFixed(1)}</b>, score: v => v.rating },
+  { label: 'Real reviews', h: 'h-[52px]', cell: v => <span className="num">{v.reviews}</span>, score: v => v.reviews },
+  { label: 'Distance', h: 'h-[52px]', cell: v => <span className="num">{v.km} km</span>, score: v => -v.km },
+  { label: 'Verified', h: 'h-[52px]', cell: v => <span className="w-fit flex flex-row items-center gap-1 text-hijau">{v.freelancer ? <BadgeCheck className="w-4 h-4 shrink-0" /> : <ShieldCheck className="w-4 h-4 shrink-0" />}{v.freelancer ? 'Freelancer' : 'SSM'}</span> },
   {
-    label: ev ? `Kosong ${new Date(ev.date + 'T00:00:00').getDate()} ${['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'][new Date(ev.date + 'T00:00:00').getMonth()]}?` : 'Kosong?',
+    label: ev ? `Free ${new Date(ev.date + 'T00:00:00').getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][new Date(ev.date + 'T00:00:00').getMonth()]}?` : 'Available?',
     h: 'h-[52px]',
-    cell: v => ownOn(v, ev, bookings) ? <span className="w-fit flex flex-row items-center gap-1 text-hijau"><Check className="w-4 h-4 shrink-0" />Tempahan anda</span>
-      : ev && v.busy.includes(ev.date) ? <span className="w-fit flex flex-row items-center gap-1 text-bahaya"><X className="w-4 h-4 shrink-0" />Penuh</span> : <span className="w-fit flex flex-row items-center gap-1"><Check className="w-4 h-4 shrink-0" />Kosong</span>,
+    cell: v => ownOn(v, ev, bookings) ? <span className="w-fit flex flex-row items-center gap-1 text-hijau"><Check className="w-4 h-4 shrink-0" />Your booking</span>
+      : ev && v.busy.includes(ev.date) ? <span className="w-fit flex flex-row items-center gap-1 text-bahaya"><X className="w-4 h-4 shrink-0" />Booked</span> : <span className="w-fit flex flex-row items-center gap-1"><Check className="w-4 h-4 shrink-0" />Available</span>,
     score: v => (ev && v.busy.includes(ev.date) && !ownOn(v, ev, bookings) ? 0 : 1),
   },
-  { label: 'Kandungan pakej', h: 'h-[136px]', cell: v => <span className="w-full flex flex-col gap-1 text-xs"><b className="w-full text-[13px]">{mainPkg(v).name}</b>{mainPkg(v).includes.slice(0, 3).map(i => <span key={i} className="w-full">{i}</span>)}</span>, score: v => mainPkg(v).includes.length },
-  { label: 'Deposit', h: 'h-[52px]', cell: v => <span className="w-full flex flex-col num"><b>{rm((mainPkg(v).price * mainPkg(v).depositPct) / 100)}</b><span className="text-xs text-muted">{mainPkg(v).depositPct}% pakej ini</span></span>, score: v => -(mainPkg(v).price * mainPkg(v).depositPct) },
-  { label: 'Ansuran', h: 'h-[52px]', cell: v => <span className="num">{mainPkg(v).plan.length} kali bayar</span>, score: v => mainPkg(v).plan.length },
-  { label: 'Polisi batal', h: 'h-[72px]', cell: v => <span className="w-full text-xs">Batal &gt;60 hari: {rm(refund(v))} dipulangkan. &lt;60 hari: tiada.</span>, score: v => refund(v) },
-  { label: 'Masa balas', h: 'h-[52px]', cell: v => <span>~{v.reply}</span>, score: v => -replyMins(v.reply) },
-  { label: 'Di Majlis Hub sejak', h: 'h-[52px]', cell: v => <span className="num">{v.since}</span> },
+  { label: 'Package includes', h: 'h-[136px]', cell: v => <span className="w-full flex flex-col gap-1 text-xs"><b className="w-full text-[13px]">{mainPkg(v).name}</b>{mainPkg(v).includes.slice(0, 3).map(i => <span key={i} className="w-full">{i}</span>)}</span>, score: v => mainPkg(v).includes.length },
+  { label: 'Deposit', h: 'h-[52px]', cell: v => <span className="w-full flex flex-col num"><b>{rm((mainPkg(v).price * mainPkg(v).depositPct) / 100)}</b><span className="text-xs text-muted">{mainPkg(v).depositPct}% of package</span></span>, score: v => -(mainPkg(v).price * mainPkg(v).depositPct) },
+  { label: 'Instalments', h: 'h-[52px]', cell: v => <span className="num">{mainPkg(v).plan.length} payments</span>, score: v => mainPkg(v).plan.length },
+  { label: 'Cancellation', h: 'h-[72px]', cell: v => <span className="w-full text-xs">Cancel &gt;60 days: {rm(refund(v))} refund. &lt;60 days: none.</span>, score: v => refund(v) },
+  { label: 'Reply time', h: 'h-[52px]', cell: v => <span>~{v.reply}</span>, score: v => -replyMins(v.reply) },
+  { label: 'On WEEV since', h: 'h-[52px]', cell: v => <span className="num">{v.since}</span> },
   { label: 'Portfolio', h: 'h-[84px]', cell: v => <span className="w-full flex flex-row gap-1">{v.gallery.slice(0, 3).map((g, i) => (
-    <button key={i} onClick={() => onPhoto(v, i)} aria-label={`Lihat foto ${i + 1} ${v.name}`} className="flex-1 min-w-0 h-[56px] rounded-xl overflow-hidden"><Img src={g} cat={v.cat} alt="" className="w-full h-full" /></button>
+    <button key={i} onClick={() => onPhoto(v, i)} aria-label={`View photo ${i + 1} of ${v.name}`} className="flex-1 min-w-0 h-[56px] rounded-xl overflow-hidden"><Img src={g} cat={v.cat} alt="" className="w-full h-full" /></button>
   ))}</span> },
 ];
 
-export type Verdict = 'Nilai terbaik' | 'Rating tertinggi' | 'Dalam bajet anda';
+export type Verdict = 'Best value' | 'Top rated' | 'Within your budget';
 
 export function verdicts(vs: Vendor[], ev: MajlisEvent | null): Record<number, Verdict[]> {
   const out: Record<number, Verdict[]> = Object.fromEntries(vs.map(v => [v.id, []]));
@@ -55,11 +55,11 @@ export function verdicts(vs: Vendor[], ev: MajlisEvent | null): Record<number, V
   const bestValue = Math.max(...vs.map(value));
   const bestRating = Math.max(...vs.map(v => v.rating));
   vs.forEach(v => {
-    if (value(v) === bestValue) out[v.id].push('Nilai terbaik');
-    if (v.rating === bestRating) out[v.id].push('Rating tertinggi');
+    if (value(v) === bestValue) out[v.id].push('Best value');
+    if (v.rating === bestRating) out[v.id].push('Top rated');
     if (ev) {
       const cap = (ev.budget * (ev.split[v.cat] ?? catById(v.cat).split)) / 100;
-      if (fromPrice(v) <= cap) out[v.id].push('Dalam bajet anda');
+      if (fromPrice(v) <= cap) out[v.id].push('Within your budget');
     }
   });
   return out;

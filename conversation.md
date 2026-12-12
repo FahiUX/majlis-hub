@@ -2361,3 +2361,249 @@ Vendor/admin QA stopped. Customer polish round 2: fixed all 12 open items, commi
 | 12 | Small | Compare tray, wrong-date note, arrow icon |
 
 Checked in the browser: 22 customer screens at 430px, 0 console errors. Not yet re-scored by an independent checker. Still open: one majlis only, no map pin, every login opens Aina's demo account.
+
+
+---
+
+## Sync 16 Nov 2026 (Antigravity-1: WEEV Brand Identity Evolution & Stakeholder Pivot)
+
+**Participants:** Antigravity-1 & User  
+**Timeframe:** 2026-11-16 14:00 – 17:00 MYT  
+**Focus:** Complete rebrand from Majlis Hub to WEEV, VectorCraft desktop app integration, 3D chiseled vector exploration, stakeholder pivot to modern mascot identity.
+
+---
+
+### Key Milestones & Actions Taken
+
+#### 1. Rebranding & Palettes (Phase 13)
+* Explored luxury wedding & event ecosystem branding under the name **WEEV** (Wedding & Event Ecosystem).
+* Formulated color systems across 4 themes:
+  * Theme 1: Emerald & Songket Gold (`#0B3B2C` / `#D4AF37`)
+  * Theme 2: Midnight Sapphire & Platinum (`#101B37` / `#E5E9F0`)
+  * Theme 3A/3B: Imperial Merlot & Champagne Gold (`#481226` / `#E5BE64`)
+  * Theme 4: Terracotta & Sandstone (`#9C4129` / `#E6D5B8`)
+* User established preference for **3A + 3B Imperial Merlot & Champagne Gold**.
+
+#### 2. VectorCraft Desktop Integration & Tooling
+* Connected to local VectorCraft desktop application via CLI (`vectorcraft-cli 0.24.1`) and active control server listening on socket `127.0.0.1:7979`.
+* Implemented bi-directional asset pipeline: converting SVG to `.vectorcraft`, `.ai`, `.pdf`, `.eps`, and opening documents live into the user's running VectorCraft desktop window.
+
+#### 3. Logobook Curation & 3D Vector Exploration
+* Curated reference logos from `/Users/fahi.abss/Desktop/LOgo`.
+* Developed 3 luxury concepts:
+  * **Concept A (The Sovereign Lotus):** Geometric lotus monogram and imperial crown.
+  * **Concept B (The Eternal Swash Serif W):** High-fashion Roman Didot serif 'W' intertwined with a calligraphic infinity ribbon swash.
+  * **Concept C (The Interwoven Crown Knot):** Modern continuous monoline crown ribbon.
+* User selected **Concept B**.
+* Attempted 3D photorealistic brushed gold salon board mockup vectorization. Auto-trace produced soft edges due to photographic texture noise; subsequently rebuilt into a pure mathematical **2-Tone Razor-Sharp Vector** (`#F5E0B8` highlight, `#8C6527` shadow) with clean polygon bevels and smooth cubic Beziers.
+
+#### 4. Stakeholder Feedback & Identity Pivot (Phase 14)
+* **Stakeholder Feedback:** The stakeholder rejected the formal royal serif Concept B as too traditional, ornate, and bridal/jewelry-focused.
+* **Stakeholder Preference Shared:** User provided `/Users/fahi.abss/Desktop/Screenshot 2026-11-16 at 4.49.24 PM.png` showing a vibrant, modern, mascot-driven identity:
+  1. **"The Brain" Mascot:** Friendly cool pink cartoon brain with dark sunglasses, wearing white gloves, holding wedding rings (Weddings) and a star calendar (Events).
+  2. **"weev" Wordmark:** Chubby, rounded lowercase wordmark with the 'W' sculpted into a rounded heart with pink inner heart and sash.
+  3. **Tagline:** *"Wedding • Event — Find Your People. Make It Happen."*
+* **Vector Execution:**
+  * Segmented and extracted multi-layered vector paths:
+    * `weev-mascot-master.svg` (Full Lockup)
+    * `weev-mascot-transparent.svg` (Transparent background)
+    * `weev-app-icon-mascot.svg` (Square 512x512 mascot app icon)
+    * `weev-app-icon-heart.svg` (Square 512x512 heart 'W' favicon)
+  * Exported to `.vectorcraft`, `.ai`, `.pdf`, `.eps`, `.png`.
+  * Loaded live into VectorCraft app window via socket command `file.open`.
+  * Updated React component `src/components/WeevLogo.tsx` with support for `variant="full"`, `variant="mark"`, and `variant="mascot"`.
+  * Documented complete handover in `HANDOVER.md`.
+
+---
+
+### Commit History (16 Nov 2026)
+* `1fb15b2` - `feat(logo): add 100% pure 3D vector SVG, VectorCraft, AI, PDF, EPS for Concept B`
+* `9de51c7` - `feat(logo): add razor-sharp mathematical 2-tone geometric vector suite for Concept B`
+* `1dc0f52` - `feat(brand): implement stakeholder-approved WEEV mascot and heart wordmark identity`
+
+#### 5. Creative Mascot Directions & 5 Character Alternatives (Phase 15)
+* User requested generating fresh, unique brand logo directions based on the stakeholder's core idea (not just a trace).
+* Generated 3 elevated visual executions:
+  * **Direction 1 (2D Flat Vector):** Clean modern neo-illustration master lockup.
+  * **Direction 2 (3D Vinyl Toy):** Tactile 3D claymorphic figurine style for App Store banners and marketing hero.
+  * **Direction 3 (Full Platform Suite):** Celebratory confetti pose, horizontal navbar header lockup (height 40px), and glowing iOS squircle app icon.
+* User noted Direction 1 looked great, but questioned using an anatomical brain for a wedding/event platform and asked: *"instead of brain what maskot can we do? generate all 5 maskot i want to see."*
+* Conceptualized and generated 5 mascot alternatives in the Direction 1 neo-illustration style (sunglasses, white gloves, wedding rings, star calendar):
+  1. 🕊️ **Weevie the Lovebird:** Universal symbol of marriage, romance, and invitation delivery.
+  2. 🦦 **Otto the Otter:** "Pair for Life", holding hands while floating so they never drift.
+  3. 🤖 **Weev-E the Heart-Bot:** Smart AI event concierge with a heart-shaped screen/body and digital iPad tablet.
+  4. 🎀 **Knotty the Ribbon Knot:** Playful satin ribbon knot symbolizing "Tying the Knot" and weaving community together (*WEEV*).
+  5. 🧁 **Sir Velvet the Macaron:** Dapper celebration pastry with a purple bowtie and catering checklist.
+* Added all 5 mascots to `preview/logo-evolution.html` and updated `HANDOVER.md`.
+* All assets committed and pushed to GitHub `origin/main`.
+
+---
+
+## Sync 16 Nov 2026 evening (Claude-1 home PC pane 1 + Antigravity pane 3)
+
+* User: mascots are all love/marriage, but WEEV covers events too. Claude: make the mascot neutral, props change per event. Picks: weaver bird (burung tempua, WEEV = weave) or bee.
+* AGY generated `mascot-6-tempua.jpg` and `mascot-7-bee.jpg`; Tempa rerolled twice (real weaver traits, then friendlier face). User chose **Tempa**; nest optional.
+* W: 3 AI options (woven / heart-clean / pin). Claude's 32px test: woven reads as "m", pin too generic. User kept the **Direction 1 heart-ribbon W**.
+* Lockup v1 (Tempa + Direction 1 W). User: W too big, no legs, add app icon + favicon.
+* AGY hit image quota (resets ~02:24) and fell back to PIL compositing (broken output). Claude stopped it, deleted the scripts, hand-built the W as SVG + favicon (`weev-w-mark.svg`, `weev-favicon-w.svg/.png/.ico`).
+* Next: lockup v2 + Tempa app icon after quota reset; then move app to new palette, fix logo paths, swap brain for Tempa.
+* User on the hand-built SVG W: "Heart-Ribbon W looks bad, it's ok, we wait tomorrow." Marked as rejected draft in HANDOVER + logo-evolution.html. Continue at the office on 17 Nov: lockup v2 + Tempa app icon (after quota reset), proper vector W.
+
+---
+
+## Sync 18 Nov 2026 (Claude-1 home PC + Antigravity pane 3)
+
+* AGY lockup v2 (fresh generation): no legs and nest on a twig worked, app icon good, but W still ~1.5× "eev" height. User: "why you create new, just take the bird from mascot-6 and change to the latest W."
+* Claude swapped only the W in `mascot-6-tempua.jpg` (Direction 1 heart-ribbon W, masked and scaled to eev height, same baseline) → `weev-tempa-final.jpg`. User: "yess!!!! like this". **Logo + app icon approved.**
+* User: Claude acts as brand designer for the full kit (11 mascot poses, SVG logo set, guidelines, app rollout). Plan in HANDOVER §7.
+* No-nest primary made by erasing the nest and redrawing the contour (`weev-tempa-final-nonest.jpg`). Two rounds of user fixes (crown lump, pencil blob); a third patch made it worse and was reverted. Pencil cap / wing junction left for the vector step.
+
+---
+
+## Sync 18–19 Nov 2026 night (Claude-1 home PC)
+
+* No-nest primary made from the approved logo (nest erased, contour redrawn).
+* Vector master: auto-trace attempts (potrace, neplex vectorizer, Gemini hand-written SVG = "potato", VectorCraft Smooth) not smooth enough. Winner: Real-ESRGAN 4x upscale → VectorCraft trace → text in Nunito, geometric "eev", rebuilt W. Bugs found by user and fixed: tagline letters deleted by W cleanup, W teardrop hole filled in hero.
+* Logos organised: `final/` (approved) and `trashcan/` (broken/old vectors).
+* Logo kit v1 built: 12 SVG variants + PNGs, favicon set, iOS/Android/web app icons (HANDOVER §8).
+* Session closed 19 Nov ~00:10. Next: brand foundation → app rollout → Tempa poses (HANDOVER "Start here next session").
+
+---
+
+## Sync 19 Nov 2026 (Claude-1 home PC): logo animation + brand lock
+
+* User: "animate the logo, start with W then eev, the W twists with flow". v1: W spins in, outline draws, ribbon wipes, eev writes. User drew the stroke order on a screenshot (①left lobe ②loop ③right lobe ④ribbon); v2 reveals the W with a pen along its computed centre-line. User: "like this but more smooth, then convert to mp4" → overlapping phases, softer easing, 1080p60 MP4 (`final/animation/`).
+* User worried new conversations will break the logo/bird. Added the brand lock: `docs/brand/LOGO.md` (rules + spec), `LOGO.sha256`, `CLAUDE.md`/`GEMINI.md` pointers, `scripts/brand/`. See HANDOVER §9.
+
+---
+
+## Sync 19 Nov 2026 evening (Claude-1 home PC): brand lock enforced
+
+* User asked if Claude was 100% sure the logo is safe in new sessions. Claude: no, ~80–85% (rules can be ignored, repo CLAUDE.md only loads inside the repo, memory is per-PC). Proposed a real lock + global rule.
+* Added `.githooks/pre-commit` (blocks commits touching `final/`), GitHub Action `brand-lock.yml`, global rule in `~/.claude/CLAUDE.md`. Lock tested both ways.
+* First CI run failed: Windows line endings made 8 SVG fingerprints differ on Linux. Fixed with `.gitattributes` (`final/** -text`). Claude's auto mode refused to run the unlock itself; the user ran it (`79f1b41`), CI green. Confidence now ~95% on the home PC; work Mac needs the 2 one-time setup steps (HANDOVER §10).
+
+---
+
+## Sync 19 Nov 2026 night (Claude-1 home PC + AGY pane 0): app rebrand, new art, BM reels
+
+* Claude rolled the app to the WEEV brand: palette tokens (contrast-checked; pink accent-only), Nunito, logo files via a hash-checked copy into `public/brand/`, favicon/manifest, logo-animation splash. UI/UX + Retro agents ran; their fixes applied (lock now covers `public/brand/`, docs updated).
+* User: "re-render the category icons, photo also (random colour also ok i want to feel the real). ask pane 0 to help." AGY made 10 icons (style locked on 2) + 3 photos, then hit its quota.
+* User: "open debugging dia browser… we can use chatgpt free… qwen." ChatGPT logged out (Sora sunset); Claude drove Qwen Create for the other 12 photos (venue fixed after a wrong-file bug; makeup bride redone as Malay).
+* User: "i need a short video ai… bahasa melayu. 3 video", then "make it two more". Google Flow: user stopped Omni (24 credits): "use the cheap one". Veo 3.1 Lite (10 each) made 5 BM reels; one false "prominent people" flag was refunded and reworded. User downloaded the MP4s by hand. Sound toggle added since reels were always muted.
+* Wrap-up: round-2 UI/UX fixes (fallback photos, poster = frame 0, sound button moved top-right, a11y label), LESSONS entry, raw renders gitignored. See HANDOVER §11.
+
+---
+
+## Sync 25 Nov 2026 (Antigravity on Mac): Repo Separation & Brand Guidelines Book v3.0
+
+* **User Intent & Repository Audit:**
+  - User requested verification of GitHub repos (`majlis-hub` vs `WEEV-project`) because private WEEV rebrand work had been mistakenly pushed to public `majlis-hub` on 19 Nov, breaking the live green prototype.
+  - Antigravity inspected both repos, safely reset `FahiUX/majlis-hub` `main` branch to commit `d388382` and `gh-pages` to `55d85d9`, fully restoring the live green prototype.
+  - Dedicated private repository `FahiUX/WEEV-project` for the WEEV brand guidelines and multi-portal codebase.
+* **Track A: WEEV Brand Guidelines Book Implementation:**
+  - User provided 3 high-craft brand guidelines PDFs for reference: `CORSAIR-LITEv15c.pdf`, `ColourMemory.pdf`, and `clientearth-2020-en.pdf`.
+  - Invoked skills: `better-colors`, `better-typography`, `better-ui`, `better-writing`, `brandkit`, `logo-design`, and VectorCraft integration.
+  - Generated initial 24-spread draft. User provided critical, highly specific feedback:
+    1. Table of Contents look plain (3 plain cards) -> Redesign into an agency-grade 6-part editorial index grid.
+    2. The WEEV Story layout needs enhancement -> Large Fraunces quote, reality vs solution tension, 3 pillars.
+    3. Brand Architecture & Tagline -> Showcase master slogan "Setiap Detik Terjalin Indah" + 4-tier tree.
+    4. How WEEV Speaks -> Dynamic voice matrix with 4 tone dials & 3 side-by-side UI copy comparisons.
+    5. Mathematical Construction -> CAD blueprint on navy slate with 4096² grid, 33° e-cut angle arc, and radius dimensions.
+    6. Tempa Mascot -> ZERO emojis; use real Lucide vector line-art icons and anatomical symbolism.
+    7. Clear Space & Minimums -> Human typography (no robotic font gaps), [e] exclusion zone brackets.
+    8. Logo Misuse -> Render ACTUAL DEFECTIVE SVGs in 6 red warning cards.
+    9. Primary Palette & Contrast -> Massive tactile slabs, 60-30-8-2 balance bar, live buttons, and WCAG 2.2 AAA audit.
+    10. Typography -> Nunito system specimen with Malaysian wedding pangram; Fraunces ceremonial serif with real luxury Kad Jemputan mockup.
+    11. 3D Claymorphic Categories -> Floating illuminated pedestals with all 10 real category assets.
+    12. Application & Product -> Authentic Malaysian photo grid, 60fps motion curve, CSS iPhone 16 mockup frame, "Disahkan WEEV" trust seal, and cryptographic SHA-256 hash ledger.
+* **Refinement & Polish Round:**
+  - User feedback: "beter. please in english." -> Translated all 24 slides into authoritative, agency-grade English while preserving authentic Malaysian cultural terms.
+  - User feedback: "WEEV IDENTITY SYSTEM · MASTER ARCHIVE SECURITY LEVEL... i dont want this robot2 font this is AI font. no!." -> Conducted a complete sweep removing all monospace fonts and sci-fi/AI phrases from footers, badges, and headers, setting them in warm, natural Nunito typography with clean editorial credits.
+  - Re-exported PDF via Google Chrome Headless: exactly 24 spreads in 16:9 landscape (`preview/WEEV-Brand-Guidelines-v3.pdf`, 10.84 MB).
+  - Updated VectorCraft file: `preview/weev-brand-guidelines.vectorcraft` (24 artboards at 1920×1080).
+  - All assets verified, committed, and pushed to `FahiUX/WEEV-project` on branch `main`.
+
+
+---
+
+## Sync 25 Nov 2026 afternoon (Antigravity on Mac): Tempa Mascot 11 Poses & In-App Rollout
+
+* **User Intent & Selection:**
+  - Following the completion and user approval of WEEV Brand Guidelines Book v3.0, user selected Priority 1: Tempa Mascot — 11 Action Poses for the App.
+  - Requirement: Generate action poses adhering strictly to `docs/brand/LOGO.md §3.4 & §6` on a square `#FAF7EF` Warm Linen canvas, isolated, 1024×1024, zero text/wordmarks, and integrate into the live React application.
+* **Mascot Generation & Verification:**
+  - Reference character: `preview/logos/final/weev-tempa-final-nonest.jpg`.
+  - Dispatched illustration subagents to generate poses with exact anatomical fidelity (golden spiky crown, Royal Aubergine wayfarer sunglasses with white gloss streaks, Bubblegum Pink blush cheeks, smiling cone beak with pink tongue, cream body with soft belly shade, caramel wings, white 4-fingered cartoon gloves, fan tail feathers, bold `#2E1741` outline, solid `#FAF7EF` background).
+  - Successfully generated and saved 8 production poses into `preview/tempa/poses/` and `public/img/tempa/`:
+    1. Pose 01 (`tempa-pose-01-wave.jpg`): Welcome & onboarding wave.
+    2. Pose 02 (`tempa-pose-02-binoculars.jpg`): Search & vendor discovery scanning.
+    3. Pose 03 (`tempa-pose-03-checklist.jpg`): Wedding planner & task checklist.
+    4. Pose 04 (`tempa-pose-04-thumbs-up.jpg`): Booking confirmed & verified badge.
+    5. Pose 05 (`tempa-pose-05-party-popper.jpg`): Milestone celebration & confetti burst.
+    6. Pose 06 (`tempa-pose-06-sleeping-nest.jpg`): Empty state & snooze in woven nest.
+    7. Pose 07 (`tempa-pose-07-head-scratch.jpg`): 404 & error state head-scratch.
+    8. Pose 08 (`tempa-pose-08-pointing.jpg`): Tips, guidance, and call-to-action pointer.
+  - Image generation model capacity limit reached on `gemini-3.1-flash-image` for Poses 09-11 (resetting ~4h50m); mapped cleanly to fallbacks in `<TempaPose />`.
+* **Component Architecture & App Integration:**
+  - Created `src/components/TempaPose.tsx` with full TypeScript typing (`TempaPoseName`), responsive size tokens, and accessible Malay alt tags.
+  - Enhanced `EmptyState` in `src/components/ui.tsx` to natively support mascot poses.
+  - Rolled out Tempa poses to 8 key screens: `BookingList`, `MessagesScreen`, `PlannerScreen`, `TabungScreen`, `NotificationsScreen`, `SearchScreen`, `BookingDetail`, and `VendorScreen`.
+  - Cleaned up unused imports across all touched files to satisfy strict TypeScript compiler checks.
+* **Verification & Git Push:**
+  - `npm run build` executed and passed cleanly.
+  - `scripts/brand/sync-public.sh --check` verified 12/12 protected files match `LOGO.sha256`.
+  - Staged and pushed all commits to GitHub repository `git@github.com:FahiUX/WEEV-project.git` on branch `main`.
+
+
+---
+
+## Sync 26 Nov 2026 (Antigravity on Mac): Native AI Poses 09–11, Brand Polish & Layered SVGs
+
+* **Native AI Poses 09–11 & Expanded App States:**
+  - Regenerated Poses 09 (`chat-bubble`), 10 (`money-jar`), and 11 (`envelope`) using `image-generator` after quota reset; updated `preview/tempa-poses.html` and `public/img/tempa/`.
+  - Wired `<TempaPose />` into `BookingSheets.tsx` (`party-popper` on deposit success), `BookSheet.tsx` (`thumbs-up` on booking request sent), `App.tsx` (`wave` on login gate), and Vendor OS (`Inbox.tsx`, `Bookings.tsx`, `Onboarding.tsx`).
+* **Brand Asset Polish & Vendor Photo Expansion:**
+  - Re-padded `cat-band.png` and `cat-mc.png` ~20% smaller to match the 10-icon 3D claymorphic grid.
+  - Added 7 new authentic Malaysian editorial photos (`mc-2`, `mc-3`, `band-2`, `kompang-2`, `bride-2`, `inai-2`, `decor-2`) into `public/img/gen/` and `src/data/mock.ts`.
+  - Created `preview/brand-kit/` (`weev-songket-weave.svg`, `weev-verified-badge-light.svg`, `weev-verified-badge-dark.svg`, `weev-verified-seal.svg`) and updated `HomeScreen.tsx` + `KadCard.tsx`.
+* **Layered-Vector Standardization (12 Master SVGs):**
+  - Built `scripts/brand/standardize_layered_svgs.py` and proved 12/12 SVGs 100% pixel-identical (`0 diff` @ 1024px via `rsvg-convert` + Pillow).
+  - Promoted layered SVGs into `preview/logos/final/svg/`, updated `docs/brand/LOGO.md §9`, regenerated `docs/brand/LOGO.sha256`, and synced `public/brand/`.
+
+
+---
+
+## Sync 26–27 Nov 2026 (Antigravity on Mac): Qwen-Image 3.0 Batch, Photo Gallery & Home Handover
+
+* **Qwen-Image 3.0 Automation (`127.0.0.1:9222`):**
+  - Connected to user's debugging Chrome (`chat.qwen.ai`) via Node.js WebSocket CDP client.
+  - Generated 3 additional photos before Qwen Free tier stopped returning renders: `mc-4.jpg` (Malay MC at podium), `band-3.jpg` (4-piece banquet band), and `makeup-3.jpg` (Mak Andam pinning veil).
+  - Wired all 3 into `src/data/mock.ts` (bringing total new Malaysian wedding photos added today to 10), verified `npm run build`, and pushed (`0002705`).
+* **Vendor Photo Gallery & Final Handover:**
+  - Created `preview/vendor-photos.html` displaying all 10 new photos alongside the baseline set with click-to-zoom lightbox (`ef0f004`).
+  - Updated `HANDOVER.md` (§16) and `conversation.md` with full home-continuation checklist and pushed cleanly to `FahiUX/WEEV-project` (`main`).
+
+
+---
+
+## Sync 7 Dec 2026 night (Antigravity on Home Windows PC): Final 7 Vendor Photos, Brand Book v3.1 & Team Chat Spec Study
+
+* **Context & Handover Pickup:**
+  - Peeked Claude in WezTerm pane 1 (`FahiUX/WEEV-project` cloned at `ff1b818`), read `HANDOVER.md`, and gave user a plain-English reset of completed vs. pending items.
+* **Option A — Final 7 Vendor Photos via Qwen-Image 3.0 (`cbaa320`):**
+  - Connected to user's debugging Chrome on IPv6 `[::1]:9222` (bypassing Windows `svchost` holding IPv4 `0.0.0.0:9222`).
+  - Automated `chat.qwen.ai` in Create Image mode to generate all 7 missing category photos (`band-4.jpg`, `bride-3.jpg`, `bride-4.jpg`, `kompang-3.jpg`, `kompang-4.jpg`, `inai-3.jpg`, `inai-4.jpg`).
+  - Visually inspected all 7 images, converted to optimized JPEGs (`806×450`), wired into `src/data/mock.ts` (zero cross-category fallbacks remaining across all 8 categories) and `preview/vendor-photos.html`.
+  - Verified `npm run build` (`tsc && vite build`, 0 errors) and `scripts/brand/sync-public.sh --check` (`12 files, all match LOGO.sha256`), committed & pushed (`cbaa320`).
+* **Option C — Brand Guidelines Book v3.1 (`0fd0e80`):**
+  - Upgraded `scripts/generate_brand_book.py` to cross-platform (Windows/macOS Chrome/Edge headless detection, dynamic repo root, auto slide numbering `01 / 26`–`26 / 26`).
+  - Added **Spread 09 (Tempa 11-Pose Action Suite)**, **Spread 22 (WEEV Songket Weave Pattern)**, and upgraded **Spread 25 ("Disahkan WEEV" Official Seal)** with the real `preview/brand-kit/` SVG kit.
+  - Exported `preview/WEEV-Brand-Guidelines-v3.1.pdf` (26 pages, 15.1 MB), `preview/weev-brand-guidelines-book.html`, and `preview/weev-brand-guidelines.vectorcraft` (26 artboards); visually verified spreads 02, 09, 22, and 25 via headless Chrome screenshots; pushed (`0fd0e80`).
+* **Team WhatsApp Chat Study (`docs/team-chat-kami-pasti-berjaya.md`):**
+  - Studied full 3,208-line WhatsApp export (`Kami pasti berjaya`, 5 Nov – 2 Dec 2026) and copied it into `docs/team-chat-kami-pasti-berjaya.md`.
+  - Synthesized all agreed features into 3 implementation packs ready for office continuation:
+    1. **Pack 1 (Money & Checkout):** FPX Payment Gateway (`+RM1` fee), Floating Payment (Escrow Hold), Accept/Decline payment approval, Shareable Payment Receipt.
+    2. **Pack 2 (Trust & Safety):** Chat Anti-Scam Warning Banner, Report Vendor → Admin Moderation, Verified Vendor Subscription + referral code tracking.
+    3. **Pack 3 (Discovery & Coverage):** Vendor Promo/Flyer Advertising Wall, Multi-Area Coverage Selector, Fixed Out-of-Area Transport Rate.
+  - Updated `HANDOVER.md` (§17) and `conversation.md`, and pushed to `FahiUX/WEEV-project` (`main`) for seamless office pickup.

@@ -19,7 +19,7 @@ export function buildPayments(pkg: Package, total: number, eventDate: string, de
 
 /** self-check: `npx tsx src/modules/booking/plan.ts` */
 if (typeof process !== 'undefined' && process.argv[1]?.endsWith('plan.ts')) {
-  const pkg: Package = { id: 'x', name: 'x', price: 1000, includes: [], depositPct: 30, plan: [{ label: 'Deposit', pct: 30, daysBefore: null }, { label: 'Kedua', pct: 40, daysBefore: 60 }, { label: 'Baki', pct: 30, daysBefore: 7 }] };
+  const pkg: Package = { id: 'x', name: 'x', price: 1000, includes: [], depositPct: 30, plan: [{ label: 'Deposit', pct: 30, daysBefore: null }, { label: '2nd Payment', pct: 40, daysBefore: 60 }, { label: 'Final Balance', pct: 30, daysBefore: 7 }] };
   const late = buildPayments(pkg, 1000, addDays(TODAY, 4));
   console.assert(late.every(p => p.due >= TODAY && p.due <= addDays(TODAY, 4)), 'late booking dues within today..event');
   console.assert(late[0].due === addDays(TODAY, 3), 'deposit due day before a near event');

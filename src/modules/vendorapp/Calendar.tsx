@@ -7,16 +7,16 @@ import { Button, Sheet, StatusChip, TopBar, cx, fmtDate } from '../../components
 import { Card, patchBooking, sendMsg, useRows } from './kit';
 import { dayState, type DayState } from './logic';
 
-const MONTHS = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
-const WD = ['Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const pad = (n: number) => String(n).padStart(2, '0');
 
 const LOOK: Record<DayState, { cls: string; icon?: ReactNode; label: string }> = {
-  free: { cls: 'bg-white border border-line text-ink', label: 'Kosong' },
-  pending: { cls: 'bg-amaran-50 border border-amaran text-amaran', icon: <Clock className="w-3.5 h-3.5 shrink-0" />, label: 'Permintaan menunggu' },
-  booked: { cls: 'bg-pucuk-100 border border-hijau text-hijau', icon: <Users className="w-3.5 h-3.5 shrink-0" />, label: 'Ada tempahan (slot masih ada)' },
-  full: { cls: 'bg-hijau border border-hijau text-white', icon: <CircleCheck className="w-3.5 h-3.5 shrink-0" />, label: 'Penuh' },
-  blocked: { cls: 'bg-line border border-line2 text-muted line-through', icon: <Lock className="w-3.5 h-3.5 shrink-0" />, label: 'Ditutup' },
+  free: { cls: 'bg-surface border border-line text-ink', label: 'Available' },
+  pending: { cls: 'bg-amaran-50 border border-amaran text-amaran', icon: <Clock className="w-3.5 h-3.5 shrink-0" />, label: 'Pending request' },
+  booked: { cls: 'bg-surface border-2 border-hijau text-hijau', icon: <Users className="w-3.5 h-3.5 shrink-0" />, label: 'Booked, slots open' },
+  full: { cls: 'bg-sunk border-2 border-ink text-ink font-semibold', icon: <CircleCheck className="w-3.5 h-3.5 shrink-0" />, label: 'Full' },
+  blocked: { cls: 'bg-line border border-line2 text-muted line-through', icon: <Lock className="w-3.5 h-3.5 shrink-0" />, label: 'Blocked' },
 };
 
 /** V-4.0 availability: month view, tap to block/unblock, daily capacity */
@@ -40,33 +40,33 @@ export default function Calendar() {
   const setBlocked = (date: string, on: boolean) => set(p => ({ listing: { ...p.listing, blocked: on ? [...p.listing.blocked, date] : p.listing.blocked.filter(d => d !== date) } }));
   const block = (declineToo: boolean) => {
     if (!pick) return;
-    if (declineToo) pending.forEach(b => { set(patchBooking(b.id, () => ({ status: 'declined', cancelReason: 'Penuh pada tarikh ini' }))); set(sendMsg(b, `Maaf, ${fmtDate(pick)} sudah penuh.`)); });
+    if (declineToo) pending.forEach(b => { set(patchBooking(b.id, () => ({ status: 'declined', cancelReason: 'Fully booked on this date' }))); set(sendMsg(b, `Sorry, ${fmtDate(pick)} is already fully booked.`)); });
     setBlocked(pick, true);
-    toast(declineToo ? `${fmtDate(pick)} ditutup, ${pending.length} permintaan ditolak` : `${fmtDate(pick)} ditutup`);
+    toast(declineToo ? `${fmtDate(pick)} blocked, ${pending.length} ${pending.length === 1 ? 'request' : 'requests'} declined` : `${fmtDate(pick)} blocked`);
     setPick(null);
   };
 
   return (
     <div className="w-full flex flex-col">
-      <TopBar title="Kalendar" fallback="/v" />
+      <TopBar title="Calendar" fallback="/v" />
       <div className="w-full flex flex-col gap-4 p-5">
         <Card>
           <div className="w-full flex flex-row items-center gap-3">
             <span className="flex-1 min-w-0 flex flex-col">
-              <span className="w-full text-[15px] font-semibold">Kapasiti harian</span>
-              <span className="w-full text-xs text-muted">Bilangan majlis yang boleh diambil sehari</span>
+              <span className="w-full text-[15px] font-semibold">Daily capacity</span>
+              <span className="w-full text-xs text-muted">Number of events you can take per day</span>
             </span>
-            <button aria-label="Kurangkan kapasiti" disabled={cap <= 1} onClick={() => set(p => ({ listing: { ...p.listing, capacity: p.listing.capacity - 1 } }))} className="w-11 h-11 shrink-0 rounded-full border border-line2 flex items-center justify-center disabled:opacity-40"><Minus className="w-5 h-5 shrink-0" /></button>
+            <button aria-label="Decrease capacity" disabled={cap <= 1} onClick={() => set(p => ({ listing: { ...p.listing, capacity: p.listing.capacity - 1 } }))} className="w-11 h-11 shrink-0 rounded-full border border-line2 flex items-center justify-center disabled:opacity-40"><Minus className="w-5 h-5 shrink-0" /></button>
             <span aria-live="polite" className="w-8 shrink-0 text-center text-lg font-bold num">{cap}</span>
-            <button aria-label="Tambah kapasiti" disabled={cap >= 5} onClick={() => set(p => ({ listing: { ...p.listing, capacity: p.listing.capacity + 1 } }))} className="w-11 h-11 shrink-0 rounded-full border border-line2 flex items-center justify-center disabled:opacity-40"><Plus className="w-5 h-5 shrink-0" /></button>
+            <button aria-label="Increase capacity" disabled={cap >= 5} onClick={() => set(p => ({ listing: { ...p.listing, capacity: p.listing.capacity + 1 } }))} className="w-11 h-11 shrink-0 rounded-full border border-line2 flex items-center justify-center disabled:opacity-40"><Plus className="w-5 h-5 shrink-0" /></button>
           </div>
         </Card>
 
-        <div className="w-full flex flex-col gap-3 p-4 rounded-2xl bg-white border border-line">
+        <div className="w-full flex flex-col gap-3 p-4 rounded-2xl bg-surface shadow-card">
           <div className="w-full flex flex-row items-center gap-2">
-            <button aria-label="Bulan sebelum" onClick={() => shift(-1)} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-pucuk-50"><ChevronLeft className="w-5 h-5 shrink-0" /></button>
+            <button aria-label="Previous month" onClick={() => shift(-1)} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-sunk"><ChevronLeft className="w-5 h-5 shrink-0" /></button>
             <h2 className="flex-1 min-w-0 text-center text-base font-semibold">{MONTHS[m - 1]} {y}</h2>
-            <button aria-label="Bulan seterusnya" onClick={() => shift(1)} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-pucuk-50"><ChevronRight className="w-5 h-5 shrink-0" /></button>
+            <button aria-label="Next month" onClick={() => shift(1)} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-sunk"><ChevronRight className="w-5 h-5 shrink-0" /></button>
           </div>
           <div className="w-full flex flex-row gap-1">{WD.map(d => <span key={d} className="flex-1 min-w-0 text-center text-xs font-semibold text-muted">{d}</span>)}</div>
           {weeks.map((w, i) => (
@@ -77,7 +77,7 @@ export default function Calendar() {
                 const past = d < TODAY;
                 const L = LOOK[state];
                 return (
-                  <button key={d} disabled={past} onClick={() => setPick(d)} aria-label={`${fmtDate(d, true)}: ${L.label}${used ? `, ${used}/${cap} slot` : ''}`}
+                  <button key={d} disabled={past} onClick={() => setPick(d)} aria-label={`${fmtDate(d, true)}: ${L.label}${used ? `, ${used}/${cap} slots` : ''}`}
                     className={cx('flex-1 min-w-0 h-14 rounded-xl flex flex-col items-center justify-center gap-0.5 text-sm font-semibold num', L.cls, past && 'opacity-40', d === TODAY && 'ring-2 ring-ink')}>
                     <span className="w-full text-center">{Number(d.slice(8))}</span>
                     {state === 'booked' ? <span className="text-[10px] leading-3">{used}/{cap}</span> : L.icon}
@@ -89,11 +89,11 @@ export default function Calendar() {
         </div>
 
         <div className="w-full flex flex-col gap-2">
-          <span className="w-full text-sm font-semibold">Petunjuk</span>
+          <span className="w-full text-sm font-semibold">Legend</span>
           <div className="w-full flex flex-row flex-wrap gap-3">
             {(Object.keys(LOOK) as DayState[]).map(k => (
               <span key={k} className="w-fit flex flex-row items-center gap-1.5 text-xs text-body">
-                <span className={cx('w-6 h-6 shrink-0 rounded-md flex items-center justify-center no-underline', LOOK[k].cls.replace('line-through', ''))}>{LOOK[k].icon}</span>{LOOK[k].label}
+                <span className={cx('w-6 h-6 shrink-0 rounded-full flex items-center justify-center no-underline', LOOK[k].cls.replace('line-through', ''))}>{LOOK[k].icon}</span>{LOOK[k].label}
               </span>
             ))}
           </div>
@@ -102,18 +102,18 @@ export default function Calendar() {
 
       <Sheet open={!!pick} onClose={() => setPick(null)} title={pick ? fmtDate(pick, true) : ''}
         footer={pick && day ? (day.state === 'blocked'
-          ? <Button block onClick={() => { setBlocked(pick, false); toast(`${fmtDate(pick)} dibuka semula`); setPick(null); }}>Buka tarikh</Button>
+          ? <Button block onClick={() => { setBlocked(pick, false); toast(`${fmtDate(pick)} reopened`); setPick(null); }}>Unblock date</Button>
           : pending.length
-            ? <><Button variant="secondary" block onClick={() => block(false)}>Tutup sahaja</Button><Button variant="danger" block onClick={() => block(true)}>Tolak & tutup</Button></>
-            : <Button variant="secondary" block onClick={() => block(false)}><Lock className="w-4 h-4 shrink-0" />Tutup tarikh</Button>) : undefined}>
+            ? <><Button variant="secondary" block onClick={() => block(false)}>Block only</Button><Button variant="danger" block onClick={() => block(true)}>Decline & block</Button></>
+            : <Button variant="secondary" block onClick={() => block(false)}><Lock className="w-4 h-4 shrink-0" />Block date</Button>) : undefined}>
         {day && (
           <>
-            <p className="w-full text-sm text-body">{LOOK[day.state].label} · {day.used}/{cap} slot digunakan</p>
+            <p className="w-full text-sm text-body">{LOOK[day.state].label} · {day.used}/{cap} slots used</p>
             {pending.length > 0 && day.state !== 'blocked' && (
-              <div role="alert" className="w-full p-4 rounded-xl bg-amaran-50 text-sm text-amaran"><b>{pending.length} permintaan menunggu</b> <span className="text-body">pada tarikh ini. Jika anda tutup tarikh, tolak permintaan supaya pelanggan boleh cari vendor lain.</span></div>
+              <div role="alert" className="w-full p-4 rounded-xl bg-amaran-50 text-sm text-amaran"><b>{pending.length} pending {pending.length === 1 ? 'request' : 'requests'}</b> <span className="text-body">on this date. If you block this date, decline pending requests so customers can find another vendor.</span></div>
             )}
             {onDay.map(b => (
-              <button key={b.id} onClick={() => nav(`/v/tempahan/${b.id}`)} className="w-full flex flex-row items-center gap-3 p-3 rounded-xl border border-line text-left">
+              <button key={b.id} onClick={() => nav(`/v/tempahan/${b.id}`)} className="w-full flex flex-row items-center gap-3 p-3 rounded-xl bg-sunk text-left hover:bg-line">
                 <span className="flex-1 min-w-0 flex flex-col"><span className="w-full text-sm font-semibold">{b.customer}</span><span className="w-full text-xs text-muted">{b.id} · {b.place}</span></span>
                 <StatusChip s={effective(b)} />
               </button>

@@ -1,0 +1,363 @@
+{
+  "format": "vectorcraft",
+  "version": 4,
+  "generator": "VectorCraft 0.24.1",
+  "pdfCompatible": true,
+  "title": "WEEV-Brand-Guidelines-Book-v3.1",
+  "units": "Pixels",
+  "color_mode": "Rgb",
+  "document": {
+    "version": 3,
+    "title": "WEEV Brand Guidelines Book v3.1",
+    "units": "Pixels",
+    "rulers": "artboard",
+    "color_mode": "Rgb",
+    "artboards": [
+      {
+        "id": 1,
+        "name": "Page 01",
+        "rect": {
+          "x": 0.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 2,
+        "name": "Page 02",
+        "rect": {
+          "x": 2000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 3,
+        "name": "Page 03",
+        "rect": {
+          "x": 4000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 4,
+        "name": "Page 04",
+        "rect": {
+          "x": 6000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 5,
+        "name": "Page 05",
+        "rect": {
+          "x": 8000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 6,
+        "name": "Page 06",
+        "rect": {
+          "x": 10000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 7,
+        "name": "Page 07",
+        "rect": {
+          "x": 12000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 8,
+        "name": "Page 08",
+        "rect": {
+          "x": 14000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 9,
+        "name": "Page 09",
+        "rect": {
+          "x": 16000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 10,
+        "name": "Page 10",
+        "rect": {
+          "x": 18000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 11,
+        "name": "Page 11",
+        "rect": {
+          "x": 20000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 12,
+        "name": "Page 12",
+        "rect": {
+          "x": 22000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 13,
+        "name": "Page 13",
+        "rect": {
+          "x": 24000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 14,
+        "name": "Page 14",
+        "rect": {
+          "x": 26000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 15,
+        "name": "Page 15",
+        "rect": {
+          "x": 28000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 16,
+        "name": "Page 16",
+        "rect": {
+          "x": 30000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 17,
+        "name": "Page 17",
+        "rect": {
+          "x": 32000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 18,
+        "name": "Page 18",
+        "rect": {
+          "x": 34000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 19,
+        "name": "Page 19",
+        "rect": {
+          "x": 36000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 20,
+        "name": "Page 20",
+        "rect": {
+          "x": 38000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 21,
+        "name": "Page 21",
+        "rect": {
+          "x": 40000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 22,
+        "name": "Page 22",
+        "rect": {
+          "x": 42000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 23,
+        "name": "Page 23",
+        "rect": {
+          "x": 44000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 24,
+        "name": "Page 24",
+        "rect": {
+          "x": 46000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 25,
+        "name": "Page 25",
+        "rect": {
+          "x": 48000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      },
+      {
+        "id": 26,
+        "name": "Page 26",
+        "rect": {
+          "x": 50000.0,
+          "y": 0.0,
+          "width": 1920.0,
+          "height": 1080.0
+        }
+      }
+    ],
+    "layers": [
+      {
+        "id": 1,
+        "name": "Brand Architecture",
+        "visible": true,
+        "locked": false,
+        "opacity": 1.0,
+        "blend_mode": "normal",
+        "items": []
+      }
+    ],
+    "swatches": [
+      {
+        "name": "Royal Aubergine",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.1804,
+            "g": 0.0902,
+            "b": 0.2549
+          }
+        }
+      },
+      {
+        "name": "Warm Linen",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.9804,
+            "g": 0.9686,
+            "b": 0.9373
+          }
+        }
+      },
+      {
+        "name": "Bubblegum Pink",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.8588,
+            "g": 0.3804,
+            "b": 0.6078
+          }
+        }
+      },
+      {
+        "name": "Sunshine Gold",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.9098,
+            "g": 0.7098,
+            "b": 0.2118
+          }
+        }
+      },
+      {
+        "name": "Deep Plum",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.0902,
+            "g": 0.0392,
+            "b": 0.1255
+          }
+        }
+      }
+    ],
+    "swatch_groups": [],
+    "graphic_styles": [],
+    "symbols": [],
+    "guides": [],
+    "grid": {
+      "spacing": 8.0,
+      "subdivisions": 2
+    },
+    "raster_effects_ppi": 300.0,
+    "images": {},
+    "next_id": 100
+  },
+  "images": {}
+}

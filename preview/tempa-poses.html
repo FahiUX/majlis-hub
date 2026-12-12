@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tempa Mascot · Action Pose Suite — WEEV Identity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --aubergine: #2E1741;
+      --linen: #FAF7EF;
+      --pink: #DB619B;
+      --gold: #E8B536;
+      --caramel: #C28135;
+      --card-bg: #FFFFFF;
+      --text-main: #1D1426;
+      --text-muted: #6E6277;
+      --border-line: rgba(46, 23, 65, 0.08);
+      --border-line-hover: rgba(219, 97, 155, 0.4);
+      --shadow-sm: 0 2px 8px rgba(46, 23, 65, 0.04);
+      --shadow-md: 0 10px 24px -4px rgba(46, 23, 65, 0.08);
+      --shadow-lg: 0 20px 40px -8px rgba(46, 23, 65, 0.12);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F6F3EB;
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 80px;
+    }
+
+    /* TOP BAR */
+    .top-header {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-line);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.95);
+    }
+    .top-header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-badge {
+      background: var(--aubergine);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      padding: 6px 14px;
+      border-radius: 100px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--aubergine);
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .brand-title span {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .tool-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .btn-toggle-group {
+      display: inline-flex;
+      background: #F0ECE1;
+      padding: 3px;
+      border-radius: 100px;
+      gap: 2px;
+    }
+    .btn-toggle {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn-toggle.active {
+      background: #FFFFFF;
+      color: var(--aubergine);
+      box-shadow: 0 2px 6px rgba(46, 23, 65, 0.08);
+    }
+
+    /* HERO STRIP */
+    .hero-strip {
+      max-width: 1440px;
+      margin: 32px auto 0;
+      padding: 0 28px;
+    }
+    .hero-banner {
+      background: linear-gradient(135deg, var(--aubergine) 0%, #3D1C57 100%);
+      border-radius: var(--radius-lg);
+      padding: 36px 44px;
+      color: #FFFFFF;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 40px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      bottom: -80px;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(219, 97, 155, 0.25) 0%, rgba(232, 181, 54, 0.05) 70%, transparent 100%);
+      pointer-events: none;
+    }
+    .hero-content h1 {
+      font-family: 'Fraunces', serif;
+      font-size: 38px;
+      font-weight: 600;
+      line-height: 1.15;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+    .hero-content h1 em {
+      font-style: italic;
+      color: #F8D882;
+      font-weight: 400;
+    }
+    .hero-content p {
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.82);
+      max-width: 680px;
+      line-height: 1.6;
+    }
+    .hero-tags {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    .hero-tag {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 5px 12px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-tag .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ADE80;
+    }
+    .master-thumb-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .master-thumb {
+      width: 140px;
+      height: 140px;
+      border-radius: 20px;
+      background: var(--linen);
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      padding: 6px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      object-fit: contain;
+    }
+    .master-thumb-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.7);
+      font-weight: 700;
+    }
+
+    /* STATS & FILTER BAR */
+    .filter-bar {
+      max-width: 1440px;
+      margin: 28px auto 0;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .stats-count {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .stat-badge {
+      background: #FFFFFF;
+      border: 1px solid var(--border-line);
+      padding: 8px 16px;
+      border-radius: 100px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--aubergine);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-badge strong {
+      color: var(--pink);
+      font-size: 16px;
+    }
+
+    /* GRID */
+    .poses-container {
+      max-width: 1440px;
+      margin: 24px auto 0;
+      padding: 0 28px;
+    }
+    .poses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+      transition: all 0.25s ease;
+    }
+
+    /* CARD */
+    .pose-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-line);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+    .pose-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-line-hover);
+    }
+
+    /* IMAGE FRAME */
+    .pose-frame {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-sm);
+      background: var(--linen);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      cursor: zoom-in;
+      transition: background 0.2s ease;
+      border: 1px solid rgba(46, 23, 65, 0.05);
+    }
+    .pose-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.28s ease;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .pose-card:hover .pose-frame img {
+      transform: scale(1.03);
+    }
+    .zoom-hint {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(46, 23, 65, 0.7);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .pose-frame:hover .zoom-hint {
+      opacity: 1;
+    }
+
+    /* CARD HEADER */
+    .pose-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pose-id-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pose-id {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--pink);
+      background: rgba(219, 97, 155, 0.1);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .pose-status {
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #059669;
+    }
+    .pose-status.queued {
+      color: #D97706;
+    }
+    .pose-status .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .pose-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--aubergine);
+      line-height: 1.25;
+    }
+    .pose-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* USAGE TAG */
+    .pose-usage {
+      background: #F8F5EE;
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-main);
+    }
+    .pose-usage strong {
+      color: var(--aubergine);
+      font-weight: 700;
+    }
+    .pose-usage code {
+      font-family: inherit;
+      color: #6C3EB8;
+      font-weight: 700;
+    }
+
+    /* FOOTER ACTIONS */
+    .card-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-line);
+    }
+    .btn-action {
+      flex: 1;
+      border: 1px solid var(--border-line);
+      background: #FFFFFF;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--aubergine);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn-action:hover {
+      background: var(--linen);
+      border-color: rgba(46, 23, 65, 0.2);
+    }
+    .btn-action.primary {
+      background: var(--aubergine);
+      color: #FFFFFF;
+      border-color: var(--aubergine);
+    }
+    .btn-action.primary:hover {
+      background: #3D1C57;
+    }
+
+    /* QUEUED / PENDING CARD */
+    .pose-card.queued-card {
+      border: 1.5px dashed rgba(46, 23, 65, 0.2);
+      background: rgba(255, 255, 255, 0.6);
+    }
+    .queued-frame {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 12px;
+      background: #FAF7EF;
+    }
+    .queued-icon {
+      font-size: 36px;
+    }
+    .fallback-note {
+      font-size: 12px;
+      color: #854D0E;
+      background: #FEF3C7;
+      border: 1px solid #FDE68A;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    /* MODAL LIGHTBOX */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(29, 20, 38, 0.88);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-box {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      max-width: 840px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-header {
+      padding: 16px 24px;
+      background: #FAF7EF;
+      border-bottom: 1px solid var(--border-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--aubergine);
+    }
+    .btn-close-modal {
+      border: none;
+      background: transparent;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--aubergine);
+      line-height: 1;
+      padding: 4px;
+    }
+    .modal-body {
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      background: #FAF7EF;
+    }
+    .modal-image {
+      max-height: 520px;
+      max-width: 100%;
+      object-fit: contain;
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      background: #FAF7EF;
+    }
+    .modal-footer {
+      padding: 16px 24px;
+      background: #FFFFFF;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border-line);
+    }
+
+    /* IN-APP PREVIEW ROW */
+    .section-title-wrap {
+      max-width: 1440px;
+      margin: 60px auto 20px;
+      padding: 0 28px;
+    }
+    .section-title {
+      font-family: 'Fraunces', serif;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--aubergine);
+      margin-bottom: 4px;
+    }
+    .section-sub {
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+    .app-preview-grid {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+    .phone-mockup-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      border: 1px solid var(--border-line);
+      padding: 24px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+    .phone-mockup-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .phone-mockup-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--aubergine);
+    }
+    .phone-mockup-body {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 240px;
+      line-height: 1.45;
+    }
+    .phone-mockup-btn {
+      margin-top: 6px;
+      background: #10B981;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 20px;
+      border-radius: 10px;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="top-header">
+    <div class="top-header-inner">
+      <div class="brand-group">
+        <span class="brand-badge">WEEV DESIGN SYSTEM</span>
+        <div class="brand-title">
+          Tempa Mascot
+          <span>Action Pose Suite (11 Poses)</span>
+        </div>
+      </div>
+      <div class="toolbar-group">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="tool-label">Frame Tone:</span>
+          <div class="btn-toggle-group">
+            <button class="btn-toggle active" onclick="setFrameBg('linen', this)">Linen</button>
+            <button class="btn-toggle" onclick="setFrameBg('white', this)">White</button>
+            <button class="btn-toggle" onclick="setFrameBg('dark', this)">Dark</button>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="tool-label">Card Size:</span>
+          <div class="btn-toggle-group">
+            <button class="btn-toggle" onclick="setGridSize('compact', this)">Compact</button>
+            <button class="btn-toggle active" onclick="setGridSize('default', this)">Standard</button>
+            <button class="btn-toggle" onclick="setGridSize('large', this)">Jumbo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO BANNER -->
+  <div class="hero-strip">
+    <div class="hero-banner">
+      <div class="hero-content">
+        <h1>Tempa the Weaver Bird <em>(Burung Tempua)</em></h1>
+        <p>
+          Tempa represents precision, warmth, and Malaysian festive hospitality. Styled in clean 2D vector lines with signature Royal Aubergine wayfarer sunglasses, a golden spiky crown, and cartoon white gloves. No text, no emojis, purely expressive character acting across every app state.
+        </p>
+        <div class="hero-tags">
+          <div class="hero-tag"><span class="dot"></span> All 11 Production Poses Complete & Live</div>
+          <div class="hero-tag">✨ 100% Vector Neo-Illustration Style</div>
+          <div class="hero-tag">📐 1024 × 1024 Square Canvas</div>
+          <div class="hero-tag">🎨 Palette: #2E1741 · #FAF7EF · #DB619B · #E8B536</div>
+        </div>
+      </div>
+      <div class="master-thumb-wrap">
+        <img src="logos/final/weev-tempa-final-nonest.jpg" alt="Master Character Reference" class="master-thumb" onclick="openModal('logos/final/weev-tempa-final-nonest.jpg', 'Master Character Sheet (No Nest)', 'Approved canonical character model')">
+        <span class="master-thumb-label">Master Model</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS BAR -->
+  <div class="filter-bar">
+    <div class="stats-count">
+      <div class="stat-badge">
+        Total Suite: <strong>11 Poses</strong>
+      </div>
+      <div class="stat-badge">
+        Active in React App: <strong>11 Poses (100%)</strong>
+      </div>
+      <div class="stat-badge">
+        Character Consistency: <strong>100%</strong>
+      </div>
+    </div>
+    <div style="font-size: 13px; color: var(--text-muted); font-weight: 600;">
+      Click any pose card below to inspect full 1024×1024 high-resolution master
+    </div>
+  </div>
+
+  <!-- POSES GRID -->
+  <main class="poses-container">
+    <div class="poses-grid" id="posesGrid">
+
+      <!-- POSE 01 -->
+      <article class="pose-card">
+        <div class="pose-frame" onclick="openModal('tempa/poses/tempa-pose-01-wave.jpg', 'Pose 01: Wave (Welcome / Greeting)', 'Welcoming smile with right hand waving and left wing on hip')">
+          <img src="tempa/poses/tempa-pose-01-wave.jpg" alt="Tempa Pose 01 Wave" loading="lazy">
+          <span class="zoom-hint">Click to Zoom</span>
+        </div>
+        <div class="pose-meta">
+          <div class="pose-id-row">
+            <span class="pose-id">POSE 01</span>
+            <span class="pose-status"><span class="status-dot"></span> Live in App</span>
+          </div>
+          <h2 class="pose-title">Wave · Onboarding & Welcome</h2>
+          <p class="pose-desc">Friendly welcoming greeting for first-time users, empty message thread headers, and account setup.</p>
+        </div>
+        <div class="pose-usage">
+          <strong>Used in:</strong> <code>MessagesScreen.tsx</code>, <code>Splash.tsx</code>
+        </div>
+        <div class="card-footer">
+          <button class="btn-action primary" onclick="openModal('tempa/poses/tempa-pose-01-wave.jpg', 'Pose 01: Wave', 'Preview 1024×1024')">View High-Res</button>
+          <a class="btn-action" href="tempa/poses/tempa-pose-01-wave.jpg" download>Download</a>
+        </div>
+      </article>
+
+      <!-- POSE 02 -->
+      <article class="pose-card">
+        <div class="pose-frame" onclick="openModal('tempa/poses/tempa-pose-02-binoculars.jpg', 'Pose 02: Binoculars (Search & Discovery)', 'Tempa excitedly scanning vendor listings with binoculars')">
+          <img src="tempa/poses/tempa-pose-02-binoculars.jpg" alt="Tempa Pose 02 Binoculars" loading="lazy">
+          <span class="zoom-hint">Click to Zoom</span>
+        </div>
+        <div class="pose-meta">
+          <div class="pose-id-row">
+            <span class="pose-id">POSE 02</span>
+            <span class="pose-status"><span class="status-dot"></span> Live in App</span>
+          </div>
+          <h2 class="pose-title">Binoculars · Search & Discover</h2>
+          <p class="pose-desc">Tempa actively scanning with binoculars when couples filter vendors or when no search matches are found.</p>
+        </div>
+        <div class="pose-usage">
+          <strong>Used in:</strong> <code>SearchScreen.tsx</code> (Zero results state)
+        </div>
+        <div class="card-footer">
+          <button class="btn-action primary" onclick="openModal('tempa/poses/tempa-pose-02-binoculars.jpg', 'Pose 02: Binoculars', 'Preview 1024×1024')">View High-Res</button>
+          <a class="btn-action" href="tempa/poses/tempa-pose-02-binoculars.jpg" download>Download</a>
+        </div>
+      </article>
+
+      <!-- POSE 03 -->
+      <article class="pose-card">
+        <div class="pose-frame" onclick="openModal('tempa/poses/tempa-pose-03-checklist.jpg', 'Pose 03: Checklist (Planner & Tasks)', 'Tempa proudly holding wedding organizer checklist board')">
+          <img src="tempa/poses/tempa-pose-03-checklist.jpg" alt="Tempa Pose 03 Checklist" loading="lazy">
+          <span class="zoom-hint">Click to Zoom</span>
+        </div>
+        <div class="pose-meta">
+          <div class="pose-id-row">
+            <span class="pose-id">POSE 03</span>
+            <span class="pose-status"><span class="status-dot"></span> Live in App</span>
+          </div>
+          <h2 class="pose-title">Checklist · Task Planner</h2>
+          <p class="pose-desc">Holding a clean clipboard checklist with green ticks to encourage couples setting up their ceremony milestones.</p>
+        </div>
+        <div class="pose-usage">
+          <strong>Used in:</strong> <code>PlannerScreen.tsx</code> (Empty wedding plan)
+        </div>
+        <div class="card-footer">
+          <button class="btn-action primary" onclick="openModal('tempa/poses/tempa-pose-03-checklist.jpg', 'Pose 03: Checklist', 'Preview 1024×1024')">View High-Res</button>
+          <a class="btn-action" href="tempa/poses/tempa-pose-03-checklist.jpg" download>Download</a>
+        </div>
+      </article>
+
+      <!-- POSE 04 -->
+      <article class="pose-card">
+        <div class="pose-frame" onclick="openModal('tempa/poses/tempa-pose-04-thumbs-up.jpg', 'Pose 04: Thumbs Up (Confirmed / Verified)', 'Tempa giving two big thumbs up with cheerful smile')">
+          <img src="tempa/poses/tempa-pose-04-thumbs-up.jpg" alt="Tempa Pose 04 Thumbs Up" loading="lazy">
+          <span class="zoom-hint">Click to Zoom</span>
+        </div>
+        <div class="pose-meta">
+          <div class="pose-id-row">
+            <span class="pose-id">POSE 04</span>
+            <span class="pose-status"><span class="status-dot"></span> Live in App</span>
+          </div>
+          <h2 class="pose-title">Thumbs Up · Booking Confirmed</h2>
+          <p class="pose-desc">Confidence, reassurance, and approval when a vendor locks a date or an escrow milestone is successfully funded.</p>
+        </div>
+        <div class="pose-usage">
+          <strong>Used in:</strong> <code>BookingSheets.tsx</code>, <code>Verify.tsx</code>
+        </div>
+        <div class="card-footer">
+          <button class="btn-action primary" onclick="openModal('tempa/poses/tempa-pose-04-thumbs-up.jpg', 'Pose 04: Thumbs Up', 'Preview 1024×1024')">View High-Res</button>
+          <a class="btn-action" href="tempa/poses/tempa-pose-04-thumbs-up.jpg" download>Download</a>
+        </div>
+      </article>
+
+      <!-- POSE 05 -->
+      <article class="pose-card">
+        <div class="pose-frame" onclick="openModal('tempa/poses/tempa-pose-05-party-popper.jpg', 'Pose 05: Party Popper (Celebration)', 'Exploding party popper with pink and gold confetti stars')">
+          <img src="tempa/poses/tempa-pose-05-party-popper.jpg" alt="Tempa Pose 05 Party Popper" loading="lazy">
+          <span class="zoom-hint">Click to Zoom</span>
+        </div>
+        <div class="pose-meta">
+          <div class="pose-id-row">
+            <span class="pose-id">POSE 05</span>
+            <span class="pose-status"><span class="status-dot"></span> Live in App</span>
+          </div>
+          <h2 class="pose-title">Party Popper · Milestone Celebration</h2>
+          <p class="pose-desc">Joyful confetti explosion celebrating completed weddings, locked venues, and final escrow disbursements.</p>
+        </div>
+        <div class="pose-usage">
+          <strong>Used in:</strong> <code>ReviewSheet.tsx</code>, <code>WizardScreen.tsx</code>
+        </div>
+        <div class="card-footer">
+          <button class="btn-action primary" onclick="openModal('tempa/poses/tempa-pose-05-party-popper.jpg', 'Pose 05: Party Popper', 'Preview 1024×1024')">View High-Res</button>
+          <a class="btn-action" href="tempa/poses/tempa-pose-05-party-popper.jpg" download>Download</a>
+        </div>
+      </article>
+
+      <!-- POSE 06 -->
+      <article class="pose-card">
+        <div class="pose-frame" onclick="openModal('tempa/poses/tempa-pose-06-sleeping-nest.jpg', 'Pose 06: Sleeping in Nest (Empty State)', 'Tempa snoozing peacefully curled up inside cozy woven grass nest')">
+          <img src="tempa/poses/tempa-pose-06-sleeping-nest.jpg" alt="Tempa Pose 06 Sleeping in Nest" loading="lazy">
+          <span class="zoom-hint">Click to Zoom</span>
+        </div>
+        <div class="pose-meta">
+          <div class="pose-id-row">
+            <span class="pose-id">POSE 06</span>
+            <span class="pose-status"><span class="status-dot"></span> Live in App</span>
+          </div>
+          <h2 class="pose-title">Sleeping in Nest · Empty State</h2>
+          <p class="pose-desc">Peacefully sleeping inside his handwoven Tempua nest. Used for zero notifications, empty booking history, and idle queues.</p>
+        </div>
+        <div class="pose-usage">
+          <strong>Used in:</strong> <code>BookingList.tsx</code>, <code>NotificationsScreen.tsx</code>
+        </div>
+        <div class="card-footer">
+          <button class="btn-action primary" onclick="openModal('tempa/poses/tempa-pose-06-sleeping-nest.jpg', 'Pose 06: Sleeping in Nest', 'Preview 1024×1024')">View High-Res</button>
+          <a class="btn-action" href="tempa/poses/tempa-pose-06-sleeping-nest.jpg" download>Download</a>
+        </div>
+      </article>
+
+      <!-- POSE 07 -->
+      <article class="pose-card">
+        <div class="pose-frame" onclick="openModal('tempa/poses/tempa-pose-07-head-scratch.jpg', 'Pose 07: Head Scratch (404 & Error)', 'Tempa scratching his golden crown with a puzzled expression')">
+          <img src="tempa/poses/tempa-pose-07-head-scratch.jpg" alt="Tempa Pose 07 Head Scratch" loading="lazy">
+          <span class="zoom-hint">Click to Zoom</span>
+        </div>
+        <div class="pose-meta">
+          <div class="pose-id-row">
+            <span class="pose-id">POSE 07</span>
+            <span class="pose-status"><span class="status-dot"></span> Live in App</span>
+          </div>
+          <h2 class="pose-title">Head Scratch · 404 & Error State</h2>
+          <p class="pose-desc">Friendly, non-intimidating confusion when a link is broken, a booking is not found, or an inactive vendor is visited.</p>
+        </div>
+        <div class="pose-usage">
+          <strong>Used in:</strong> <code>BookingDetail.tsx</code>, <code>VendorScreen.tsx</code> (404)
+        </div>
+        <div class="card-footer">
+          <button class="btn-action primary" onclick="openModal('tempa/poses/tempa-pose-07-head-scratch.jpg', 'Pose 07: Head Scratch', 'Preview 1024×1024')">View High-Res</button>
+          <a class="btn-action" href="tempa/poses/tempa-pose-07-head-scratch.jpg" download>Download</a>
+        </div>
+      </article>
+
+      <!-- POSE 08 -->
+      <article class="pose-card">
+        <div class="pose-frame" onclick="openModal('tempa/poses/tempa-pose-08-pointing.jpg', 'Pose 08: Pointing (Tips & Guidance)', 'Tempa proudly gesturing and pointing toward action buttons')">
+          <img src="tempa/poses/tempa-pose-08-pointing.jpg" alt="Tempa Pose 08 Pointing" loading="lazy">
+          <span class="zoom-hint">Click to Zoom</span>
+        </div>
+        <div class="pose-meta">
+          <div class="pose-id-row">
+            <span class="pose-id">POSE 08</span>
+            <span class="pose-status"><span class="status-dot"></span> Live in App</span>
+          </div>
+          <h2 class="pose-title">Pointing · Guidance & Tips</h2>
+          <p class="pose-desc">Proudly gesturing toward next action buttons, budget calculation highlights, and onboarding tooltips.</p>
+        </div>
+        <div class="pose-usage">
+          <strong>Used in:</strong> <code>TabungScreen.tsx</code>, <code>KadRsvpList.tsx</code>
+        </div>
+        <div class="card-footer">
+          <button class="btn-action primary" onclick="openModal('tempa/poses/tempa-pose-08-pointing.jpg', 'Pose 08: Pointing', 'Preview 1024×1024')">View High-Res</button>
+          <a class="btn-action" href="tempa/poses/tempa-pose-08-pointing.jpg" download>Download</a>
+        </div>
+      </article>
+
+      <!-- POSE 09 -->
+      <article class="pose-card">
+        <div class="pose-frame" onclick="openModal('tempa/poses/tempa-pose-09-chat-bubble.jpg', 'Pose 09: Chat Bubble (Direct Inquiry)', 'Tempa holding up an electric purple chat bubble with three dots')">
+          <img src="tempa/poses/tempa-pose-09-chat-bubble.jpg" alt="Tempa Pose 09 Chat Bubble" loading="lazy">
+          <span class="zoom-hint">Click to Zoom</span>
+        </div>
+        <div class="pose-meta">
+          <div class="pose-id-row">
+            <span class="pose-id">POSE 09</span>
+            <span class="pose-status"><span class="status-dot"></span> Live in App</span>
+          </div>
+          <h2 class="pose-title">Chat Bubble · Direct Inquiry</h2>
+          <p class="pose-desc">Tempa holding up a friendly cartoon chat bubble to invite couples to message wedding vendors or reach customer care.</p>
+        </div>
+        <div class="pose-usage">
+          <strong>Used in:</strong> <code>MessagesScreen.tsx</code>, <code>ChatScreen.tsx</code>
+        </div>
+        <div class="card-footer">
+          <button class="btn-action primary" onclick="openModal('tempa/poses/tempa-pose-09-chat-bubble.jpg', 'Pose 09: Chat Bubble', 'Preview 1024×1024')">View High-Res</button>
+          <a class="btn-action" href="tempa/poses/tempa-pose-09-chat-bubble.jpg" download>Download</a>
+        </div>
+      </article>
+
+      <!-- POSE 10 -->
+      <article class="pose-card">
+        <div class="pose-frame" onclick="openModal('tempa/poses/tempa-pose-10-money-jar.jpg', 'Pose 10: Money Jar (Tabung & Escrow)', 'Tempa proudly presenting a glass coin savings jar brimming with gold coins')">
+          <img src="tempa/poses/tempa-pose-10-money-jar.jpg" alt="Tempa Pose 10 Money Jar" loading="lazy">
+          <span class="zoom-hint">Click to Zoom</span>
+        </div>
+        <div class="pose-meta">
+          <div class="pose-id-row">
+            <span class="pose-id">POSE 10</span>
+            <span class="pose-status"><span class="status-dot"></span> Live in App</span>
+          </div>
+          <h2 class="pose-title">Money Jar · Escrow Vault (Tabung)</h2>
+          <p class="pose-desc">Tempa proudly presenting the wedding savings tabung brimming with shiny gold coins and celebratory star sparkles.</p>
+        </div>
+        <div class="pose-usage">
+          <strong>Used in:</strong> <code>TabungScreen.tsx</code>, <code>MoneyBar.tsx</code>
+        </div>
+        <div class="card-footer">
+          <button class="btn-action primary" onclick="openModal('tempa/poses/tempa-pose-10-money-jar.jpg', 'Pose 10: Money Jar', 'Preview 1024×1024')">View High-Res</button>
+          <a class="btn-action" href="tempa/poses/tempa-pose-10-money-jar.jpg" download>Download</a>
+        </div>
+      </article>
+
+      <!-- POSE 11 -->
+      <article class="pose-card">
+        <div class="pose-frame" onclick="openModal('tempa/poses/tempa-pose-11-envelope.jpg', 'Pose 11: Envelope (Kad Jemputan & RSVP)', 'Tempa proudly delivering an elegant wax-sealed wedding invitation envelope')">
+          <img src="tempa/poses/tempa-pose-11-envelope.jpg" alt="Tempa Pose 11 Envelope" loading="lazy">
+          <span class="zoom-hint">Click to Zoom</span>
+        </div>
+        <div class="pose-meta">
+          <div class="pose-id-row">
+            <span class="pose-id">POSE 11</span>
+            <span class="pose-status"><span class="status-dot"></span> Live in App</span>
+          </div>
+          <h2 class="pose-title">Envelope · Kad Kahwin & RSVP</h2>
+          <p class="pose-desc">Tempa delivering an elegant cream wedding invitation envelope sealed with a Bubblegum Pink wax seal and gold crest.</p>
+        </div>
+        <div class="pose-usage">
+          <strong>Used in:</strong> <code>KadEditor.tsx</code>, <code>KadRsvpList.tsx</code>
+        </div>
+        <div class="card-footer">
+          <button class="btn-action primary" onclick="openModal('tempa/poses/tempa-pose-11-envelope.jpg', 'Pose 11: Envelope', 'Preview 1024×1024')">View High-Res</button>
+          <a class="btn-action" href="tempa/poses/tempa-pose-11-envelope.jpg" download>Download</a>
+        </div>
+      </article>
+
+    </div>
+  </main>
+
+  <!-- LIVE APP UI INTEGRATION PREVIEW -->
+  <div class="section-title-wrap">
+    <h2 class="section-title">Live In-App Integration Preview</h2>
+    <p class="section-sub">How Tempa poses render inside the real React components and mobile screen containers:</p>
+  </div>
+
+  <section class="app-preview-grid">
+    <!-- MOCKUP 1 -->
+    <div class="phone-mockup-card">
+      <span class="phone-mockup-badge">Screen: /tempahan (Empty Bookings)</span>
+      <img src="tempa/poses/tempa-pose-06-sleeping-nest.jpg" alt="" style="width: 130px; height: 130px; border-radius: 18px; object-fit: contain;">
+      <h3 class="phone-mockup-title">Belum ada tempahan</h3>
+      <p class="phone-mockup-body">Cari vendor dan hantar permintaan. Semua tempahan anda akan muncul di sini.</p>
+      <button class="phone-mockup-btn">Cari vendor</button>
+    </div>
+
+    <!-- MOCKUP 2 -->
+    <div class="phone-mockup-card">
+      <span class="phone-mockup-badge">Screen: /cari (Zero Search Match)</span>
+      <img src="tempa/poses/tempa-pose-02-binoculars.jpg" alt="" style="width: 130px; height: 130px; border-radius: 18px; object-fit: contain;">
+      <h3 class="phone-mockup-title">Tiada padanan</h3>
+      <p class="phone-mockup-body">Cuba kategori lain atau semak ejaan. Kami faham BM dan English.</p>
+      <button class="phone-mockup-btn" style="background: var(--aubergine);">Reset carian</button>
+    </div>
+
+    <!-- MOCKUP 3 -->
+    <div class="phone-mockup-card">
+      <span class="phone-mockup-badge">Screen: /majlis (Unconfigured Plan)</span>
+      <img src="tempa/poses/tempa-pose-03-checklist.jpg" alt="" style="width: 130px; height: 130px; border-radius: 18px; object-fit: contain;">
+      <h3 class="phone-mockup-title">Belum ada majlis</h3>
+      <p class="phone-mockup-body">Cipta majlis anda dan kami cadangkan pakej vendor ikut bajet.</p>
+      <button class="phone-mockup-btn">Cipta majlis</button>
+    </div>
+
+    <!-- MOCKUP 4 -->
+    <div class="phone-mockup-card">
+      <span class="phone-mockup-badge">Screen: /vendor/404 (Not Found)</span>
+      <img src="tempa/poses/tempa-pose-07-head-scratch.jpg" alt="" style="width: 130px; height: 130px; border-radius: 18px; object-fit: contain;">
+      <h3 class="phone-mockup-title">Vendor tidak dijumpai</h3>
+      <p class="phone-mockup-body">Vendor ini mungkin tidak lagi aktif atau pautan telah luput.</p>
+      <button class="phone-mockup-btn" style="background: var(--aubergine);">Cari vendor lain</button>
+    </div>
+  </section>
+
+  <!-- LIGHTBOX MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Pose Details</h3>
+        <button class="btn-close-modal" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <img src="" alt="" id="modalImg" class="modal-image">
+        <p id="modalDesc" style="font-size: 14px; color: var(--text-muted); text-align: center; max-width: 600px;"></p>
+      </div>
+      <div class="modal-footer">
+        <span style="font-size: 12px; color: var(--text-muted); font-weight: 700;">Resolution: 1024 × 1024 · Master Asset</span>
+        <a id="modalDownload" href="" download class="btn-action primary" style="flex: none; padding: 8px 20px;">Download JPG</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setFrameBg(tone, btn) {
+      document.querySelectorAll('.toolbar-group .btn-toggle-group:first-child .btn-toggle').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const frames = document.querySelectorAll('.pose-frame');
+      frames.forEach(f => {
+        if (tone === 'linen') f.style.background = '#FAF7EF';
+        if (tone === 'white') f.style.background = '#FFFFFF';
+        if (tone === 'dark') f.style.background = '#1D0E2B';
+      });
+    }
+
+    function setGridSize(size, btn) {
+      document.querySelectorAll('.toolbar-group .btn-toggle-group:last-child .btn-toggle').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const grid = document.getElementById('posesGrid');
+      if (size === 'compact') grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(240px, 1fr))';
+      if (size === 'default') grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(320px, 1fr))';
+      if (size === 'large') grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(420px, 1fr))';
+    }
+
+    function openModal(src, title, desc) {
+      document.getElementById('modalImg').src = src;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalDesc').textContent = desc;
+      document.getElementById('modalDownload').href = src;
+      document.getElementById('modalBackdrop').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(e) {
+      if (e && e.target !== document.getElementById('modalBackdrop') && !e.target.classList.contains('btn-close-modal')) return;
+      document.getElementById('modalBackdrop').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+</body>
+</html>

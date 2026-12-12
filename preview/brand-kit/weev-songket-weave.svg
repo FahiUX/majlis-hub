@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88">
+  <!-- Bespoke WEEV Songket Weave Tile (33-degree thread geometry + Bunga Pecah Empat motif) -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Interlocking diagonal warp & weft threads -->
+    <path d="M0 22 L44 0 L88 22 L44 44 Z" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.2"/>
+    <path d="M0 66 L44 44 L88 66 L44 88 Z" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.2"/>
+    <path d="M22 0 L44 44 L22 88 L0 44 Z" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
+    <path d="M66 0 L88 44 L66 88 L44 44 Z" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
+    <!-- Central Sunshine Gold Songket Rosette -->
+    <path d="M44 14 L50 22 L44 30 L38 22 Z" stroke="#E8B536" stroke-opacity="0.65" stroke-width="1.2"/>
+    <path d="M44 58 L50 66 L44 74 L38 66 Z" stroke="#E8B536" stroke-opacity="0.65" stroke-width="1.2"/>
+    <path d="M16 44 L24 38 L32 44 L24 50 Z" stroke="#E8B536" stroke-opacity="0.45" stroke-width="1.1"/>
+    <path d="M56 44 L64 38 L72 44 L64 50 Z" stroke="#E8B536" stroke-opacity="0.45" stroke-width="1.1"/>
+    <!-- Corner weaver knots -->
+    <circle cx="44" cy="44" r="3" stroke="#E8B536" stroke-opacity="0.85" stroke-width="1.3"/>
+    <circle cx="0" cy="44" r="2" fill="#E8B536" fill-opacity="0.35"/>
+    <circle cx="88" cy="44" r="2" fill="#E8B536" fill-opacity="0.35"/>
+    <circle cx="44" cy="0" r="2" fill="#E8B536" fill-opacity="0.35"/>
+    <circle cx="44" cy="88" r="2" fill="#E8B536" fill-opacity="0.35"/>
+  </g>
+</svg>

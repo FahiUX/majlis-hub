@@ -1,0 +1,216 @@
+/* WEEV Splash Screen — Native Vector Motion Choreography (v3)
+ * Uses exact brand-locked wordmark paths (docs/brand/LOGO.md)
+ * Palette: Warm Linen #FAF7EF · Royal Aubergine #2E1741 · Bubblegum Pink #DB619B · Sunshine Gold #E8B536
+ */
+
+.weev-splash {
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --ease-exit: cubic-bezier(0.76, 0, 0.24, 1);
+  background: #FAF7EF;
+  transition: opacity 420ms var(--ease-exit), transform 420ms var(--ease-exit);
+}
+
+.weev-splash.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.weev-splash-stage {
+  transition: transform 420ms var(--ease-exit), opacity 340ms var(--ease-exit);
+}
+
+.weev-splash.is-leaving .weev-splash-stage {
+  transform: translateY(-18px) scale(0.96);
+  opacity: 0;
+}
+
+/* Soft celebratory ambient aura behind the mark */
+.weev-aura {
+  background:
+    radial-gradient(circle at 38% 46%, rgba(219, 97, 155, 0.14) 0%, transparent 56%),
+    radial-gradient(circle at 64% 52%, rgba(232, 181, 54, 0.15) 0%, transparent 58%);
+  animation: weev-aura-bloom 1.5s var(--ease-expo) both;
+}
+
+@keyframes weev-aura-bloom {
+  0% { opacity: 0; transform: scale(0.5); }
+  55% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 0.85; transform: scale(1); }
+}
+
+/* Whole wordmark unified elastic settle once all 4 letters land */
+.weev-wordmark-wrap {
+  transform-origin: 50% 55%;
+  animation: weev-lockup-settle 0.52s var(--ease-expo) 0.96s both;
+}
+
+@keyframes weev-lockup-settle {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.022) translateY(-2px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+/* 1. Unified Heart-Ribbon W: ONE cohesive mark, elastic bloom + soft diagonal silk-wipe */
+.weev-w-group {
+  transform-box: fill-box;
+  transform-origin: 50% 62%;
+  animation: weev-w-bloom 0.78s var(--ease-expo) 0.06s both;
+}
+
+@keyframes weev-w-bloom {
+  0%   { opacity: 0; transform: translateY(38px) rotate(-11deg) scale(0.62); }
+  24%  { opacity: 1; }
+  58%  { opacity: 1; transform: translateY(-6px) rotate(2.2deg) scale(1.055, 0.955); }
+  80%  { opacity: 1; transform: translateY(2px) rotate(-0.7deg) scale(0.985, 1.018); }
+  100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1, 1); }
+}
+
+.weev-w-wipe {
+  transform: translateX(-1100px);
+  animation: weev-silk-wipe 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+}
+
+@keyframes weev-silk-wipe {
+  to { transform: translateX(0px); }
+}
+
+/* Satin sheen gliding down the pink ribbon */
+.weev-ribbon-sheen {
+  opacity: 0;
+  transform: translate(-340px, -340px);
+  animation: weev-sheen 0.62s var(--ease-expo) 0.56s forwards;
+}
+
+@keyframes weev-sheen {
+  0% { opacity: 0; transform: translate(-340px, -340px); }
+  28% { opacity: 0.6; }
+  72% { opacity: 0.45; }
+  100% { opacity: 0; transform: translate(340px, 340px); }
+}
+
+/* 2. Geometric eev: flowing out from W's momentum */
+.weev-letter {
+  transform-box: fill-box;
+  transform-origin: 50% 65%;
+  animation: weev-letter-lift 0.48s var(--ease-spring) both;
+}
+
+.weev-e1 { animation-delay: 0.46s; }
+.weev-e2 { animation-delay: 0.58s; }
+.weev-v  { animation-delay: 0.70s; }
+
+@keyframes weev-letter-lift {
+  0%   { opacity: 0; transform: translateX(-28px) translateY(22px) scale(0.86); }
+  30%  { opacity: 1; }
+  100% { opacity: 1; transform: translateX(0) translateY(0) scale(1); }
+}
+
+.weev-e-bar {
+  clip-path: inset(0 100% 0 0);
+  animation: weev-bar 0.18s var(--ease-expo) forwards;
+}
+
+@keyframes weev-bar {
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.weev-e-ring {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: weev-draw 0.38s var(--ease-expo) forwards;
+}
+
+.weev-e-dot {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transform: scale(0);
+  animation: weev-dot-pop 0.22s var(--ease-spring) forwards;
+}
+
+@keyframes weev-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes weev-dot-pop {
+  to { transform: scale(1); }
+}
+
+.weev-e1 .weev-e-bar  { animation-delay: 0.46s; }
+.weev-e1 .weev-e-ring { animation-delay: 0.50s; }
+.weev-e1 .weev-e-dot  { animation-delay: 0.78s; }
+
+.weev-e2 .weev-e-bar  { animation-delay: 0.58s; }
+.weev-e2 .weev-e-ring { animation-delay: 0.62s; }
+.weev-e2 .weev-e-dot  { animation-delay: 0.90s; }
+
+.weev-v-stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: weev-draw 0.34s var(--ease-expo) 0.70s forwards;
+}
+
+/* 3. Celebratory editorial sparkles (Gold & Pink) */
+.weev-spark {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  opacity: 0;
+  animation: weev-sparkle 0.92s var(--ease-expo) forwards;
+}
+
+.weev-spark-1 { animation-delay: 0.62s; }
+.weev-spark-2 { animation-delay: 0.78s; }
+.weev-spark-3 { animation-delay: 0.86s; }
+.weev-spark-4 { animation-delay: 0.92s; }
+
+@keyframes weev-sparkle {
+  0%   { opacity: 0; transform: scale(0) rotate(-35deg); }
+  32%  { opacity: 1; transform: scale(1.18) rotate(8deg); }
+  62%  { opacity: 0.95; transform: scale(0.92) rotate(18deg); }
+  100% { opacity: 0; transform: scale(0.4) rotate(42deg); }
+}
+
+/* 4. Tagline: masked editorial rise */
+.weev-tag-line-1 {
+  animation: weev-rise-mask 0.54s var(--ease-expo) 0.94s both;
+}
+
+.weev-tag-dot {
+  display: inline-block;
+  animation: weev-gold-dot 0.46s var(--ease-spring) 1.12s both;
+}
+
+.weev-tag-line-2 {
+  animation: weev-rise-mask 0.56s var(--ease-expo) 1.08s both;
+}
+
+@keyframes weev-rise-mask {
+  0% { opacity: 0; transform: translateY(115%); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes weev-gold-dot {
+  0% { opacity: 0; transform: scale(0); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* Subtle bottom progress hairline */
+.weev-progress-bar {
+  transform-origin: left center;
+  animation: weev-progress 2.25s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
+@keyframes weev-progress {
+  0% { transform: scaleX(0); opacity: 0.4; }
+  15% { opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0.85; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weev-splash,
+  .weev-splash * {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}

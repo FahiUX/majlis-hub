@@ -1,13 +1,25 @@
 import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Check, Eye, Plus, Send, Trash2, TriangleAlert, Users } from 'lucide-react';
-import { Button, Divider, TopBar, cx, fmtDate } from '../../components/ui';
-import { useStore } from '../../store';
+import { Button, Chip, Divider, PRESS, TopBar, cx, fmtDate } from '../../components/ui';
+import { TODAY, useStore } from '../../store';
 import { nav } from '../../router';
 import type { Invitation } from '../../data/types';
-import { ACCENTS, KadCard, PHOTOS, TEMPLATES } from './KadCard';
+import {
+  ACCENTS,
+  DEFAULT_DRESS_CODE,
+  KAD_TYPES,
+  KadCard,
+  PHOTOS,
+  TEMPLATES,
+  getKadMeta,
+  inferKadType,
+  isDefaultGreeting,
+  kadTypeById,
+  setKadMeta,
+  type KadTemplate,
+  type KadType,
+} from './KadCard';
 import { KadShare } from './KadShare';
-
-const REQUIRED: (keyof Invitation)[] = ['bride', 'groom', 'date', 'venue'];
 
 function Field({ label, error, children }: { label: string; error?: string; children: ReactNode }) {
   return (
@@ -18,13 +30,13 @@ function Field({ label, error, children }: { label: string; error?: string; chil
     </label>
   );
 }
-const inputCls = (err?: boolean) => cx('px-3.5 py-3 leading-5 rounded-[10px] border bg-white text-[15px] focus:outline-none focus:border-hijau focus:ring-4 focus:ring-pucuk-200/60', err ? 'border-bahaya' : 'border-line2');
+const inputCls = (err?: boolean) => cx('px-3.5 py-3 leading-5 rounded-[10px] bg-surface text-[15px] field', err && '!border-bahaya');
 const Input = ({ err, ...p }: InputHTMLAttributes<HTMLInputElement> & { err?: boolean }) => <input {...p} aria-invalid={err || undefined} className={cx(inputCls(err), 'w-full')} />;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="w-full flex flex-col gap-4 p-5 rounded-2xl bg-white border border-line">
-      <h2 className="w-full text-base font-semibold">{title}</h2>
+    <section className="w-full flex flex-col gap-4 p-5 rounded-2xl bg-surface shadow-card">
+      <h2 className="w-full font-display text-base font-bold text-ink">{title}</h2>
       {children}
     </section>
   );
@@ -38,8 +50,44 @@ export default function KadEditor() {
   const nextId = useRef(inv.aturcara.length);
   const [tried, setTried] = useState(false);
   const [share, setShare] = useState(false);
+  const initMeta = getKadMeta();
+  const initType = initMeta.eventType ?? inferKadType(s.event?.type);
+  const [eventType, setEventType] = useState<KadType>(initType);
+  const [tpl, setTpl] = useState<KadTemplate>(() => initMeta.template ?? inv.template);
+  const [dressCode, setDc] = useState(() => (initMeta.dressCode !== undefined ? initMeta.dressCode : (initType === 'wedding' ? DEFAULT_DRESS_CODE : '')));
+  const [savedAt, setSavedAt] = useState(false);
+  const saveTimer = useRef<number | undefined>(undefined);
   const preview = useRef<HTMLDivElement>(null);
-  const up = (p: Partial<Invitation>) => set(st => ({ invitation: { ...st.invitation, ...p } }));
+  const cfg = kadTypeById(eventType);
+  const markSaved = () => {
+    setSavedAt(true);
+    window.clearTimeout(saveTimer.current);
+    saveTimer.current = window.setTimeout(() => setSavedAt(false), 2000);
+  };
+  useEffect(() => () => window.clearTimeout(saveTimer.current), []);
+  const up = (p: Partial<Invitation>) => { set(st => ({ invitation: { ...st.invitation, ...p } })); markSaved(); };
+  const upDress = (v: string) => { setDc(v); setKadMeta({ dressCode: v }); markSaved(); };
+  const pickTemplate = (nextTpl: KadTemplate) => {
+    setTpl(nextTpl);
+    setKadMeta({ template: nextTpl });
+    if (nextTpl === 'songket' || nextTpl === 'krim' || nextTpl === 'moden' || nextTpl === 'emas') {
+      up({ template: nextTpl });
+    } else {
+      markSaved();
+    }
+  };
+  const pickType = (nextType: KadType) => {
+    const nextCfg = kadTypeById(nextType);
+    setEventType(nextType);
+    setTpl(nextCfg.defaultTemplate);
+    setKadMeta({ eventType: nextType, template: nextCfg.defaultTemplate });
+    const patch: Partial<Invitation> = {};
+    if (!inv.ayat.trim() || isDefaultGreeting(inv.ayat)) patch.ayat = nextCfg.defaultGreeting;
+    if (nextCfg.defaultTemplate === 'songket' || nextCfg.defaultTemplate === 'krim' || nextCfg.defaultTemplate === 'moden' || nextCfg.defaultTemplate === 'emas') {
+      patch.template = nextCfg.defaultTemplate;
+    }
+    if (Object.keys(patch).length) up(patch); else markSaved();
+  };
 
   // pre-fill empty fields from the My Majlis event
   useEffect(() => {
@@ -52,17 +100,29 @@ export default function KadEditor() {
   const placeOff = !!s.event && !!inv.venue && !!town && !inv.venue.toLowerCase().includes(town);
   const syncEvent = () => s.event && up({ date: s.event.date, ...(placeOff ? { venue: s.event.place } : {}) });
 
-  const missing = REQUIRED.filter(k => !String(inv[k]).trim());
-  const err = (k: keyof Invitation) => (tried && missing.includes(k) ? 'Wajib diisi' : undefined);
-  const onShare = () => { setTried(true); if (missing.length === 0) setShare(true); };
+  const required: (keyof Invitation)[] = cfg.secondaryRequired ? ['bride', 'groom', 'date', 'venue'] : ['bride', 'date', 'venue'];
+  const missing = required.filter(k => !String(inv[k]).trim());
+  const rsvpCloseErr = (() => {
+    if (!inv.rsvpClose.trim()) return 'Required';
+    if (inv.rsvpClose < TODAY) return 'Close date must be today or later';
+    if (inv.date && inv.rsvpClose > inv.date) return 'Close date must be on or before the event date';
+    return undefined;
+  })();
+  const err = (k: keyof Invitation) => (tried && missing.includes(k) ? 'Required' : undefined);
+  const closeErr = tried ? rsvpCloseErr : undefined;
+  const issueCount = missing.length + (rsvpCloseErr ? 1 : 0);
+  const onShare = () => { setTried(true); if (issueCount === 0) setShare(true); };
   const setRow = (i: number, p: Partial<Invitation['aturcara'][number]>) => up({ aturcara: inv.aturcara.map((a, j) => (j === i ? { ...a, ...p } : a)) });
 
   return (
     <div className="w-full flex flex-col">
-      <TopBar title="Kad Kahwin Digital" fallback="/majlis" right={
-        <button onClick={() => nav('/kad/rsvp')} className="inline-flex flex-row items-center gap-1.5 px-3 py-2 rounded-full text-sm font-semibold text-hijau hover:bg-pucuk-50 w-fit shrink-0">
-          <Users className="w-4 h-4 shrink-0" />RSVP ({s.rsvps.length})
-        </button>
+      <TopBar title="Digital Kad" fallback="/majlis" right={
+        <div className="w-fit shrink-0 flex flex-row items-center gap-1">
+          <span role="status" aria-live="polite" className={cx('text-xs font-semibold text-muted transition-opacity', savedAt ? 'opacity-100' : 'opacity-0')}>Saved</span>
+          <button onClick={() => nav('/kad/rsvp')} className={cx('inline-flex flex-row items-center gap-1.5 min-h-11 px-3 py-2 rounded-full text-sm font-semibold text-hijau hover:bg-sunk w-fit shrink-0', PRESS)}>
+            <Users className="w-4 h-4 shrink-0" />RSVP ({s.rsvps.length})
+          </button>
+        </div>
       } />
       <div className="w-full flex flex-col gap-5 p-4">
         {s.event && (dateOff || placeOff) && (
@@ -70,25 +130,45 @@ export default function KadEditor() {
             <div className="w-full flex flex-row items-start gap-2">
               <TriangleAlert className="w-5 h-5 shrink-0 text-amaran" />
               <div className="flex-1 min-w-0 flex flex-col gap-1">
-                <p className="w-full text-sm font-semibold text-amaran">{dateOff && placeOff ? 'Tarikh dan tempat' : dateOff ? 'Tarikh' : 'Tempat'} kad berbeza dengan majlis anda</p>
-                <p className="w-full text-sm text-body">Majlis Saya: {fmtDate(s.event.date, true)} · {s.event.place}</p>
+                <p className="w-full text-sm font-semibold text-amaran">{dateOff && placeOff ? 'Date and venue' : dateOff ? 'Date' : 'Venue'} on your card differs from your event</p>
+                <p className="w-full text-sm text-body">My Event: {fmtDate(s.event.date, true)} · {s.event.place}</p>
               </div>
             </div>
-            <Button variant="secondary" onClick={syncEvent}>Kemaskini ikut majlis</Button>
+            <Button variant="secondary" onClick={syncEvent}>Sync with event</Button>
           </div>
         )}
+        <div className="w-full flex flex-col gap-2">
+          <h2 className="w-full text-base font-semibold">Event type</h2>
+          <div role="radiogroup" aria-label="Event type" className="w-full flex flex-row flex-wrap gap-2 py-1">
+            {KAD_TYPES.map(t => (
+              <Chip key={t.id} on={eventType === t.id} className="min-h-11" onClick={() => pickType(t.id)}>{t.label}</Chip>
+            ))}
+          </div>
+        </div>
+
         <div className="w-full flex flex-col gap-3">
-          <h2 className="w-full text-base font-semibold">Pilih templat</h2>
-          <div role="radiogroup" aria-label="Templat kad" className="w-full flex flex-row gap-2 overflow-x-auto">
+          <h2 className="w-full text-base font-semibold">Choose template</h2>
+          <div role="radiogroup" aria-label="Card templates" className="w-full flex flex-row gap-2 overflow-x-auto">
             {TEMPLATES.map(t => {
-              const on = inv.template === t.id;
+              const on = tpl === t.id;
+              const dark = t.id === 'songket';
               return (
-                <button key={t.id} role="radio" aria-checked={on} onClick={() => up({ template: t.id })}
-                  className={cx('flex flex-col items-center gap-2 p-2 rounded-xl border-2 w-[96px] shrink-0', on ? 'border-hijau bg-pucuk-50' : 'border-line bg-white')}>
-                  <span className={cx('relative w-full h-[72px] shrink-0 rounded-xl flex items-center justify-center', { songket: 'bg-malam', krim: 'bg-kertas border border-emas/40', moden: 'bg-white border border-line', emas: 'bg-emas-50' }[t.id])}>
-                    {on && <span className="w-6 h-6 shrink-0 rounded-full bg-hijau text-white flex items-center justify-center"><Check className="w-4 h-4 shrink-0" /></span>}
+                <button key={t.id} role="radio" aria-checked={on} onClick={() => pickTemplate(t.id)}
+                  className={cx('flex flex-col items-center gap-2 p-2 rounded-xl border-2 w-[96px] shrink-0', PRESS, on ? 'border-hijau bg-pucuk-50' : 'border-line bg-surface hover:bg-sunk/40')}>
+                  <span className={cx('relative w-full h-[72px] shrink-0 rounded-xl flex flex-col items-center justify-center gap-1.5 px-3 overflow-hidden', {
+                    songket: 'bg-malam',
+                    krim: 'bg-kertas border border-emas/45',
+                    moden: 'bg-surface border border-line2',
+                    emas: 'bg-emas-50 border border-emas/35',
+                    confetti: 'bg-kertas border border-pink/40',
+                    blossom: 'bg-pink-50 border border-pink/30',
+                  }[t.id])}>
+                    <span className={cx('w-6 h-0.5 rounded-full', t.id === 'confetti' || t.id === 'blossom' ? 'bg-pink' : dark ? 'bg-emas/80' : 'bg-emas')} />
+                    <span className={cx('w-10 h-1.5 rounded-full', dark ? 'bg-white/85' : 'bg-ink/75')} />
+                    <span className={cx('w-7 h-1 rounded-full', dark ? 'bg-white/40' : 'bg-muted/45')} />
+                    {on && <span className="absolute top-1.5 right-1.5 w-5 h-5 shrink-0 rounded-full bg-hijau text-white flex items-center justify-center"><Check className="w-3 h-3 shrink-0" strokeWidth={3} /></span>}
                   </span>
-                  <span className="w-full text-xs font-semibold text-center">{t.name}</span>
+                  <span className="w-full text-xs font-semibold text-ink text-center leading-tight">{t.name}</span>
                 </button>
               );
             })}
@@ -96,27 +176,27 @@ export default function KadEditor() {
         </div>
 
         <div ref={preview} className="w-full flex flex-col gap-3 scroll-mt-16">
-          <h2 className="w-full text-base font-semibold">Pratonton</h2>
-          <KadCard inv={inv} />
+          <h2 className="w-full text-base font-semibold">Preview</h2>
+          <KadCard inv={inv} eventType={eventType} templateOverride={tpl} dressCode={dressCode} />
         </div>
 
-        {tried && missing.length > 0 && (
-          <p role="alert" className="w-full px-4 py-3 rounded-xl bg-bahaya-50 text-sm font-medium text-bahaya">Lengkapkan {missing.length} maklumat wajib sebelum berkongsi.</p>
+        {tried && issueCount > 0 && (
+          <p role="alert" className="w-full px-4 py-3 rounded-xl bg-bahaya-50 text-sm font-medium text-bahaya">Fix {issueCount} {issueCount === 1 ? 'field' : 'fields'} before sharing.</p>
         )}
 
-        <Section title="Pasangan">
-          <Field label="Nama pengantin perempuan" error={err('bride')}><Input value={inv.bride} err={!!err('bride')} onChange={e => up({ bride: e.target.value })} /></Field>
-          <Field label="Nama pengantin lelaki" error={err('groom')}><Input value={inv.groom} err={!!err('groom')} onChange={e => up({ groom: e.target.value })} /></Field>
+        <Section title={eventType === 'wedding' ? 'Couple' : cfg.label}>
+          <Field label={cfg.primaryLabel} error={err('bride')}><Input value={inv.bride} placeholder={cfg.primaryPlaceholder} err={!!err('bride')} onChange={e => up({ bride: e.target.value })} /></Field>
+          <Field label={cfg.secondaryLabel} error={err('groom')}><Input value={inv.groom} placeholder={cfg.secondaryPlaceholder} err={!!err('groom')} onChange={e => up({ groom: e.target.value })} /></Field>
         </Section>
-        <Section title="Foto & warna">
+        <Section title="Photo & colours">
           <div className="w-full flex flex-col gap-2">
-            <span className="w-full text-[13px] font-semibold">Foto pasangan</span>
-            <div role="radiogroup" aria-label="Foto pasangan" className="w-full flex flex-row gap-2">
+            <span className="w-full text-[13px] font-semibold">Couple photo</span>
+            <div role="radiogroup" aria-label="Couple photo" className="w-full flex flex-row gap-2">
               {PHOTOS.map(p => {
                 const on = (inv.photo ?? '') === p.src;
                 return (
                   <button key={p.name} role="radio" aria-checked={on} onClick={() => up({ photo: p.src })}
-                    className={cx('flex-1 min-w-0 flex flex-col items-center gap-1.5 p-2 rounded-xl border-2', on ? 'border-hijau bg-pucuk-50' : 'border-line bg-white')}>
+                    className={cx('flex-1 min-w-0 flex flex-col items-center gap-1.5 p-2 rounded-xl border-2', on ? 'border-hijau bg-pucuk-50' : 'border-line bg-surface')}>
                     {p.src ? <img src={p.src} alt="" className="w-14 h-14 shrink-0 rounded-full object-cover" /> : <span className="w-14 h-14 shrink-0 rounded-full bg-kertas border border-line" />}
                     <span className="w-full text-xs font-semibold text-center">{p.name}</span>
                   </button>
@@ -125,13 +205,13 @@ export default function KadEditor() {
             </div>
           </div>
           <div className="w-full flex flex-col gap-2">
-            <span className="w-full text-[13px] font-semibold">Warna aksen</span>
-            <div role="radiogroup" aria-label="Warna aksen" className="w-full flex flex-row gap-2">
+            <span className="w-full text-[13px] font-semibold">Accent colour</span>
+            <div role="radiogroup" aria-label="Accent colour" className="w-full flex flex-row gap-2">
               {ACCENTS.map(a => {
                 const on = inv.accent === a.id;
                 return (
                   <button key={a.id} role="radio" aria-checked={on} onClick={() => up({ accent: a.id })}
-                    className={cx('inline-flex flex-row items-center gap-2 px-3.5 py-2 leading-5 rounded-full border text-sm font-medium w-fit shrink-0', on ? 'bg-pucuk-100 border-hijau text-hijau' : 'bg-white border-line text-ink')}>
+                    className={cx('inline-flex flex-row items-center gap-2 min-h-11 px-3.5 py-2 leading-5 rounded-full border text-sm font-medium w-fit shrink-0', PRESS, on ? 'bg-pucuk-100 border-hijau text-hijau' : 'bg-surface border-line text-ink')}>
                     <span className={cx('w-4 h-4 shrink-0 rounded-full', a.swatch)} />{a.name}
                   </button>
                 );
@@ -139,41 +219,45 @@ export default function KadEditor() {
             </div>
           </div>
         </Section>
-        <Section title="Ibu bapa">
-          <Field label="Nama ibu bapa (penjemput)"><Input value={inv.parents} onChange={e => up({ parents: e.target.value })} /></Field>
+        <Section title="Hosts">
+          <Field label={cfg.hostLabel}><Input value={inv.parents} onChange={e => up({ parents: e.target.value })} /></Field>
         </Section>
-        <Section title="Tarikh & masa">
-          <Field label="Tarikh majlis" error={err('date')}><Input type="date" value={inv.date} err={!!err('date')} onChange={e => up({ date: e.target.value })} /></Field>
-          <Field label="Masa"><Input value={inv.time} onChange={e => up({ time: e.target.value })} /></Field>
+        <Section title="Date & time">
+          <Field label="Event date" error={err('date')}><Input type="date" value={inv.date} err={!!err('date')} onChange={e => up({ date: e.target.value })} /></Field>
+          <Field label="Time"><Input value={inv.time} onChange={e => up({ time: e.target.value })} /></Field>
+          <Field label="Dress code (optional)">
+            <Input value={dressCode} placeholder="e.g. Traditional / Pastel" onChange={e => upDress(e.target.value)} />
+            {!dressCode.trim() && <span className="w-full text-xs text-muted">Guests often ask what to wear</span>}
+          </Field>
         </Section>
-        <Section title="Tempat">
-          <Field label="Alamat tempat majlis" error={err('venue')}><Input value={inv.venue} err={!!err('venue')} onChange={e => up({ venue: e.target.value })} /></Field>
-          <Field label="Pautan peta (Google Maps / Waze)"><Input type="url" value={inv.mapUrl} onChange={e => up({ mapUrl: e.target.value })} /></Field>
+        <Section title="Venue">
+          <Field label="Venue address" error={err('venue')}><Input value={inv.venue} err={!!err('venue')} onChange={e => up({ venue: e.target.value })} /></Field>
+          <Field label="Map link (Google Maps / Waze)"><Input type="url" value={inv.mapUrl} onChange={e => up({ mapUrl: e.target.value })} /></Field>
         </Section>
-        <Section title="Ayat / doa pembuka">
-          <textarea aria-label="Ayat atau doa pembuka" rows={3} value={inv.ayat} onChange={e => up({ ayat: e.target.value })} className={cx(inputCls(), 'w-full')} />
+        <Section title="Opening quote / blessing">
+          <textarea aria-label="Opening quote or blessing" rows={3} value={inv.ayat} onChange={e => up({ ayat: e.target.value })} className={cx(inputCls(), 'w-full')} />
         </Section>
-        <Section title="Aturcara">
+        <Section title="Itinerary">
           {inv.aturcara.map((a, i) => (
             <div key={ids.current[i]} className="w-full flex flex-row items-center gap-2">
-              <input aria-label={`Masa aturcara ${i + 1}`} value={a.time} onChange={e => setRow(i, { time: e.target.value })} className={cx(inputCls(), 'w-[104px] shrink-0')} />
-              <input aria-label={`Acara ${i + 1}`} value={a.item} onChange={e => setRow(i, { item: e.target.value })} className={cx(inputCls(), 'flex-1 min-w-0')} />
-              <button aria-label={`Buang acara ${i + 1}`} onClick={() => { ids.current.splice(i, 1); up({ aturcara: inv.aturcara.filter((_, j) => j !== i) }); }} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-muted hover:bg-bahaya-50 hover:text-bahaya">
+              <input aria-label={`Itinerary time ${i + 1}`} value={a.time} onChange={e => setRow(i, { time: e.target.value })} className={cx(inputCls(), 'w-[104px] shrink-0')} />
+              <input aria-label={`Itinerary item ${i + 1}`} value={a.item} onChange={e => setRow(i, { item: e.target.value })} className={cx(inputCls(), 'flex-1 min-w-0')} />
+              <button aria-label={`Remove item ${i + 1}`} onClick={() => { ids.current.splice(i, 1); up({ aturcara: inv.aturcara.filter((_, j) => j !== i) }); }} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-muted hover:bg-bahaya-50 hover:text-bahaya">
                 <Trash2 className="w-5 h-5 shrink-0" />
               </button>
             </div>
           ))}
           <Divider />
-          <Button variant="ghost" onClick={() => { ids.current.push(nextId.current++); up({ aturcara: [...inv.aturcara, { time: '', item: '' }] }); }}><Plus className="w-4 h-4 shrink-0" />Tambah acara</Button>
+          <Button variant="ghost" onClick={() => { ids.current.push(nextId.current++); up({ aturcara: [...inv.aturcara, { time: '', item: '' }] }); }}><Plus className="w-4 h-4 shrink-0" />Add item</Button>
         </Section>
         <Section title="RSVP">
-          <Field label="Tutup RSVP pada"><Input type="date" value={inv.rsvpClose} onChange={e => up({ rsvpClose: e.target.value })} /></Field>
+          <Field label="Close RSVP on" error={closeErr}><Input type="date" min={TODAY} max={inv.date || undefined} value={inv.rsvpClose} err={!!closeErr} onChange={e => up({ rsvpClose: e.target.value })} /></Field>
         </Section>
       </div>
 
-      <div className="sticky bottom-0 z-10 w-full flex flex-row gap-3 p-4 bg-white shadow-float">
-        <Button variant="secondary" onClick={() => preview.current?.scrollIntoView({ behavior: 'smooth' })}><Eye className="w-5 h-5 shrink-0" />Pratonton</Button>
-        <Button block onClick={onShare}><Send className="w-5 h-5 shrink-0" />Kongsi kad</Button>
+      <div className="sticky bottom-0 z-10 w-full flex flex-row gap-3 p-4 bg-surface shadow-float">
+        <Button variant="secondary" onClick={() => preview.current?.scrollIntoView({ behavior: 'smooth' })}><Eye className="w-5 h-5 shrink-0" />Preview</Button>
+        <Button block onClick={onShare}><Send className="w-5 h-5 shrink-0" />Share card</Button>
       </div>
       <KadShare open={share} onClose={() => setShare(false)} />
     </div>

@@ -1,10 +1,28 @@
 import { TODAY, addDays, daysBetween } from '../../store';
-import type { Booking, TabungEntry } from '../../data/types';
+import type { Booking, BookingFee, TabungEntry } from '../../data/types';
 
 /**
  * One source for booking status-by-date and money, so Planner, Tabung, booking list/detail
  * and vendor calendar always show the same numbers (PM audit consistency #3, #9).
  */
+
+/** WEEV booking fee, option 1 (2026-12-11): a % of the package total, the only money paid through WEEV.
+ *  Change the rate here only. */
+export const BOOKING_FEE_PCT = 2;
+export const bookingFee = (total: number) => Math.max(1, Math.round((total * BOOKING_FEE_PCT) / 100));
+/** date is locked once the booking fee is paid */
+export const LOCKED: Booking['status'][] = ['confirmed', 'completed', 'reviewed'];
+/** the booking's fee; older saved data has none, so derive it (locked bookings count as paid) */
+export const feeOf = (b: Booking): BookingFee =>
+  b.fee ?? { amount: bookingFee(b.total), paidAt: LOCKED.includes(b.status) ? (b.payments[0]?.paidAt ?? b.createdAt) : undefined };
+
+/** the vendor's registered business account (verified with their SSM/IC at onboarding). Customers pay ONLY this.
+ *  Demo data: derived per vendor so customer app, vendor app and admin always show the same account. */
+const BANKS = ['Maybank', 'CIMB Bank', 'Public Bank', 'Bank Islam', 'RHB Bank', 'Hong Leong Bank'];
+export const payAccountOf = (v: { id: number; name: string }) => {
+  const n = String(5000_0000_0000 + v.id * 7_919_331).slice(-12);
+  return { bank: BANKS[v.id % BANKS.length], holder: v.name, number: `${n.slice(0, 4)} ${n.slice(4, 8)} ${n.slice(8)}`, last4: n.slice(-4) };
+};
 
 /** time-based states: unpaid deposit past its 30-day deadline = lapsed; no vendor reply within 48h = expired */
 export const effective = (b: Booking): Booking['status'] =>
@@ -44,7 +62,8 @@ export function tabungBalance(tabung: TabungEntry[], bookings: Booking[]) {
 export const reminders = (due: string) =>
   [14, 7, 3, 1].map(d => ({ days: d, at: addDays(due, -d), sent: addDays(due, -d) <= TODAY }));
 
-/** refund if cancelled today (vendor policy: half the paid deposit back when more than 60 days out) */
+/** deposit refund if cancelled today. The deposit sits with the vendor, so the VENDOR refunds it under their policy
+ *  (half back when more than 60 days out). The WEEV booking fee is not refunded when the customer cancels. */
 export const refundToday = (b: Booking) => {
   const dep = b.payments[0]?.paidAt ? b.payments[0].amount : 0;
   return { deposit: dep, refund: daysBetween(TODAY, b.date) > 60 ? Math.round(dep / 2) : 0 };
@@ -65,5 +84,6 @@ if (typeof process !== 'undefined' && process.argv[1]?.endsWith('money.ts')) {
   const rem = reminders('2026-11-13');
   console.assert(rem.map(x => x.sent).join() === 'true,true,true,false', `reminders ${JSON.stringify(rem)}`);
   console.assert(refundToday(base).refund === 150 && refundToday({ ...base, date: '2026-12-01' }).refund === 0, 'refund');
+  console.assert(bookingFee(4800) === 96 && feeOf(base).paidAt === '2026-11-01' && !feeOf(lapsed).paidAt, 'fee');
   console.log('money ok');
 }

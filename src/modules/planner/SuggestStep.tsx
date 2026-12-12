@@ -38,7 +38,10 @@ export function suggest(d: Draft, no: number[] = []) {
 }
 const bestPkg = (v: Vendor, slot: number): Package => v.packages.filter(p => p.price <= slot).sort((a, b) => b.price - a.price)[0] ?? v.packages[0];
 
-export function SuggestStep({ d, set }: { d: Draft; set: (p: Partial<Draft>) => void }) {
+/** wizard draft key in sessionStorage (R15: one owner, imported everywhere) */
+export const WIZ_KEY = 'weev.wizard.v1';
+
+export function SuggestStep({ d, set, fresh }: { d: Draft; set: (p: Partial<Draft>) => void; fresh?: boolean }) {
   const { s, set: setS, toast } = useStore();
   const [swapCat, setSwapCat] = useState<CategoryId | null>(null);
   const [splitOpen, setSplitOpen] = useState(false);
@@ -60,41 +63,42 @@ export function SuggestStep({ d, set }: { d: Draft; set: (p: Partial<Draft>) => 
   const day2 = d.twoDays && d.day2 ? d.day2 : undefined;
   const e = s.event;
   const changes = !e ? [] : ([
-    ['Jenis', e.type, d.type],
-    ['Tarikh', fmtDate(e.date), fmtDate(d.date)],
-    ['Hari kedua', e.date2 ? fmtDate(e.date2) : 'Tiada', day2 ? fmtDate(day2) : 'Tiada'],
-    ['Lokasi', e.place, d.place],
-    ['Tetamu', String(e.pax), String(d.pax)],
-    ['Bajet', rm(e.budget), rm(d.budget)],
+    ['Type', e.type, d.type],
+    ['Date', fmtDate(e.date), fmtDate(d.date)],
+    ['Second day', e.date2 ? fmtDate(e.date2) : 'None', day2 ? fmtDate(day2) : 'None'],
+    ['Location', e.place, d.place],
+    ['Guests', String(e.pax), String(d.pax)],
+    ['Budget', rm(e.budget), rm(d.budget)],
   ] as const).filter(([, a, b]) => a !== b);
   // only a different event type is a new majlis; a new date/pax/budget updates the same one (keeps name + checklist) (QA N1)
-  const replaces = !!e && e.type !== d.type;
+  const replaces = !!e && (fresh || e.type !== d.type);
   const finish = () => {
     const shortlist: Partial<Record<CategoryId, number>> = {};
     rows.forEach(r => { if (r.v) shortlist[r.cat] = r.v.id; });
     setS(() => ({
       event: {
-        name: replaces || !s.event ? `Majlis ${d.type.toLowerCase()}` : s.event.name, type: d.type, date: d.date, date2: day2, place: d.place, pax: d.pax, budget: d.budget,
+        name: replaces || !s.event ? `My ${d.type}` : s.event.name, type: d.type, date: d.date, date2: day2, place: d.place, pax: d.pax, budget: d.budget,
         split: Object.fromEntries(rows.map(r => [r.cat, Math.round(r.pct)])), shortlist, cats: d.cats,
         custom: replaces ? [] : s.event?.custom,
       },
     }));
-    toast('Pakej disimpan dalam Majlis Saya');
+    sessionStorage.removeItem(WIZ_KEY);
+    toast('Package saved to My Event');
     swap('/majlis');
   };
 
   return (
     <section className="w-full flex flex-col gap-5">
-      <h2 className="w-full font-display text-[28px] leading-[34px] font-semibold">Bajet dan pakej dicadangkan</h2>
+      <h2 className="w-full font-display text-[28px] leading-[34px] font-extrabold">Budget &amp; recommended packages</h2>
 
-      <div className="w-full flex flex-col gap-3 p-4 rounded-2xl bg-white border border-line">
-        <label htmlFor="bajet" className="w-full text-[13px] leading-4 font-semibold">Jumlah bajet</label>
-        <div className="w-full flex flex-row items-center gap-2 px-3.5 py-3 rounded-[10px] border border-line2">
+      <div className="w-full flex flex-col gap-3 p-4 rounded-2xl bg-surface shadow-card">
+        <label htmlFor="bajet" className="w-full text-[13px] leading-4 font-semibold">Total budget</label>
+        <div className="w-full flex flex-row items-center gap-2 px-3.5 py-3 rounded-[10px] field-within">
           <span className="w-fit shrink-0 font-semibold text-muted">RM</span>
-          <input id="bajet" type="number" inputMode="numeric" value={d.budget} onChange={e => set({ budget: Math.max(0, Number(e.target.value)) })}
+          <input id="bajet" type="number" inputMode="numeric" value={d.budget} onChange={e => set({ budget: Math.max(0, Number(e.target.value)) })} onBlur={() => set({ budget: Math.max(1000, d.budget || 1000) })} min={1000}
             className="flex-1 min-w-0 text-xl font-bold num outline-none" />
         </div>
-        <input type="range" aria-label="Laras bajet" min={1000} max={100000} step={500} value={d.budget} onChange={e => set({ budget: Number(e.target.value) })} className="w-full accent-hijau" />
+        <input type="range" aria-label="Total budget slider" min={1000} max={100000} step={500} value={d.budget} onChange={e => set({ budget: Number(e.target.value) })} className="w-full accent-hijau" />
         <div className="w-full flex flex-row flex-wrap gap-2">
           {CATS.map(c => <Chip key={c.id} on={d.cats.includes(c.id)} onClick={() => toggleCat(c.id)}>{d.cats.includes(c.id) && <Check className="w-4 h-4 shrink-0" />}{c.name}</Chip>)}
         </div>
@@ -104,9 +108,9 @@ export function SuggestStep({ d, set }: { d: Draft; set: (p: Partial<Draft>) => 
         <div role="alert" className="w-full flex flex-row gap-3 p-4 rounded-2xl bg-amaran-50 text-amaran">
           <CalendarX className="w-5 h-5 shrink-0" />
           <div className="flex-1 min-w-0 flex flex-col gap-2 text-sm">
-            <p className="w-full font-semibold">Semua {full.map(c => catById(c).name).join(', ')} penuh pada {fmtDate(d.date)}</p>
-            <p className="w-full text-body">Bukan soal bajet: tiada vendor yang masih kosong pada tarikh ini dalam 70 km.</p>
-            <Button variant="secondary" className="px-3! py-2!" onClick={() => swap('/majlis/baru?step=2')}>Tukar tarikh</Button>
+            <p className="w-full font-semibold">All {full.map(c => catById(c).name).join(', ')} vendors are booked on {fmtDate(d.date)}</p>
+            <p className="w-full text-body">Not a budget issue: no vendors are available on this date within 70 km.</p>
+            <Button variant="secondary" className="px-3!" onClick={() => swap('/majlis/baru?step=2')}>Change date</Button>
           </div>
         </div>
       )}
@@ -115,110 +119,110 @@ export function SuggestStep({ d, set }: { d: Draft; set: (p: Partial<Draft>) => 
         <div role="alert" className="w-full flex flex-row gap-3 p-4 rounded-2xl bg-amaran-50 text-amaran">
           <TriangleAlert className="w-5 h-5 shrink-0" />
           <div className="flex-1 min-w-0 flex flex-col gap-1 text-sm">
-            <p className="w-full font-semibold">Bajet ini cukup untuk {fits.length} kategori</p>
-            <p className="w-full text-body">Tiada calon untuk {missing.map(c => catById(c).name).join(', ')} dalam slot bajet sekarang.{fits.length > 0 && fits.length < d.cats.length && ` Paling jimat: kekalkan ${fits.map(c => catById(c).name).join(', ')}.`} Atau laraskan pembahagian, atau naikkan bajet.</p>
+            <p className="w-full font-semibold">This budget covers {fits.length} categories</p>
+            <p className="w-full text-body">No matches for {missing.map(c => catById(c).name).join(', ')} within the budget for them.{fits.length > 0 && fits.length < d.cats.length && ` Best fit: keep ${fits.map(c => catById(c).name).join(', ')}.`} You can also adjust the split or increase your budget.</p>
             {fits.length > 0 && fits.length < d.cats.length && (
-              <Button variant="secondary" className="px-3! py-2!" onClick={() => set({ cats: fits, weights: Object.fromEntries(CATS.map(c => [c.id, c.split])) })}>Kekalkan {fits.length} kategori ini</Button>
+              <Button variant="secondary" className="px-3!" onClick={() => set({ cats: fits, weights: Object.fromEntries(CATS.map(c => [c.id, c.split])) })}>Keep these {fits.length} categories</Button>
             )}
           </div>
         </div>
       )}
 
       <div className="w-full flex flex-row items-center gap-2">
-        <h3 className="flex-1 min-w-0 flex flex-row items-center gap-1.5 text-lg font-semibold"><Sparkles className="w-5 h-5 shrink-0 text-hijau" />Pakej dicadangkan</h3>
-        <Button variant="ghost" className="px-3! py-2!" onClick={() => setSplitOpen(true)}><SlidersHorizontal className="w-4 h-4 shrink-0" />Pembahagian</Button>
+        <h3 className="flex-1 min-w-0 flex flex-row items-center gap-1.5 text-lg font-semibold"><Sparkles className="w-5 h-5 shrink-0 text-hijau" />Recommended packages</h3>
+        <Button variant="ghost" className="px-3!" onClick={() => setSplitOpen(true)}><SlidersHorizontal className="w-4 h-4 shrink-0" />Adjust budget</Button>
       </div>
 
       {demo === 'loading' ? (
-        <div className="w-full flex flex-col gap-3" aria-busy="true" aria-label="Memuatkan cadangan">
+        <div className="w-full flex flex-col gap-3" aria-busy="true" aria-label="Loading recommendations">
           {[0, 1, 2].map(i => <div key={i} className="w-full h-[132px] shrink-0 rounded-2xl skeleton" />)}
         </div>
       ) : demo === 'error' ? (
         <div role="alert" className="w-full flex flex-col items-center gap-3 p-5 rounded-2xl bg-bahaya-50 text-center">
-          <p className="w-full text-base font-semibold text-bahaya">Gagal memuatkan cadangan</p>
-          <p className="w-full text-sm text-body">Semak sambungan internet anda dan cuba lagi.</p>
-          <Button variant="secondary" onClick={() => swap('/majlis/baru?step=4')}><RotateCcw className="w-4 h-4 shrink-0" />Cuba lagi</Button>
+          <p className="w-full text-base font-semibold text-bahaya">Failed to load recommendations</p>
+          <p className="w-full text-sm text-body">Check your internet connection and try again.</p>
+          <Button variant="secondary" onClick={() => swap('/majlis/baru?step=4')}><RotateCcw className="w-4 h-4 shrink-0" />Try again</Button>
         </div>
       ) : (
       <div className="w-full flex flex-col gap-3">
         {rows.map(r => (
-          <article key={r.cat} className="w-full flex flex-col gap-3 p-4 rounded-2xl bg-white border border-line">
+          <article key={r.cat} className="w-full flex flex-col gap-3 p-4 rounded-2xl bg-surface shadow-card">
             <div className="w-full flex flex-row items-center gap-3">
               <CatArt art={catById(r.cat).art} size={36} />
               <div className="flex-1 min-w-0 flex flex-col">
                 <span className="w-full text-[15px] font-semibold">{catById(r.cat).name}</span>
-                <span className="w-full text-xs text-muted num">Bajet slot {rm(r.slot)} · {Math.round(r.pct)}%</span>
+                <span className="w-full text-xs text-muted num">Budget for this {rm(r.slot)} · {Math.round(r.pct)}%</span>
               </div>
-              <button aria-label={`Buang ${catById(r.cat).name}`} onClick={() => toggleCat(r.cat)} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-kertas"><X className="w-5 h-5 shrink-0" /></button>
+              <button aria-label={`Remove ${catById(r.cat).name}`} onClick={() => { const before = d.cats; toggleCat(r.cat); toast(`Removed ${catById(r.cat).name}`, 'ok', { label: 'Undo', run: () => set({ cats: before }) }); }} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-sunk"><X className="w-5 h-5 shrink-0" /></button>
             </div>
             {r.v && r.pkg ? (
               <div className="w-full flex flex-row items-center gap-3">
                 <Img src={r.v.img} cat={r.cat} alt={r.v.name} className="w-16 h-16 shrink-0 rounded-xl" />
                 <div className="flex-1 min-w-0 flex flex-col gap-0.5">
                   <span className="w-full text-sm font-semibold">{r.v.name}</span>
-                  <span className="w-full flex flex-row items-center gap-1 text-xs text-muted"><Star className="w-3.5 h-3.5 shrink-0 fill-ink text-ink" /><span className="w-fit text-ink font-semibold">{r.v.rating.toFixed(1)}</span>· {r.v.area}</span>
+                  <span className="w-full flex flex-row items-center gap-1 text-xs text-muted"><Star aria-hidden className="w-3.5 h-3.5 shrink-0 fill-emas text-emas-teks" /><span className="w-fit text-ink font-semibold">{r.v.rating.toFixed(1)}</span>· {r.v.area}</span>
                   <span className="w-full text-sm">{r.pkg.name} · <b className="num">{rm(r.pkg.price)}</b></span>
                 </div>
-                <Button variant="secondary" className="px-3! py-2!" disabled={r.alts.length < 2} onClick={() => setSwapCat(r.cat)}>Tukar</Button>
+                <Button variant="secondary" className="px-3!" disabled={r.alts.length < 2} onClick={() => setSwapCat(r.cat)}>{r.alts.length < 2 ? 'No other options' : 'Swap'}</Button>
               </div>
             ) : (
-              <p className="w-full text-sm text-amaran">{full.includes(r.cat) ? `Semua penuh pada ${fmtDate(d.date)}. Tukar tarikh atau buang kategori ini.` : 'Tiada calon dalam slot bajet ini. Naikkan peratus kategori ini atau bajet.'}</p>
+              <p className="w-full text-sm text-amaran">{full.includes(r.cat) ? `All booked on ${fmtDate(d.date)}. Change the date or remove this category.` : 'No matches in this budget slot. Increase this category percentage or your budget.'}</p>
             )}
           </article>
         ))}
       </div>
       )}
 
-      <div className="sticky bottom-0 w-full flex flex-col gap-3 p-4 rounded-2xl bg-white border border-line shadow-float">
+      <div className="sticky bottom-0 w-full flex flex-col gap-3 p-4 rounded-2xl bg-surface shadow-card shadow-float">
         <div className="w-full flex flex-row items-center gap-2 text-sm">
-          <span className="flex-1 min-w-0 font-semibold">Jumlah {rm(total)}</span>
-          <span className={cx('w-fit shrink-0 num', over ? 'text-amaran font-semibold' : 'text-muted')}>{over ? `Lebih ${rm(total - d.budget)}` : `Baki ${rm(d.budget - total)}`}</span>
+          <span className="flex-1 min-w-0 font-semibold">Total {rm(total)}</span>
+          <span className={cx('w-fit shrink-0 num', over ? 'text-amaran font-semibold' : 'text-muted')}>{over ? `Over by ${rm(total - d.budget)}` : `${rm(d.budget - total)} left`}</span>
         </div>
         <div className="w-full h-2 rounded-full bg-line overflow-hidden"><div className={cx('h-full rounded-full', over ? 'bg-amaran' : 'bg-hijau')} style={{ width: `${Math.min(100, (total / (d.budget || 1)) * 100)}%` }} /></div>
-        <Button disabled={!d.cats.length || demo === 'loading' || demo === 'error'} onClick={() => (changes.length ? setConfirm(true) : finish())} className="w-full">Guna pakej ini</Button>
-        <p className="w-full text-xs text-muted text-center">Vendor disenarai pendek, belum ditempah. Anda hantar permintaan tempahan kemudian.</p>
+        <Button disabled={!d.cats.length || d.budget < 1000 || demo === 'loading' || demo === 'error'} onClick={() => (changes.length ? setConfirm(true) : finish())} className="w-full">{!d.cats.length ? 'Pick at least 1 category' : d.budget < 1000 ? 'Budget must be at least RM 1,000' : demo === 'loading' ? 'Loading…' : demo === 'error' ? 'Try again above' : 'Use this package'}</Button>
+        <p className="w-full text-xs text-muted text-center">Vendors are shortlisted, not booked yet. You can send booking requests later.</p>
       </div>
 
-      <Sheet open={!!swapRow} onClose={() => setSwapCat(null)} title={swapRow ? `Pilihan ${catById(swapRow.cat).name}` : ''}>
-        {swapRow && <p className="w-full text-sm text-muted">Semua bebas pada tarikh anda. Slot bajet {rm(swapRow.slot)}.</p>}
+      <Sheet open={!!swapRow} onClose={() => setSwapCat(null)} title={swapRow ? `${catById(swapRow.cat).name} options` : ''}>
+        {swapRow && <p className="w-full text-sm text-muted">All available on your date. Budget for this: {rm(swapRow.slot)}.</p>}
         {swapRow?.alts.filter(v => v.id !== swapRow.v?.id).slice(0, 3).map(v => (
           <button key={v.id} onClick={() => { set({ picks: { ...d.picks, [swapRow.cat]: v.id } }); setSwapCat(null); }}
-            className="w-full flex flex-row items-center gap-3 p-3 rounded-2xl border border-line text-left hover:border-hijau">
+            className="w-full flex flex-row items-center gap-3 p-3 rounded-2xl bg-surface shadow-card text-left hover:bg-sunk">
             <Img src={v.img} cat={v.cat} alt={v.name} className="w-14 h-14 shrink-0 rounded-xl" />
             <span className="flex-1 min-w-0 flex flex-col gap-0.5">
               <span className="w-full text-sm font-semibold">{v.name}</span>
-              <span className="w-full flex flex-row items-center gap-1 text-xs text-muted"><Star className="w-3 h-3 shrink-0 fill-ink text-ink" /><span className="w-fit text-ink font-semibold">{v.rating.toFixed(1)}</span>· {v.reviews} ulasan · {v.km} km</span>
+              <span className="w-full flex flex-row items-center gap-1 text-xs text-muted"><Star aria-hidden className="w-3 h-3 shrink-0 fill-emas text-emas-teks" /><span className="w-fit text-ink font-semibold">{v.rating.toFixed(1)}</span>· {v.reviews} reviews · {v.km} km</span>
               <span className="w-full text-sm">{bestPkg(v, swapRow.slot).name} · <b className="num">{rm(bestPkg(v, swapRow.slot).price)}</b></span>
-              {!swapRow.cands.includes(v) && <span className="w-full text-xs font-semibold text-amaran">{fromPrice(v) > swapRow.slot ? `Lebih slot bajet ${rm(fromPrice(v) - swapRow.slot)}` : `Lebih jauh · ${v.km} km`}</span>}
+              {!swapRow.cands.includes(v) && <span className="w-full text-xs font-semibold text-amaran">{fromPrice(v) > swapRow.slot ? `Over budget slot by ${rm(fromPrice(v) - swapRow.slot)}` : `Further away · ${v.km} km`}</span>}
             </span>
           </button>
         ))}
-        {swapRow && <Button variant="secondary" block onClick={() => nav(`/cari?cat=${swapRow.cat}&max=${Math.round(swapRow.slot)}`)}>Cari lagi {catById(swapRow.cat).name}</Button>}
+        {swapRow && <Button variant="secondary" block onClick={() => nav(`/cari?cat=${swapRow.cat}&max=${Math.round(swapRow.slot)}`)}>Browse more {catById(swapRow.cat).name}</Button>}
       </Sheet>
 
-      <Sheet open={confirm} onClose={() => setConfirm(false)} title={replaces ? 'Ganti majlis sedia ada?' : 'Kemas kini majlis?'}
-        footer={<><Button variant="secondary" block onClick={() => setConfirm(false)}>Batal</Button><Button block onClick={() => { setConfirm(false); finish(); }}>{replaces ? 'Ya, ganti' : 'Ya, simpan'}</Button></>}>
-        {e && <p className="w-full text-sm text-body">Perubahan pada <b>{e.name}</b>:</p>}
+      <Sheet open={confirm} onClose={() => setConfirm(false)} title={replaces ? 'Replace existing event?' : 'Update event?'}
+        footer={<><Button variant="secondary" block onClick={() => setConfirm(false)}>Cancel</Button><Button block onClick={() => { setConfirm(false); finish(); }}>{replaces ? 'Yes, replace' : 'Yes, save'}</Button></>}>
+        {e && <p className="w-full text-sm text-body">Changes to <b>{e.name}</b>:</p>}
         <ul className="w-full flex flex-col gap-2">
           {changes.map(([label, a, b]) => (
             <li key={label} className="w-full flex flex-row items-center gap-2 text-sm">
               <span className="w-[88px] shrink-0 text-muted">{label}</span>
-              <span className="flex-1 min-w-0 flex flex-row flex-wrap items-center gap-1 num">{a}<ArrowRight aria-label="kepada" className="w-3.5 h-3.5 shrink-0 text-muted" /><b>{b}</b></span>
+              <span className="flex-1 min-w-0 flex flex-row flex-wrap items-center gap-1 num">{a}<ArrowRight aria-label="to" className="w-3.5 h-3.5 shrink-0 text-muted" /><b>{b}</b></span>
             </li>
           ))}
         </ul>
-        {replaces && <p className="w-full text-sm text-amaran">Tempahan sedia ada kekal, tapi tarikhnya mungkin tidak sama dengan majlis baru.</p>}
+        {replaces && <p className="w-full text-sm text-amaran">Existing bookings remain, though their dates may differ from your new event.</p>}
       </Sheet>
 
-      <Sheet open={splitOpen} onClose={() => setSplitOpen(false)} title="Laraskan pembahagian" footer={<Button block onClick={() => setSplitOpen(false)}>Siap</Button>}>
-        <p className="w-full text-sm text-muted">Tarik untuk ubah peratus. Kategori lain menyesuaikan supaya jumlah kekal 100%.</p>
+      <Sheet open={splitOpen} onClose={() => setSplitOpen(false)} title="Adjust budget split" footer={<Button block onClick={() => setSplitOpen(false)}>Done</Button>}>
+        <p className="w-full text-sm text-muted">Drag to change the percentage. Other categories adjust automatically to keep the total at 100%.</p>
         {rows.map(r => (
           <div key={r.cat} className="w-full flex flex-col gap-1">
             <div className="w-full flex flex-row items-center gap-2 text-sm">
               <span className="flex-1 min-w-0 font-semibold">{catById(r.cat).name}</span>
               <span className="w-fit shrink-0 num text-muted">{Math.round(r.pct)}% · {rm(r.slot)}</span>
             </div>
-            <input type="range" min={1} max={90} value={Math.round(r.pct)} aria-label={`Peratus ${catById(r.cat).name}`}
+            <input type="range" min={1} max={90} value={Math.round(r.pct)} aria-label={`${catById(r.cat).name} percentage`}
               onChange={e => setPct(r.cat, Number(e.target.value))} className="w-full accent-hijau" disabled={rows.length < 2} />
           </div>
         ))}

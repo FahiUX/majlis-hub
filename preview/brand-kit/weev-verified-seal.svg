@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <!-- Circular Seal for Vendor Storefronts & Certificates -->
+  <circle cx="60" cy="60" r="56" fill="#2E1741" stroke="#E8B536" stroke-width="3"/>
+  <circle cx="60" cy="60" r="48" fill="none" stroke="#E8B536" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <path d="M60 28 L82 37.5 V55.5 C82 70 72 81.5 60 86.5 C48 81.5 38 70 38 55.5 V37.5 L60 28 Z" fill="none" stroke="#E8B536" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M50 56 L57 63 L71 49" fill="none" stroke="#FAF7EF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="60" y="102" text-anchor="middle" font-family="Nunito, -apple-system, sans-serif" font-size="10" font-weight="800" fill="#E8B536" letter-spacing="0.06em">DISAHKAN WEEV</text>
+</svg>

@@ -41,7 +41,7 @@ export interface Vendor {
   capacity: number;
   /** dates with only one slot left (C-2.2 "1 slot lagi") */
   limited: string[];
-  /** joined recently with few reviews (C-2.0 "Baru di Majlis Hub") */
+  /** joined recently with few reviews (C-2.0 "Baru di WEEV") */
   isNew?: boolean;
   /** suspended by admin: hidden from listings, profile shows "Tidak tersedia" */
   suspended?: boolean;
@@ -75,7 +75,35 @@ export type BookingStatus =
   | 'requested' | 'accepted' | 'deposit_due' | 'confirmed' | 'completed' | 'reviewed'
   | 'declined' | 'expired' | 'lapsed' | 'cancelled';
 
-export interface Payment { label: string; amount: number; due: string; paidAt?: string }
+/** Payment model, option 1 (decided 2026-12-11): the WEEV booking fee (a % of the package) is the ONLY money
+ *  paid through WEEV. Paying it locks the date. Deposit and every instalment are paid straight to the vendor. */
+export interface BookingFee {
+  amount: number;
+  paidAt?: string;
+  /** e.g. 'FPX · Maybank2u' */
+  method?: string;
+  /** FPX transaction charge on top of the fee (RM 1) */
+  fpxFee?: number;
+  receiptId?: string;
+  /** refunded when the vendor cancels or does not show */
+  refundedAt?: string;
+}
+
+export interface Payment {
+  label: string;
+  amount: number;
+  due: string;
+  /** customer marked this instalment as paid DIRECTLY to the vendor (outside WEEV) */
+  paidAt?: string;
+  /** vendor confirmed they received it: the record both sides can point to in a dispute */
+  vendorConfirmedAt?: string;
+  /** @deprecated instalments are no longer paid through WEEV */
+  fpxFee?: number;
+  /** Payment method / bank label, e.g. 'FPX · Maybank2u' */
+  method?: string;
+  /** Official WEEV receipt reference */
+  receiptId?: string;
+}
 
 export interface Booking {
   id: string;
@@ -88,6 +116,9 @@ export interface Booking {
   createdAt: string;
   /** set when the vendor accepts: deadline to pay the deposit (accepted + 30 days) */
   depositDeadline?: string;
+  /** WEEV booking fee; paying it moves deposit_due → confirmed (date locked). Absent on old data: use feeOf(). */
+  fee?: BookingFee;
+  /** instalment schedule paid directly to the vendor; WEEV only tracks and reminds */
   payments: Payment[];
   cancelReason?: string;
 }
@@ -165,4 +196,7 @@ export interface Application {
 
 export interface ReviewReport { id: string; vendorId: number; review: Review; reason: string; reporter: string; at: string; status: 'open' | 'kept' | 'hidden'; note?: string }
 export interface ContentReport { id: string; kind: 'video' | 'comment'; vendorId: number; title: string; text?: string; poster?: string; reasons: Record<string, number>; autoFlag?: string; at: string; status: 'open' | 'approved' | 'removed' | 'warned'; note?: string }
+export interface VendorReport { id: string; vendorId: number; reason: string; detail?: string; reporter: string; at: string; status: 'open' | 'dismissed' | 'suspended'; note?: string }
+export interface VendorSubscription { tier: 'free' | 'pro'; referralCode: string; referredBy?: string; activeSince?: string }
+export interface PromoFlyer { id: string; vendorId: number; badge: string; title: string; subtitle: string; validUntil: string; img: string }
 export interface AuditEntry { id: string; at: string; who: string; action: string; target: string; reason?: string }

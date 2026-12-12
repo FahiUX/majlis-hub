@@ -1,23 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { CircleCheckBig, Clapperboard, Eye, Heart, Hourglass, Loader2, Lock, MessageCircle, MousePointerClick, PencilLine, Pin, Send, Trash2, Upload as UploadIcon } from 'lucide-react';
+import { CircleCheckBig, Eye, Heart, Hourglass, Loader2, Lock, MessageCircle, MousePointerClick, PencilLine, Pin, Send, Trash2, Upload as UploadIcon } from 'lucide-react';
 import { nav, swap } from '../../router';
 import { useStore } from '../../store';
 import { CATS, vendorById } from '../../data/mock';
 import { ME_VENDOR } from '../../data/wave2';
 import type { CategoryId, VendorVideo } from '../../data/types';
-import { Button, EmptyState, Pill, Sheet, TopBar, cx } from '../../components/ui';
+import { Button, EmptyState, PRESS, Pill, Sheet, TopBar, cx } from '../../components/ui';
 import { Field, inputCls } from './kit';
 import { flagged, videoError } from './logic';
 
 const n = (x: number) => (x >= 1000 ? (x / 1000).toFixed(1).replace('.0', '') + 'K' : String(x));
 const STATUS: Record<VendorVideo['status'], [string, 'hijau' | 'amaran' | 'bahaya' | 'muted']> = {
-  live: ['Live', 'hijau'], review: ['Dalam semakan', 'amaran'], removed: ['Dibuang', 'bahaya'], processing: ['Memproses', 'muted'],
+  live: ['Live', 'hijau'], review: ['In review', 'amaran'], removed: ['Removed', 'bahaya'], processing: ['Processing', 'muted'],
 };
 
 function Locked() {
   return (
-    <EmptyState icon={<Lock className="w-6 h-6" />} title="Lengkapkan pengesahan dahulu"
-      body="Hanya vendor yang disahkan boleh muat naik video ke Inspirasi." action={<Button onClick={() => nav('/v')}>Lihat status pengesahan</Button>} />
+    <EmptyState pose="head-scratch" title="Complete verification first"
+      body="Only verified vendors can upload videos to Inspiration." action={<Button onClick={() => nav('/v')}>View verification status</Button>} />
   );
 }
 
@@ -32,21 +32,21 @@ export function Videos() {
   const save = () => {
     if (!edit || !title.trim()) return;
     set(p => ({ videos: p.videos.map(v => (v.id === edit.id ? { ...v, title: title.trim(), desc: desc.trim() } : v)) }));
-    toast('Video dikemas kini'); setEdit(null);
+    toast('Video updated'); setEdit(null);
   };
   return (
     <div className="w-full flex flex-col">
-      <TopBar title="Video saya" fallback="/v" />
+      <TopBar title="My videos" fallback="/v" />
       {!verified && s.videos.length === 0 ? <Locked /> : s.videos.length === 0 ? (
-        <EmptyState icon={<Clapperboard className="w-6 h-6" />} title="Video pertama anda boleh tarik 3× lebih permintaan"
-          body="Video pendek 60 saat tentang hasil kerja anda muncul di Inspirasi." action={<Button onClick={() => nav('/v/video/baru')}><UploadIcon className="w-4 h-4 shrink-0" />Muat naik video</Button>} />
+        <EmptyState pose="pointing" title="Your first video can attract 3× more enquiries"
+          body="Short 60-second clips of your work appear in Inspiration." action={<Button onClick={() => nav('/v/video/baru')}><UploadIcon className="w-4 h-4 shrink-0" />Upload video</Button>} />
       ) : (
         <div className="w-full flex flex-col gap-3 p-5">
-          {verified ? <Button onClick={() => nav('/v/video/baru')}><UploadIcon className="w-4 h-4 shrink-0" />Muat naik video</Button> : (
-            <div className="w-full flex flex-row items-center gap-2 p-4 rounded-2xl bg-amaran-50 text-sm text-amaran"><Lock className="w-4 h-4 shrink-0" /><span className="flex-1 min-w-0">Muat naik dikunci. Lengkapkan pengesahan dahulu.</span></div>
+          {verified ? <Button onClick={() => nav('/v/video/baru')}><UploadIcon className="w-4 h-4 shrink-0" />Upload video</Button> : (
+            <div className="w-full flex flex-row items-center gap-2 p-4 rounded-2xl bg-amaran-50 text-sm text-amaran"><Lock className="w-4 h-4 shrink-0" /><span className="flex-1 min-w-0">Uploads locked. Complete verification first.</span></div>
           )}
           {s.videos.map(v => (
-            <article key={v.id} className="w-full flex flex-col gap-3 p-4 rounded-2xl bg-white border border-line">
+            <article key={v.id} className="w-full flex flex-col gap-3 p-4 rounded-2xl bg-surface shadow-card">
               <div className="w-full flex flex-row items-start gap-3">
                 <img src={v.poster} alt="" className="w-[72px] h-[128px] shrink-0 rounded-xl object-cover" />
                 <div className="flex-1 min-w-0 flex flex-col gap-1.5">
@@ -54,31 +54,31 @@ export function Videos() {
                   <span className="w-full text-xs text-muted">{[v.loc, v.tags].filter(Boolean).join(' · ')}</span>
                   <div className="w-full flex flex-row flex-wrap gap-1.5">
                     <Pill tone={STATUS[v.status][1]}>{v.status === 'review' && <Hourglass className="w-3.5 h-3.5 shrink-0" />}{v.status === 'live' && <CircleCheckBig className="w-3.5 h-3.5 shrink-0" />}{STATUS[v.status][0]}</Pill>
-                    {v.pinned && <Pill tone="muted"><Pin className="w-3.5 h-3.5 shrink-0" />Disemat</Pill>}
+                    {v.pinned && <Pill tone="muted"><Pin className="w-3.5 h-3.5 shrink-0" />Pinned</Pill>}
                   </div>
-                  {v.status === 'removed' && v.reason && <span className="w-full text-xs text-bahaya">Sebab: {v.reason}</span>}
+                  {v.status === 'removed' && v.reason && <span className="w-full text-xs text-bahaya">Reason: {v.reason}</span>}
                 </div>
               </div>
               <div className="w-full flex flex-row flex-wrap gap-x-4 gap-y-1 text-xs text-body num">
-                {([[Eye, v.views, 'tontonan'], [Heart, v.likes, 'suka'], [MessageCircle, v.comments, 'komen'], [MousePointerClick, v.profileTaps, 'ke profil'], [Send, v.enquiries, 'pertanyaan']] as const).map(([I, x, l]) => (
+                {([[Eye, v.views, 'views'], [Heart, v.likes, 'likes'], [MessageCircle, v.comments, 'comments'], [MousePointerClick, v.profileTaps, 'profile taps'], [Send, v.enquiries, 'enquiries']] as const).map(([I, x, l]) => (
                   <span key={l} className="w-fit flex flex-row items-center gap-1"><I className="w-3.5 h-3.5 shrink-0 text-muted" />{n(x)} {l}</span>
                 ))}
               </div>
               <div className="w-full flex flex-row gap-2">
-                <Button variant="secondary" block onClick={() => { setEdit(v); setTitle(v.title); setDesc(v.desc); }}><PencilLine className="w-4 h-4 shrink-0" />Ubah</Button>
-                {v.status === 'live' && !v.pinned && <Button variant="secondary" block onClick={() => { set(p => ({ videos: p.videos.map(x => ({ ...x, pinned: x.id === v.id })) })); toast('Disemat ke profil'); }}><Pin className="w-4 h-4 shrink-0" />Semat</Button>}
-                <button aria-label={`Padam ${v.title}`} onClick={() => setDel(v)} className="w-12 h-12 shrink-0 rounded-[10px] border border-bahaya/40 text-bahaya flex items-center justify-center"><Trash2 className="w-5 h-5 shrink-0" /></button>
+                <Button variant="secondary" block onClick={() => { setEdit(v); setTitle(v.title); setDesc(v.desc); }}><PencilLine className="w-4 h-4 shrink-0" />Edit</Button>
+                {v.status === 'live' && !v.pinned && <Button variant="secondary" block onClick={() => { set(p => ({ videos: p.videos.map(x => ({ ...x, pinned: x.id === v.id })) })); toast('Pinned to profile'); }}><Pin className="w-4 h-4 shrink-0" />Pin</Button>}
+                <button aria-label={`Delete ${v.title}`} onClick={() => setDel(v)} className={cx('w-12 h-12 shrink-0 rounded-[10px] border border-bahaya/40 text-bahaya hover:bg-bahaya-50 flex items-center justify-center', PRESS)}><Trash2 className="w-5 h-5 shrink-0" /></button>
               </div>
             </article>
           ))}
         </div>
       )}
-      <Sheet open={!!edit} onClose={() => setEdit(null)} title="Ubah video" footer={<><Button variant="secondary" block onClick={() => setEdit(null)}>Batal</Button><Button block disabled={!title.trim()} onClick={save}>Simpan</Button></>}>
-        <Field label={`Tajuk · ${title.length}/80`} err={!title.trim() ? 'Isi tajuk' : ''}><input value={title} maxLength={80} onChange={e => setTitle(e.target.value)} className={inputCls(!title.trim())} /></Field>
-        <Field label={`Penerangan · ${desc.length}/300`}><textarea value={desc} maxLength={300} rows={4} onChange={e => setDesc(e.target.value)} className={cx(inputCls(), 'resize-none')} /></Field>
+      <Sheet open={!!edit} onClose={() => setEdit(null)} title="Edit video" footer={<><Button variant="secondary" block onClick={() => setEdit(null)}>Cancel</Button><Button block disabled={!title.trim()} onClick={save}>{!title.trim() ? 'Enter a title' : 'Save'}</Button></>}>
+        <Field label={`Title · ${title.length}/80`} err={!title.trim() ? 'Enter a title' : ''}><input value={title} maxLength={80} onChange={e => setTitle(e.target.value)} className={inputCls(!title.trim())} /></Field>
+        <Field label={`Description · ${desc.length}/300`}><textarea value={desc} maxLength={300} rows={4} onChange={e => setDesc(e.target.value)} className={cx(inputCls(), 'resize-none')} /></Field>
       </Sheet>
-      <Sheet open={!!del} onClose={() => setDel(null)} title="Padam video?" footer={<><Button variant="secondary" block onClick={() => setDel(null)}>Simpan video</Button><Button variant="danger" block onClick={() => { set(p => ({ videos: p.videos.filter(x => x.id !== del!.id) })); toast('Video dipadam'); setDel(null); }}>Padam</Button></>}>
-        <p className="w-full text-sm text-body">"{del?.title}" akan dibuang dari Inspirasi dan profil anda. Statistik tidak boleh dipulihkan.</p>
+      <Sheet open={!!del} onClose={() => setDel(null)} title="Delete video?" footer={<><Button variant="secondary" block onClick={() => setDel(null)}>Keep video</Button><Button variant="danger" block onClick={() => { set(p => ({ videos: p.videos.filter(x => x.id !== del!.id) })); toast('Video deleted'); setDel(null); }}>Delete</Button></>}>
+        <p className="w-full text-sm text-body">"{del?.title}" will be removed from Inspiration and your profile. Stats cannot be recovered.</p>
       </Sheet>
     </div>
   );
@@ -110,7 +110,7 @@ export function Upload() {
   useEffect(() => () => { window.clearInterval(timer.current); if (url) URL.revokeObjectURL(url); }, [url]);
   useEffect(() => { if (vid.current) vid.current.currentTime = cover; }, [cover]);
 
-  if (s.listing.status !== 'verified') return <div className="w-full flex flex-col"><TopBar title="Muat naik video" fallback="/v/video" /><Locked /></div>;
+  if (s.listing.status !== 'verified') return <div className="w-full flex flex-col"><TopBar title="Upload video" fallback="/v/video" /><Locked /></div>;
 
   const pick = (f: File | undefined) => {
     if (!f) return;
@@ -126,11 +126,11 @@ export function Upload() {
       if (e2) { URL.revokeObjectURL(u); return setErr(e2); }
       setErr(''); setFile(f); setUrl(u); setDur(probe.duration); setCover(0);
     };
-    probe.onerror = () => { URL.revokeObjectURL(u); setErr('Video tidak dapat dibaca. Cuba fail MP4 atau MOV lain.'); };
+    probe.onerror = () => { URL.revokeObjectURL(u); setErr('Could not read video. Try another MP4 or MOV file.'); };
     probe.src = u;
   };
 
-  const titleErr = tried && !title.trim() ? 'Isi tajuk video' : '';
+  const titleErr = tried && !title.trim() ? 'Enter a video title' : '';
   const submit = () => {
     setTried(true);
     if (!file || !title.trim()) return;
@@ -152,25 +152,25 @@ export function Upload() {
 
   if (phase !== 'form') return (
     <div className="w-full flex flex-col">
-      <TopBar title="Muat naik video" fallback="/v/video" />
+      <TopBar title="Upload video" fallback="/v/video" />
       <div className="w-full flex flex-col items-center gap-4 p-5 text-center">
         {phase === 'upload' && (
-          <div role="status" className="w-full flex flex-col gap-3 p-5 rounded-2xl bg-white border border-line">
-            <span className="w-full text-base font-semibold">Memuat naik… {pct}%</span>
-            <div className="w-full h-2 rounded-full bg-pucuk-100 overflow-hidden"><div className="h-full bg-hijau" style={{ width: `${pct}%` }} /></div>
+          <div role="status" className="w-full flex flex-col gap-3 p-5 rounded-2xl bg-surface shadow-card">
+            <span className="w-full text-base font-semibold">Uploading… {pct}%</span>
+            <div className="w-full h-2 rounded-full bg-sunk overflow-hidden"><div className="h-full bg-hijau" style={{ width: `${pct}%` }} /></div>
           </div>
         )}
         {phase === 'processing' && (
-          <div role="status" className="w-full flex flex-col items-center gap-3 p-5 rounded-2xl bg-white border border-line">
+          <div role="status" className="w-full flex flex-col items-center gap-3 p-5 rounded-2xl bg-surface shadow-card">
             <Loader2 className="w-7 h-7 shrink-0 animate-spin text-hijau" />
-            <span className="w-full text-base font-semibold">Memproses & semakan automatik…</span>
+            <span className="w-full text-base font-semibold">Processing & auto-checking…</span>
           </div>
         )}
         {phase === 'done' && (
-          <EmptyState icon={result === 'live' ? <CircleCheckBig className="w-6 h-6" /> : <Hourglass className="w-6 h-6" />}
-            title={result === 'live' ? 'Video anda kini Live' : 'Video dalam semakan'}
-            body={result === 'live' ? 'Video muncul di Inspirasi dan profil anda.' : 'Semakan automatik menjumpai perkataan yang perlu disemak. Admin akan semak dalam 1 hari bekerja.'}
-            action={<Button onClick={() => swap('/v/video')}>Lihat video saya</Button>} />
+          <EmptyState pose={result === 'live' ? 'party-popper' : 'checklist'}
+            title={result === 'live' ? 'Your video is now Live' : 'Video in review'}
+            body={result === 'live' ? 'Your video appears in Inspiration and on your profile.' : 'Auto-check flagged words that need review. An admin will check within 1 working day.'}
+            action={<Button onClick={() => swap('/v/video')}>View my videos</Button>} />
         )}
       </div>
     </div>
@@ -178,36 +178,36 @@ export function Upload() {
 
   return (
     <div className="w-full flex flex-col">
-      <TopBar title="Muat naik video" fallback="/v/video" />
+      <TopBar title="Upload video" fallback="/v/video" />
       <div className="w-full flex flex-col gap-4 p-5">
-        <label className={cx('w-full flex flex-col items-center gap-2 p-6 rounded-2xl border-2 border-dashed text-center cursor-pointer focus-within:border-hijau', err ? 'border-bahaya bg-bahaya-50' : 'border-line2 bg-white')}>
+        <label className={cx('w-full flex flex-col items-center gap-2 p-6 rounded-2xl border-2 border-dashed text-center cursor-pointer focus-within:border-hijau', err ? 'border-bahaya bg-bahaya-50' : 'border-line-input bg-surface')}>
           <UploadIcon className="w-6 h-6 shrink-0 text-hijau" />
-          <span className="w-full text-[15px] font-semibold">{file ? file.name : 'Pilih video'}</span>
-          <span className="w-full text-xs text-muted">MP4 atau MOV · maks 60 saat · 100 MB · menegak 9:16 digalakkan</span>
-          <input type="file" accept="video/mp4,video/quicktime" aria-label="Pilih fail video" className="sr-only" onChange={e => { pick(e.target.files?.[0]); e.target.value = ''; }} />
+          <span className="w-full text-[15px] font-semibold">{file ? file.name : 'Choose a video'}</span>
+          <span className="w-full text-xs text-muted">MP4 or MOV · max 60s · 100 MB · vertical 9:16 recommended</span>
+          <input type="file" accept="video/mp4,video/quicktime" aria-label="Choose video file" className="sr-only" onChange={e => { pick(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
         {err && <span role="alert" className="w-full text-sm font-semibold text-bahaya">{err}</span>}
-        {tried && !file && !err && <span role="alert" className="w-full text-sm text-bahaya">Pilih video dahulu</span>}
+        {tried && !file && !err && <span role="alert" className="w-full text-sm text-bahaya">Choose a video first</span>}
 
         {url && (
           <div className="w-full flex flex-row items-start gap-4">
-            <video ref={vid} src={url} muted playsInline preload="auto" aria-label="Pratonton kulit muka" className="w-[120px] aspect-[9/16] shrink-0 rounded-xl object-cover bg-ink" />
+            <video ref={vid} src={url} muted playsInline preload="auto" aria-label="Cover preview" className="w-[120px] aspect-[9/16] shrink-0 rounded-xl object-cover bg-ink" />
             <div className="flex-1 min-w-0 flex flex-col gap-2">
-              <span className="w-full text-[13px] font-semibold">Kulit muka</span>
-              <span className="w-full text-xs text-muted">Seret untuk pilih babak. Pratonton dipotong 9:16.</span>
-              <input type="range" min={0} max={Math.max(0, dur - 0.1)} step={0.1} value={cover} onChange={e => setCover(Number(e.target.value))} aria-label="Pilih babak kulit muka" className="w-full accent-hijau" />
+              <span className="w-full text-[13px] font-semibold">Cover frame</span>
+              <span className="w-full text-xs text-muted">Drag to choose a frame. Preview is cropped to 9:16.</span>
+              <input type="range" min={0} max={Math.max(0, dur - 0.1)} step={0.1} value={cover} onChange={e => setCover(Number(e.target.value))} aria-label="Choose cover frame" className="w-full accent-hijau" />
               <span className="w-full text-xs text-muted num">{cover.toFixed(1)}s / {dur.toFixed(1)}s</span>
             </div>
           </div>
         )}
 
-        <Field label={`Tajuk · ${title.length}/80`} err={titleErr}><input value={title} maxLength={80} onChange={e => setTitle(e.target.value)} className={inputCls(titleErr)} /></Field>
-        <Field label="Lokasi"><input value={loc} onChange={e => setLoc(e.target.value)} className={inputCls()} /></Field>
-        <Field label={`Penerangan · ${desc.length}/300`}><textarea value={desc} maxLength={300} rows={3} onChange={e => setDesc(e.target.value)} className={cx(inputCls(), 'resize-none')} /></Field>
-        <Field label="Kategori"><select value={cat} onChange={e => setCat(e.target.value as CategoryId)} className={inputCls()}>{CATS.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
-        <Field label="Hashtag" hint="Contoh: #solekanakad #pengantin"><input value={tags} onChange={e => setTags(e.target.value)} className={inputCls()} /></Field>
-        <Field label="Pautan ke pakej (pilihan)"><select value={pkg} onChange={e => setPkg(e.target.value)} className={inputCls()}><option value="">Tiada</option>{s.listing.packages.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
-        <Button onClick={submit}>Terbitkan</Button>
+        <Field label={`Title · ${title.length}/80`} err={titleErr}><input value={title} maxLength={80} onChange={e => setTitle(e.target.value)} className={inputCls(titleErr)} /></Field>
+        <Field label="Location"><input value={loc} onChange={e => setLoc(e.target.value)} className={inputCls()} /></Field>
+        <Field label={`Description · ${desc.length}/300`}><textarea value={desc} maxLength={300} rows={3} onChange={e => setDesc(e.target.value)} className={cx(inputCls(), 'resize-none')} /></Field>
+        <Field label="Category"><select value={cat} onChange={e => setCat(e.target.value as CategoryId)} className={inputCls()}>{CATS.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
+        <Field label="Hashtags" hint="e.g. #bridalmakeup #nikah"><input value={tags} onChange={e => setTags(e.target.value)} className={inputCls()} /></Field>
+        <Field label="Link to package (optional)"><select value={pkg} onChange={e => setPkg(e.target.value)} className={inputCls()}><option value="">None</option>{s.listing.packages.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
+        <Button onClick={submit}>Publish</Button>
       </div>
     </div>
   );

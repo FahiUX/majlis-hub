@@ -1,11 +1,11 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { AlertCircle, ArrowLeft, Camera, CheckCheck, Copy, CornerUpLeft, FileText, Images, Lock, MessageCircle, Paperclip, Phone, SearchX, Send, Trash2, X } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Camera, CheckCheck, Copy, CornerUpLeft, Ellipsis, FileText, Images, Lock, Paperclip, Phone, Send, ShieldAlert, Trash2, X } from 'lucide-react';
 import { useStore } from '../../store';
 import { nav, useRoute } from '../../router';
 import { phoneFor, vendorById } from '../../data/mock';
 import { effective } from '../booking/BookingList';
 import type { ChatMsg } from '../../data/types';
-import { Button, Chip, EmptyState, Sheet, TopBar, cx, fmtDate } from '../../components/ui';
+import { Button, Chip, EmptyState, PRESS, Sheet, TopBar, cx, fmtDate } from '../../components/ui';
 import { Album, Bubble, DOC_ACCEPT, MAX_DOC_MB, MAX_FILES, MAX_VIDEO_MB, Quote, dayLabel, prepare, preview, rows, stamp, type Pending } from './media';
 import { Composer, type Item } from './Composer';
 import { Gallery } from './Gallery';
@@ -25,9 +25,12 @@ export default function ChatScreen({ id }: { id?: number | string }) {
   const [items, setItems] = useState<Item[]>([]);
   const [view, setView] = useState<number | null>(null);
   const [sel, setSel] = useState<number[]>([]);
+  const [menuIdx, setMenuIdx] = useState<number[] | null>(null);
   const [ask, setAsk] = useState(false);
   const [replyTo, setReplyTo] = useState<ChatMsg | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
+  const [liveStatus, setLiveStatus] = useState('');
+  const pendingFocus = useRef(false);
   const seq = useRef(0);
   const hold = useRef<{ t?: number; fired?: boolean }>({});
   const gallery = useRef<HTMLInputElement>(null);
@@ -36,6 +39,15 @@ export default function ChatScreen({ id }: { id?: number | string }) {
   const input = useRef<HTMLInputElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const v = vendorById(Number(id));
+  const noticeKey = v ? `weev.chat.notice:${v.id}` : '';
+  const [noticeSeen, setNoticeSeen] = useState(() => {
+    if (!noticeKey) return true;
+    try { return localStorage.getItem(noticeKey) === '1'; } catch { return false; }
+  });
+  const dismissNotice = () => {
+    setNoticeSeen(true);
+    try { if (noticeKey) localStorage.setItem(noticeKey, '1'); } catch { /* private mode */ }
+  };
   const msgs = (v && s.chats[v.id]) || [];
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [msgs.length]);
   useEffect(() => {
@@ -44,9 +56,19 @@ export default function ChatScreen({ id }: { id?: number | string }) {
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [sel.length]);
-  if (!v) return <EmptyState icon={<SearchX className="w-6 h-6" />} title="Perbualan tidak dijumpai" action={<Button onClick={() => nav('/mesej')}>Semua mesej</Button>} />;
+  useEffect(() => {
+    if (view === null && items.length === 0 && pendingFocus.current) {
+      pendingFocus.current = false;
+      input.current?.focus();
+    }
+  }, [view, items.length]);
+  if (!v) return <EmptyState pose="head-scratch" title="Conversation not found" action={<Button onClick={() => nav('/mesej')}>All messages</Button>} />;
 
-  const quick = [`Tarikh ${fmtDate(s.event?.date ?? '2027-02-14')} masih kosong?`, 'Boleh hantar senarai pakej?', 'Ada diskaun untuk akad + sanding?'];
+  const quick = [
+    ...(s.event?.date ? [`Is ${fmtDate(s.event.date)} still available?`] : []),
+    'Can you send your package list?',
+    'Any discount for nikah + reception?',
+  ];
   const phoneOpen = s.bookings.some(b => b.vendorId === v.id && OPEN.includes(effective(b)));
   const off = r.q.get('net') === 'off';
   const write = (list: ChatMsg[]) => set(p => ({ chats: { ...p.chats, [v.id]: list } }));
@@ -56,6 +78,7 @@ export default function ChatScreen({ id }: { id?: number | string }) {
   const send = (t: string) => {
     if (!t.trim()) return;
     write([...msgs, { ...stamp(), me: true, text: t.trim(), reply: replyTo ? quoteOf(replyTo) : undefined, failed: off }]);
+    setLiveStatus(off ? 'Failed to send message' : 'Message sent');
     setText(''); setReplyTo(null);
   };
   const add = (list: Pending[]) => setItems(p => [...p, ...list.map(x => ({ ...x, id: ++seq.current }))]);
@@ -63,7 +86,7 @@ export default function ChatScreen({ id }: { id?: number | string }) {
     setPick(false);
     if (!files?.length) return;
     const list = [...files].slice(0, MAX_FILES - items.length);
-    if (files.length > list.length) toast(`Maksimum ${MAX_FILES} fail setiap kali`);
+    if (files.length > list.length) toast(`Maximum ${MAX_FILES} files at a time`, 'info');
     const out = await Promise.all(list.map(f => prepare(f, asDoc)));
     const bad = out.filter((x): x is string => typeof x === 'string');
     if (bad.length) toast(bad[0]);
@@ -77,9 +100,10 @@ export default function ChatScreen({ id }: { id?: number | string }) {
       ...(p.kind === 'file' ? { file: { name: p.name, size: p.size, url: p.url } } : { [p.kind]: p.url }),
     }))]);
     setItems([]); setReplyTo(null);
+    setLiveStatus(off ? 'Failed to send attachment' : 'Attachment sent');
   };
   const discard = () => { items.forEach(p => p.kind !== 'photo' && URL.revokeObjectURL(p.url)); setItems([]); };
-  const retry = (i: number) => write(msgs.map((m, j) => (j === i ? { ...m, failed: false } : m)));
+  const retry = (i: number) => { write(msgs.map((m, j) => (j === i ? { ...m, failed: false } : m))); setLiveStatus('Message sent'); };
 
   /* ---------- select: long-press or right-click a message, then tap others ---------- */
   const picked = sel.map(i => msgs[i]).filter(Boolean);
@@ -100,20 +124,30 @@ export default function ChatScreen({ id }: { id?: number | string }) {
   });
   const copy = async () => {
     const t = picked.filter(m => m.text && !m.deleted).map(m => m.text).join('\n');
-    try { await navigator.clipboard.writeText(t); toast(picked.length > 1 ? `${picked.length} mesej disalin` : 'Mesej disalin'); } catch { toast('Tidak dapat menyalin'); }
+    try { await navigator.clipboard.writeText(t); toast(picked.length > 1 ? `${picked.length} messages copied` : 'Message copied'); } catch { toast('Could not copy'); }
     setSel([]);
   };
   const del = (everyone: boolean) => {
     write(everyone
       ? msgs.map((m, i) => (sel.includes(i) ? { id: m.id, me: m.me, time: m.time, at: m.at, deleted: true } : m))
       : msgs.filter((_, i) => !sel.includes(i)));
-    toast(sel.length > 1 ? `${sel.length} mesej dipadam` : 'Mesej dipadam');
+    toast(sel.length > 1 ? `${sel.length} messages deleted` : 'Message deleted');
     setSel([]); setAsk(false);
   };
-  const reply = (m: ChatMsg) => { setReplyTo(m); setSel([]); setView(null); input.current?.focus(); };
+  const reply = (m: ChatMsg) => {
+    setReplyTo(m);
+    setSel([]);
+    setMenuIdx(null);
+    if (view !== null || items.length > 0) {
+      pendingFocus.current = true;
+      setView(null);
+    } else {
+      input.current?.focus();
+    }
+  };
   const jump = (rid?: string) => {
     const el = rid && document.getElementById(`msg-${rid}`);
-    if (!el) return toast('Mesej asal tidak dijumpai');
+    if (!el) return toast('Original message not found');
     el.scrollIntoView({ block: 'center', behavior: 'smooth' });
     setFlash(rid!); window.setTimeout(() => setFlash(null), 1200);
   };
@@ -129,24 +163,35 @@ export default function ChatScreen({ id }: { id?: number | string }) {
       <div inert={items.length > 0 || view !== null} className="w-full flex-1 flex flex-col">
       {sel.length ? (
         <header className="sticky top-0 z-20 w-full flex flex-row items-center gap-1 px-2 py-2 bg-hijau text-white">
-          <button aria-label="Batal pilih" onClick={() => setSel([])} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-white/10"><ArrowLeft className="w-6 h-6 shrink-0" /></button>
-          <h1 className="flex-1 min-w-0 text-[17px] leading-6 font-semibold">{sel.length} dipilih</h1>
-          {picked.length === 1 && !picked[0].deleted && <button aria-label="Balas" onClick={() => reply(picked[0])} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-white/10"><CornerUpLeft className="w-5 h-5 shrink-0" /></button>}
-          {canCopy && <button aria-label="Salin" onClick={copy} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-white/10"><Copy className="w-5 h-5 shrink-0" /></button>}
-          <button aria-label="Padam" onClick={() => setAsk(true)} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-white/10"><Trash2 className="w-5 h-5 shrink-0" /></button>
+          <button aria-label="Cancel selection" onClick={() => setSel([])} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-white/10"><ArrowLeft className="w-6 h-6 shrink-0" /></button>
+          <h1 className="flex-1 min-w-0 text-[17px] leading-6 font-semibold">{sel.length} selected</h1>
+          {picked.length === 1 && !picked[0].deleted && <button aria-label="Reply" onClick={() => reply(picked[0])} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-white/10"><CornerUpLeft className="w-5 h-5 shrink-0" /></button>}
+          {canCopy && <button aria-label="Copy" onClick={copy} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-white/10"><Copy className="w-5 h-5 shrink-0" /></button>}
+          <button aria-label="Delete" onClick={() => setAsk(true)} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-white/10"><Trash2 className="w-5 h-5 shrink-0" /></button>
         </header>
       ) : (
         <TopBar title={v.name} fallback="/mesej" right={phoneOpen
-          ? <a href={`tel:${phoneFor(v.id).replace(/[^0-9]/g, '')}`} aria-label={`Telefon ${v.name}`} className="w-11 h-11 shrink-0 rounded-full bg-pucuk-100 text-hijau flex items-center justify-center"><Phone className="w-5 h-5 shrink-0" /></a>
+          ? <a href={`tel:${phoneFor(v.id).replace(/[^0-9]/g, '')}`} aria-label={`Call ${v.name}`} className="w-11 h-11 shrink-0 rounded-full bg-sunk text-hijau hover:bg-line transition-colors flex items-center justify-center"><Phone className="w-5 h-5 shrink-0" /></a>
           : undefined} />
       )}
-      <div className="w-full flex flex-row items-center gap-2 px-5 py-2.5 bg-pucuk-50 text-xs text-hijau">
+      <div className="w-full flex flex-row items-center gap-2 px-5 py-2.5 text-xs border-b bg-sunk border-line text-body">
         <Lock className="w-3.5 h-3.5 shrink-0" />
-        <span className="flex-1 min-w-0">{phoneOpen ? `Tempahan diterima. Telefon: ${phoneFor(v.id)}` : 'Nombor telefon dikongsi selepas vendor terima tempahan.'}</span>
+        <span className="flex-1 min-w-0">{phoneOpen ? `Booking accepted. Phone: ${phoneFor(v.id)}` : 'Phone number is shared once the vendor accepts your booking.'}</span>
       </div>
+      {!noticeSeen && (
+        <div role="note" className="w-full flex flex-row items-start gap-2 pl-5 pr-2 py-2.5 bg-amaran-50 border-b border-amaran/20 text-xs text-amaran">
+          <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
+          <span className="flex-1 min-w-0 leading-relaxed py-0.5">
+            Pay only the registered business account shown on your booking. Never pay a different account sent in chat.
+          </span>
+          <button type="button" aria-label="Dismiss notice" onClick={dismissNotice} className={cx('w-11 h-11 -my-1.5 shrink-0 rounded-full flex items-center justify-center text-amaran hover:bg-amaran/10', PRESS)}>
+            <X className="w-4 h-4 shrink-0" />
+          </button>
+        </div>
+      )}
       {/* rows carry their own side padding so the selection tint runs edge to edge */}
       <div className="w-full flex-1 flex flex-col gap-1 py-5 select-none">
-        {msgs.length === 0 && <EmptyState icon={<MessageCircle className="w-6 h-6" />} title={`Mulakan perbualan dengan ${v.name}`} body="Ucap salam dan tanya tentang tarikh atau pakej." />}
+        {msgs.length === 0 && <EmptyState pose="chat-bubble" title={`Start a conversation with ${v.name}`} body="Say hello and ask about dates or packages." />}
         {rows(msgs).map((row, k, all) => {
           const list = 'album' in row ? row.album : [row];
           const head = list[0], last = list[list.length - 1];
@@ -157,7 +202,7 @@ export default function ChatScreen({ id }: { id?: number | string }) {
           const mine = head.m.me;
           return (
             <Fragment key={head.m.id ?? head.i}>
-              {day && <span className="w-fit self-center px-3 py-1 rounded-full bg-white border border-line text-xs font-medium text-muted">{day}</span>}
+              {day && <span className="w-fit self-center px-3 py-1 rounded-full bg-surface border border-line text-xs font-medium text-muted">{day}</span>}
               <div id={head.m.id ? `msg-${head.m.id}` : undefined} {...press(idx)} aria-selected={sel.length ? on : undefined}
                 className={cx('w-full flex flex-col gap-1 px-5 py-1 transition-colors', mine ? 'items-end' : 'items-start', on && 'bg-hijau/20', flash && flash === head.m.id && 'bg-emas/25')}>
                 {/* 320px column caps long text at ~80% of the row, like WhatsApp */}
@@ -167,8 +212,22 @@ export default function ChatScreen({ id }: { id?: number | string }) {
                     : <Bubble m={head.m} mine={mine} faded={head.m.failed} who={v.name} onPhoto={() => open(head.i)} onQuote={() => jump(head.m.reply?.id)} />}
                 </div>
                 {last.m.failed
-                  ? <button onClick={() => retry(last.i)} className="w-fit h-11 flex flex-row items-center gap-1 text-xs font-semibold text-bahaya"><AlertCircle className="w-3.5 h-3.5 shrink-0" />Gagal dihantar. Ketik untuk cuba lagi</button>
-                  : <span className="w-fit flex flex-row items-center gap-1 text-xs text-muted">{last.m.time}{mine && !last.m.deleted && <CheckCheck className="w-3.5 h-3.5 shrink-0 text-hijau" />}</span>}
+                  ? <button onClick={() => retry(last.i)} className="w-fit h-11 flex flex-row items-center gap-1 text-xs font-semibold text-bahaya"><AlertCircle className="w-3.5 h-3.5 shrink-0" />Failed to send. Tap to retry</button>
+                  : (
+                    <div className="w-fit flex flex-row items-center gap-1">
+                      <span className="w-fit flex flex-row items-center gap-1 text-xs text-muted">{last.m.time}{mine && !last.m.deleted && <CheckCheck className="w-3.5 h-3.5 shrink-0 text-hijau" />}</span>
+                      {!sel.length && !head.m.deleted && (
+                        <button
+                          type="button"
+                          aria-label="Message actions"
+                          onClick={e => { e.stopPropagation(); setMenuIdx(idx); }}
+                          className={cx('w-11 h-11 -my-3 rounded-full flex items-center justify-center text-muted hover:bg-sunk hover:text-ink', PRESS)}
+                        >
+                          <Ellipsis className="w-4 h-4 shrink-0" />
+                        </button>
+                      )}
+                    </div>
+                  )}
               </div>
             </Fragment>
           );
@@ -176,18 +235,18 @@ export default function ChatScreen({ id }: { id?: number | string }) {
         {/* scroll margin = the sticky composer's height, so the newest bubble isn't hidden under it */}
         <div ref={end} className="scroll-mb-44" />
       </div>
-      <div className="sticky bottom-0 w-full flex flex-col gap-3 p-4 bg-white shadow-float">
+      <div className="sticky bottom-0 w-full flex flex-col gap-3 p-4 bg-surface shadow-float">
         {replyTo
           ? <div className="w-full flex flex-row items-center gap-2">
               <span className="flex-1 min-w-0"><Quote q={quoteOf(replyTo)!} mine={false} who={v.name} onClick={() => jump(replyTo.id)} /></span>
-              <button aria-label="Batal balas" onClick={() => setReplyTo(null)} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-kertas"><X className="w-5 h-5 shrink-0" /></button>
+              <button aria-label="Cancel reply" onClick={() => setReplyTo(null)} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-sunk"><X className="w-5 h-5 shrink-0" /></button>
             </div>
-          : <div className="w-full flex flex-row gap-2 overflow-x-auto">{quick.map(q => <Chip key={q} onClick={() => send(q)}>{q}</Chip>)}</div>}
+          : <div className="w-full flex flex-row gap-2 py-1 overflow-x-auto">{quick.map(q => <Chip key={q} className="min-h-11" onClick={() => { setText(q); input.current?.focus(); }}>{q}</Chip>)}</div>}
         <form onSubmit={e => { e.preventDefault(); send(text); }} className="w-full flex flex-row items-center gap-2">
-          <button type="button" aria-label="Lampirkan fail" onClick={() => setPick(true)} className="w-11 h-11 shrink-0 rounded-full bg-pucuk-100 text-hijau flex items-center justify-center"><Paperclip className="w-5 h-5 shrink-0" /></button>
-          <input ref={input} value={text} onChange={e => setText(e.target.value)} placeholder="Tulis mesej…" aria-label="Mesej"
-            className="flex-1 min-w-0 px-3.5 py-3 bg-kertas border border-line2 rounded-full text-[15px]" />
-          <button type="submit" aria-label="Hantar" disabled={!text.trim()} className="w-11 h-11 shrink-0 rounded-full bg-hijau text-white flex items-center justify-center disabled:bg-pucuk-200"><Send className="w-5 h-5 shrink-0" /></button>
+          <button type="button" aria-label="Attach file" onClick={() => setPick(true)} className={cx('w-11 h-11 shrink-0 rounded-full bg-sunk text-ink hover:bg-line flex items-center justify-center', PRESS)}><Paperclip className="w-5 h-5 shrink-0" /></button>
+          <input ref={input} value={text} onChange={e => setText(e.target.value)} placeholder="Write a message…" aria-label="Message"
+            className="flex-1 min-w-0 px-3.5 py-3 bg-kertas rounded-full text-[15px] field" />
+          <button type="submit" aria-label="Send" disabled={!text.trim()} className={cx('w-11 h-11 shrink-0 rounded-full bg-hijau text-white hover:bg-pekat flex items-center justify-center disabled:bg-sunk disabled:text-muted', PRESS)}><Send className="w-5 h-5 shrink-0" /></button>
         </form>
       </div>
       </div>
@@ -195,29 +254,44 @@ export default function ChatScreen({ id }: { id?: number | string }) {
       <input ref={gallery} type="file" accept="image/*,video/*" multiple hidden onChange={e => { pickFiles(e.target.files); e.target.value = ''; }} />
       <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={e => { pickFiles(e.target.files); e.target.value = ''; }} />
       <input ref={docs} type="file" accept={DOC_ACCEPT} multiple hidden onChange={e => { pickFiles(e.target.files, true); e.target.value = ''; }} />
-      <Sheet open={pick} onClose={() => setPick(false)} title="Lampirkan">
+      <Sheet open={pick} onClose={() => setPick(false)} title="Attach">
         <div className="w-full flex flex-row gap-2">
-          {([[Images, 'Galeri', gallery], [Camera, 'Kamera', camera], [FileText, 'Dokumen', docs]] as const).map(([Icon, label, ref]) => (
-            <button key={label} onClick={() => ref.current?.click()} className="flex-1 min-w-0 flex flex-col items-center gap-2 py-3 rounded-2xl hover:bg-kertas">
-              <span className="w-14 h-14 shrink-0 rounded-full bg-pucuk-100 text-hijau flex items-center justify-center"><Icon className="w-6 h-6 shrink-0" /></span>
+          {([[Images, 'Gallery', gallery], [Camera, 'Camera', camera], [FileText, 'Documents', docs]] as const).map(([Icon, label, ref]) => (
+            <button key={label} onClick={() => ref.current?.click()} className="flex-1 min-w-0 flex flex-col items-center gap-2 py-3 rounded-2xl hover:bg-sunk">
+              <span className="w-14 h-14 shrink-0 rounded-full bg-sunk text-hijau flex items-center justify-center"><Icon className="w-6 h-6 shrink-0" /></span>
               <span className="w-full text-sm font-medium text-center">{label}</span>
             </button>
           ))}
         </div>
-        <p className="w-full text-xs text-muted">Sehingga {MAX_FILES} fail. Video maksimum {MAX_VIDEO_MB} MB, dokumen {MAX_DOC_MB} MB (PDF, Word, Excel, PowerPoint).</p>
-        <p className="w-full text-sm font-semibold">Atau pilih gambar contoh</p>
+        <p className="w-full text-xs text-muted">Up to {MAX_FILES} files. Max video {MAX_VIDEO_MB} MB, documents {MAX_DOC_MB} MB (PDF, Word, Excel, PowerPoint).</p>
+        <p className="w-full text-sm font-semibold">Or choose a sample photo</p>
         <div className="w-full flex flex-row gap-2">
           {PHOTOS.map(ph => (
-            <button key={ph} onClick={() => { add([{ kind: 'photo', url: ph, name: ph.split('/').pop()!, size: 0 }]); setPick(false); }} aria-label={`Pilih ${ph.split('/').pop()}`} className="flex-1 min-w-0 aspect-square rounded-xl overflow-hidden">
+            <button key={ph} onClick={() => { add([{ kind: 'photo', url: ph, name: ph.split('/').pop()!, size: 0 }]); setPick(false); }} aria-label={`Select ${ph.split('/').pop()}`} className="flex-1 min-w-0 aspect-square rounded-xl overflow-hidden">
               <img src={ph} alt="" className="w-full h-full object-cover" />
             </button>
           ))}
         </div>
       </Sheet>
-      <Sheet open={ask} onClose={() => setAsk(false)} title={sel.length > 1 ? `Padam ${sel.length} mesej?` : 'Padam mesej?'}>
-        {mineOnly && <Button variant="danger" onClick={() => del(true)} className="w-full">Padam untuk semua</Button>}
-        <Button variant="secondary" onClick={() => del(false)} className="w-full">Padam untuk saya</Button>
-        <Button variant="ghost" onClick={() => setAsk(false)} className="w-full">Batal</Button>
+      <span role="status" aria-live="polite" className="sr-only">{liveStatus}</span>
+      <Sheet open={!!menuIdx} onClose={() => setMenuIdx(null)} title="Message">
+        {menuIdx && msgs[menuIdx[0]] && (
+          <div className="w-full flex flex-col gap-2">
+            <Button variant="secondary" block onClick={() => reply(msgs[menuIdx[0]])}><CornerUpLeft className="w-4 h-4 shrink-0" />Reply</Button>
+            {msgs[menuIdx[0]].text && (
+              <Button variant="secondary" block onClick={async () => {
+                try { await navigator.clipboard.writeText(msgs[menuIdx[0]].text ?? ''); toast('Message copied'); } catch { toast('Could not copy'); }
+                setMenuIdx(null);
+              }}><Copy className="w-4 h-4 shrink-0" />Copy</Button>
+            )}
+            <Button variant="danger" block onClick={() => { setSel(menuIdx); setMenuIdx(null); setAsk(true); }}><Trash2 className="w-4 h-4 shrink-0" />Delete</Button>
+          </div>
+        )}
+      </Sheet>
+      <Sheet open={ask} onClose={() => setAsk(false)} title={sel.length > 1 ? `Delete ${sel.length} messages?` : 'Delete message?'}>
+        {mineOnly && <Button variant="danger" onClick={() => del(true)} className="w-full">Delete for everyone</Button>}
+        <Button variant="secondary" onClick={() => del(false)} className="w-full">Delete for me</Button>
+        <Button variant="ghost" onClick={() => setAsk(false)} className="w-full">Cancel</Button>
       </Sheet>
       {items.length > 0 && <Composer items={items} to={v.name} onChange={setItems} onAdd={() => gallery.current?.click()} onSend={sendItems} onClose={discard} />}
       {view !== null && view >= 0 && <Gallery items={media.map(x => x.m)} start={view} who={v.name} onClose={() => setView(null)} onReply={reply} />}

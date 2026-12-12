@@ -36,25 +36,31 @@ export default function InspirasiScreen() {
     if (el) el.scrollTop = at * el.clientHeight;
   }, [reels, startId]);
 
-  // a guest who tapped like is sent to login with &like=<id>; apply it once on return (idempotent: add, never toggle)
+  // a guest who tapped like/save/follow is sent to login with &like= / &save= / &follow=; apply once on return (idempotent: add, never toggle)
   const pendingLike = Number(q.get('like')) || 0;
+  const pendingSave = Number(q.get('save')) || 0;
+  const pendingFollow = Number(q.get('follow')) || 0;
   useEffect(() => {
-    if (!s.authed || !pendingLike) return;
-    set(st => ({ liked: st.liked.includes(pendingLike) ? st.liked : [...st.liked, pendingLike] }));
-    swap('/inspirasi?v=' + pendingLike);
-  }, [s.authed, pendingLike, set]);
+    if (!s.authed || (!pendingLike && !pendingSave && !pendingFollow)) return;
+    set(st => ({
+      ...(pendingLike && !st.liked.includes(pendingLike) ? { liked: [...st.liked, pendingLike] } : {}),
+      ...(pendingSave && !st.savedReels.includes(pendingSave) ? { savedReels: [...st.savedReels, pendingSave] } : {}),
+      ...(pendingFollow && !st.followed.includes(pendingFollow) ? { followed: [...st.followed, pendingFollow] } : {}),
+    }));
+    const vId = startId || pendingLike || pendingSave;
+    swap(vId ? '/inspirasi?v=' + vId : '/inspirasi');
+  }, [s.authed, pendingLike, pendingSave, pendingFollow, startId, set]);
 
   const login = (r: Reel, extra = '') => nav('/masuk?next=' + encodeURIComponent(`/inspirasi?v=${r.id}${extra}`));
-  const guard = (fn: () => void, r: Reel) => () => (s.authed ? fn() : login(r));
   const comments = (r: Reel) => [...r.comments, ...(added[r.id] ?? [])];
 
   return (
     <div className="relative w-full flex-1 min-h-0 flex flex-col bg-black">
-      <h1 className="sr-only">Inspirasi</h1>
-      <div role="group" aria-label="Kategori video" className="absolute top-0 inset-x-0 z-20 flex flex-row gap-2 p-3 overflow-x-auto">
-        {[{ id: 'all' as const, name: 'Semua' }, ...CATS].map(c => (
+      <h1 className="sr-only">Inspiration</h1>
+      <div role="group" aria-label="Video categories" className="absolute top-0 inset-x-0 z-20 flex flex-row gap-2 p-3 overflow-x-auto">
+        {[{ id: 'all' as const, name: 'All' }, ...CATS].map(c => (
           <button key={c.id} aria-pressed={cat === c.id} onClick={() => setCat(c.id)}
-            className={cx('w-fit shrink-0 px-3.5 py-2 leading-5 rounded-full text-sm font-semibold whitespace-nowrap backdrop-blur', cat === c.id ? 'bg-white text-ink' : 'bg-black/35 text-white border border-white/25')}>
+            className={cx('w-fit min-h-11 shrink-0 px-3.5 py-2 leading-5 rounded-full text-sm font-semibold whitespace-nowrap backdrop-blur', cat === c.id ? 'bg-surface text-ink' : 'bg-black/35 text-white border border-white/25')}>
             {c.name}
           </button>
         ))}
@@ -62,7 +68,7 @@ export default function InspirasiScreen() {
 
       {loading ? (
         // Loading state (?demo=loading): dark skeleton in the shape of a reel
-        <div aria-busy="true" aria-label="Memuatkan video" className="absolute inset-0 flex flex-col justify-end gap-2 p-4 bg-black">
+        <div aria-busy="true" aria-label="Loading videos" className="absolute inset-0 flex flex-col justify-end gap-2 p-4 bg-black">
           <div className="w-40 h-4 rounded-full bg-white/10" />
           <div className="w-64 h-5 rounded-full bg-white/10" />
           <div className="w-52 h-3 rounded-full bg-white/10" />
@@ -72,16 +78,16 @@ export default function InspirasiScreen() {
         // Error state (?demo=error): offline / feed failed to load
         <div role="alert" className="w-full flex-1 flex flex-col items-center justify-center gap-3 p-8 text-center text-white">
           <span className="w-14 h-14 shrink-0 rounded-full bg-white/10 flex items-center justify-center"><WifiOff className="w-7 h-7 shrink-0" /></span>
-          <p className="w-full text-base font-semibold">Video tidak dapat dimuatkan</p>
-          <p className="w-full text-sm text-white/70">Semak sambungan internet anda dan cuba lagi.</p>
-          <button onClick={() => swap('/inspirasi')} className="w-fit inline-flex flex-row items-center gap-2 px-5 py-3 leading-5 rounded-[10px] bg-white text-ink text-[15px] font-semibold"><RotateCcw className="w-4 h-4 shrink-0" />Cuba lagi</button>
+          <p className="w-full text-base font-semibold">Unable to load videos</p>
+          <p className="w-full text-sm text-white/70">Check your internet connection and try again.</p>
+          <button onClick={() => swap('/inspirasi')} className="w-fit inline-flex flex-row items-center gap-2 px-5 py-3 leading-5 rounded-[10px] bg-surface text-ink text-[15px] font-semibold"><RotateCcw className="w-4 h-4 shrink-0" />Try again</button>
         </div>
       ) : reels.length === 0 ? (
         <div className="w-full flex-1 flex flex-col items-center justify-center gap-3 p-8 text-center text-white">
           <span className="w-14 h-14 shrink-0 rounded-full bg-white/10 flex items-center justify-center"><Clapperboard className="w-7 h-7 shrink-0" /></span>
-          <p className="w-full text-base font-semibold">Belum ada video untuk kategori ini</p>
-          <p className="w-full text-sm text-white/70">Vendor disahkan sedang memuat naik hasil kerja mereka.</p>
-          <button onClick={() => setCat('all')} className="w-fit px-5 py-3 leading-5 rounded-[10px] bg-white text-ink text-[15px] font-semibold">Tengok semua video</button>
+          <p className="w-full text-base font-semibold">No videos for this category yet</p>
+          <p className="w-full text-sm text-white/70">Verified vendors are uploading their latest work.</p>
+          <button onClick={() => setCat('all')} className="w-fit px-5 py-3 leading-5 rounded-[10px] bg-surface text-ink text-[15px] font-semibold">View all videos</button>
         </div>
       ) : (
         <div ref={feed} className="absolute inset-0 overflow-y-scroll snap-y snap-mandatory">
@@ -90,26 +96,26 @@ export default function InspirasiScreen() {
               liked={s.liked.includes(r.id)} saved={s.savedReels.includes(r.id)} followed={s.followed.includes(r.vendorId)}
               commentCount={comments(r).length}
               onLike={s.authed ? () => set(st => ({ liked: toggle(st.liked, r.id) })) : () => login(r, '&like=' + r.id)}
-              onSave={guard(() => set(st => ({ savedReels: toggle(st.savedReels, r.id) })), r)}
-              onFollow={guard(() => set(st => ({ followed: toggle(st.followed, r.vendorId) })), r)}
+              onSave={s.authed ? () => set(st => ({ savedReels: toggle(st.savedReels, r.id) })) : () => login(r, '&save=' + r.id)}
+              onFollow={s.authed ? () => set(st => ({ followed: toggle(st.followed, r.vendorId) })) : () => login(r, '&follow=' + r.vendorId)}
               onComments={() => setSheet({ kind: 'comments', reel: r })}
               onShare={() => setSheet({ kind: 'share', reel: r })}
-              onReport={guard(() => setSheet({ kind: 'report', reel: r }), r)} />
+              onReport={() => setSheet({ kind: 'report', reel: r })} />
           ))}
           {/* C-7.0 edge: end of feed */}
-          <section aria-label="Tamat suapan" className="w-full h-full snap-start shrink-0 flex flex-col items-center justify-center gap-3 p-8 text-center text-white">
+          <section aria-label="End of feed" className="w-full h-full snap-start shrink-0 flex flex-col items-center justify-center gap-3 p-8 text-center text-white">
             <span className="w-14 h-14 shrink-0 rounded-full bg-white/10 flex items-center justify-center"><Clapperboard className="w-7 h-7 shrink-0" /></span>
-            <p className="w-full text-base font-semibold">Anda dah tengok semua</p>
-            <p className="w-full text-sm text-white/70">Video baharu dimuat naik setiap minggu. Sementara itu, lihat vendor yang anda suka.</p>
-            <button onClick={() => feed.current?.scrollTo({ top: 0, behavior: 'smooth' })} className="w-fit inline-flex flex-row items-center gap-2 px-5 py-3 leading-5 rounded-[10px] bg-white text-ink text-[15px] font-semibold"><RotateCcw className="w-4 h-4 shrink-0" />Tonton semula</button>
-            <button onClick={() => nav(cat === 'all' ? '/cari' : `/cari?cat=${cat}`)} className="w-fit inline-flex flex-row items-center gap-2 px-5 py-3 leading-5 rounded-[10px] border border-white/40 text-white text-[15px] font-semibold"><Search className="w-4 h-4 shrink-0" />Cari vendor</button>
+            <p className="w-full text-base font-semibold">You&apos;re all caught up</p>
+            <p className="w-full text-sm text-white/70">New videos are uploaded every week. Meanwhile, explore vendors you like.</p>
+            <button onClick={() => feed.current?.scrollTo({ top: 0, behavior: 'smooth' })} className="w-fit inline-flex flex-row items-center gap-2 px-5 py-3 leading-5 rounded-[10px] bg-surface text-ink text-[15px] font-semibold"><RotateCcw className="w-4 h-4 shrink-0" />Watch again</button>
+            <button onClick={() => nav(cat === 'all' ? '/cari' : `/cari?cat=${cat}`)} className="w-fit inline-flex flex-row items-center gap-2 px-5 py-3 leading-5 rounded-[10px] border border-white/40 text-white text-[15px] font-semibold"><Search className="w-4 h-4 shrink-0" />Browse vendors</button>
           </section>
         </div>
       )}
 
       <CommentsSheet reel={sheet?.kind === 'comments' ? sheet.reel : null} comments={sheet ? comments(sheet.reel) : []} onClose={() => setSheet(null)}
         loading={q.get('cdemo') === 'loading'}
-        onSend={text => sheet && setAdded(a => ({ ...a, [sheet.reel.id]: [...(a[sheet.reel.id] ?? []), { name: s.userName, text, time: 'baru', likes: 0, failed: q.get('net') === 'off' }] }))}
+        onSend={text => sheet && setAdded(a => ({ ...a, [sheet.reel.id]: [...(a[sheet.reel.id] ?? []), { name: s.userName, text, time: 'just now', likes: 0, failed: q.get('net') === 'off' }] }))}
         onRetry={c => sheet && setAdded(a => ({ ...a, [sheet.reel.id]: (a[sheet.reel.id] ?? []).map(x => (x === c ? { ...x, failed: false } : x)) }))} />
       <ShareSheet reel={sheet?.kind === 'share' ? sheet.reel : null} onClose={() => setSheet(null)} />
       <ReportSheet reel={sheet?.kind === 'report' ? sheet.reel : null} onClose={() => setSheet(null)} />

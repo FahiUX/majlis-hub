@@ -1,21 +1,21 @@
 import { useMemo, useState } from 'react';
-import { CalendarCheck, Check, CircleCheckBig, Download, Hourglass, Lock, MessageCircle, Phone, Search, SearchX, TriangleAlert, X } from 'lucide-react';
+import { Check, CircleCheckBig, Download, Hourglass, Lock, MessageCircle, Phone, Search, TriangleAlert, X } from 'lucide-react';
 import { nav } from '../../router';
 import { useStore, addDays, TODAY } from '../../store';
 import type { BookingStatus } from '../../data/types';
-import { effective } from '../booking/money';
+import { BOOKING_FEE_PCT, bookingFee, effective, feeOf } from '../booking/money';
 import { buildPayments, depositDeadline } from '../booking/plan';
 import { Button, Chip, Divider, EmptyState, Pill, Sheet, StatusChip, TopBar, cx, fmtDate, rm, statusLabel } from '../../components/ui';
 import { Card, inputCls, patchBooking, pkgOf, sendMsg, useRows, type VRow } from './kit';
 import { byUrgency, depositStatus, hoursLeft, replyLabel, toCsv, usedOn, wouldExceed } from './logic';
 
 const FILTERS: [string, (s: BookingStatus) => boolean][] = [
-  ['Semua', () => true],
-  ['Diminta', s => s === 'requested'],
-  ['Deposit', s => s === 'deposit_due'],
-  ['Disahkan', s => s === 'accepted' || s === 'confirmed'],
-  ['Selesai', s => s === 'completed' || s === 'reviewed'],
-  ['Ditutup', s => ['declined', 'expired', 'lapsed', 'cancelled'].includes(s)],
+  ['All', () => true],
+  ['Requested', s => s === 'requested'],
+  ['Fee due', s => s === 'deposit_due'],
+  ['Confirmed', s => s === 'accepted' || s === 'confirmed'],
+  ['Completed', s => s === 'completed' || s === 'reviewed'],
+  ['Closed', s => ['declined', 'expired', 'lapsed', 'cancelled'].includes(s)],
 ];
 
 function Countdown({ b }: { b: VRow }) {
@@ -23,15 +23,15 @@ function Countdown({ b }: { b: VRow }) {
   return (
     <span className={cx('w-full flex flex-row items-center gap-1.5 text-sm font-semibold', h < 6 ? 'text-bahaya' : 'text-amaran')}>
       {h < 6 ? <TriangleAlert className="w-4 h-4 shrink-0" /> : <Hourglass className="w-4 h-4 shrink-0" />}
-      <span className="flex-1 min-w-0">Balas dalam {replyLabel(h)}</span>
+      <span className="flex-1 min-w-0">Reply within {replyLabel(h)}</span>
     </span>
   );
 }
 
-const DEP_TONE = { Dibayar: 'hijau', 'Belum bayar': 'amaran', Luput: 'muted' } as const;
+const DEP_TONE = { Paid: 'hijau', Unpaid: 'amaran', Lapsed: 'muted' } as const;
 export const DepositPill = ({ b }: { b: VRow }) => {
   const d = depositStatus(b);
-  return d ? <Pill tone={DEP_TONE[d]}>{d === 'Dibayar' ? <Check className="w-3.5 h-3.5 shrink-0" /> : d === 'Luput' ? <X className="w-3.5 h-3.5 shrink-0" /> : <Hourglass className="w-3.5 h-3.5 shrink-0" />}Deposit {d.toLowerCase()}</Pill> : null;
+  return d ? <Pill tone={DEP_TONE[d]}>{d === 'Paid' ? <Check className="w-3.5 h-3.5 shrink-0" /> : d === 'Lapsed' ? <X className="w-3.5 h-3.5 shrink-0" /> : <Hourglass className="w-3.5 h-3.5 shrink-0" />}Fee {d.toLowerCase()}</Pill> : null;
 };
 
 /* ---------- V-3.0 list ---------- */
@@ -57,47 +57,47 @@ export function BookingList() {
 
   const exportCsv = () => {
     const csv = toCsv([
-      ['ID', 'Tarikh majlis', 'Pelanggan', 'Telefon', 'Pakej', 'Pax', 'Anggaran (RM)', 'Status', 'Masa untuk balas', 'Deposit'],
+      ['ID', 'Event date', 'Customer', 'Phone', 'Package', 'Pax', 'Estimate (RM)', 'Status', 'Time to reply', 'Deposit'],
       ...list.map(b => { const st = effective(b); return [b.id, b.date, b.customer, b.phone, pkgOf(s, b.packageId)?.name ?? '', b.pax, b.total, statusLabel(st), st === 'requested' ? replyLabel(hoursLeft(b)) : '', depositStatus(b) ?? '']; }),
     ]);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = `tempahan-${TODAY}.csv`;
+    a.download = `bookings-${TODAY}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
   };
 
   return (
     <div className="w-full flex flex-col">
-      <TopBar title="Tempahan" fallback="/v" right={<button aria-label="Eksport CSV" onClick={exportCsv} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-pucuk-50"><Download className="w-5 h-5 shrink-0" /></button>} />
+      <TopBar title="Bookings" fallback="/v" right={<button aria-label="Export CSV" onClick={exportCsv} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-sunk"><Download className="w-5 h-5 shrink-0" /></button>} />
       <div className="w-full flex flex-col gap-4 p-5">
-        <label className="w-full flex flex-row items-center gap-2 px-3.5 py-3 rounded-full bg-white border border-line2 focus-within:border-hijau">
+        <label className="w-full flex flex-row items-center gap-2 px-3.5 py-3 rounded-full bg-surface field-within">
           <Search className="w-4 h-4 shrink-0 text-muted" />
-          <input value={q} onChange={e => { setQ(e.target.value); setPage(0); }} placeholder="Cari pelanggan, lokasi, pakej" aria-label="Cari tempahan" className="flex-1 min-w-0 bg-transparent outline-none text-[15px]" />
+          <input value={q} onChange={e => { setQ(e.target.value); setPage(0); }} placeholder="Search customer, location, package" aria-label="Search bookings" className="flex-1 min-w-0 bg-transparent outline-none text-[15px]" />
         </label>
-        <div className="w-full flex flex-row gap-2 overflow-x-auto">
+        <div className="w-full flex flex-row gap-2 py-1 overflow-x-auto">
           {FILTERS.map(([label, fn], i) => (
             <Chip key={label} on={f === i} onClick={() => { setF(i); setPage(0); }}>{label} · {rows.filter(b => fn(effective(b))).length}</Chip>
           ))}
         </div>
         <div className="w-full flex flex-row items-end gap-3">
-          <label className="flex-1 min-w-0 flex flex-col gap-1.5"><span className="w-full text-[13px] font-semibold">Dari</span><input type="date" value={from} onChange={e => { setFrom(e.target.value); setPage(0); }} className={inputCls()} /></label>
-          <label className="flex-1 min-w-0 flex flex-col gap-1.5"><span className="w-full text-[13px] font-semibold">Hingga</span><input type="date" value={to} min={from || undefined} onChange={e => { setTo(e.target.value); setPage(0); }} className={inputCls()} /></label>
+          <label className="flex-1 min-w-0 flex flex-col gap-1.5"><span className="w-full text-[13px] font-semibold">From</span><input type="date" value={from} onChange={e => { setFrom(e.target.value); setPage(0); }} className={inputCls()} /></label>
+          <label className="flex-1 min-w-0 flex flex-col gap-1.5"><span className="w-full text-[13px] font-semibold">To</span><input type="date" value={to} min={from || undefined} onChange={e => { setTo(e.target.value); setPage(0); }} className={inputCls()} /></label>
         </div>
-        {(from || to || q || f) ? <Button variant="ghost" onClick={() => { setQ(''); setF(0); setFrom(''); setTo(''); }}>Kosongkan penapis</Button> : null}
+        {(from || to || q || f) ? <Button variant="ghost" onClick={() => { setQ(''); setF(0); setFrom(''); setTo(''); }}>Clear filters</Button> : null}
 
         {rows.length === 0 ? (
-          <EmptyState icon={<CalendarCheck className="w-6 h-6" />} title="Belum ada permintaan" body="Lengkapkan profil anda untuk naik ranking dalam carian." action={<Button onClick={() => nav('/v/profil')}>Lengkapkan profil</Button>} />
+          <EmptyState pose="pointing" title="No requests yet" body="Complete your profile to rank higher in search." action={<Button onClick={() => nav('/v/profil')}>Complete profile</Button>} />
         ) : list.length === 0 ? (
-          <EmptyState icon={<SearchX className="w-6 h-6" />} title="Tiada tempahan sepadan" body="Cuba ubah carian atau tarikh." />
+          <EmptyState pose="binoculars" title="No matching bookings" body="Try adjusting your search or dates." />
         ) : (
           <div className="w-full flex flex-col gap-3">
-            <span className="w-full text-sm text-muted">{list.length} tempahan · disusun ikut keutamaan</span>
+            <span className="w-full text-sm text-muted">{list.length} {list.length === 1 ? 'booking' : 'bookings'} · sorted by urgency</span>
             {shown.map(b => {
               const st = effective(b);
               return (
-                <div key={b.id} className="w-full flex flex-col gap-3 p-4 rounded-2xl bg-white border border-line">
-                  <button onClick={() => nav(`/v/tempahan/${b.id}`)} aria-label={`Lihat ${b.id} ${b.customer}`} className="w-full flex flex-col gap-1 text-left">
+                <div key={b.id} className="w-full flex flex-col gap-3 p-4 rounded-2xl bg-surface shadow-card">
+                  <button onClick={() => nav(`/v/tempahan/${b.id}`)} aria-label={`View ${b.id} ${b.customer}`} className="w-full flex flex-col gap-1 text-left">
                     <span className="w-full flex flex-row items-center gap-2">
                       <span className="flex-1 min-w-0 text-[15px] font-semibold">{b.customer}</span>
                       <span className="w-fit text-sm font-bold num">{rm(b.total)}</span>
@@ -109,8 +109,8 @@ export function BookingList() {
                   {st === 'requested' && <Countdown b={b} />}
                   {st === 'requested' && (
                     <div className="w-full flex flex-row gap-3">
-                      <Button variant="secondary" block onClick={() => nav(`/v/tempahan/${b.id}?aksi=tolak`)}>Tolak</Button>
-                      <Button block onClick={() => nav(`/v/tempahan/${b.id}?aksi=terima`)}>Terima</Button>
+                      <Button variant="secondary" block onClick={() => nav(`/v/tempahan/${b.id}?aksi=tolak`)}>Decline</Button>
+                      <Button block onClick={() => nav(`/v/tempahan/${b.id}?aksi=terima`)}>Accept</Button>
                     </div>
                   )}
                 </div>
@@ -118,16 +118,16 @@ export function BookingList() {
             })}
             <div className="w-full flex flex-row items-center gap-3">
               <label className="flex-1 min-w-0 flex flex-row items-center gap-2 text-sm">
-                <span className="w-fit shrink-0 text-muted">Setiap halaman</span>
-                <select value={per} onChange={e => { setPer(Number(e.target.value)); setPage(0); }} className="w-fit px-3.5 py-2.5 rounded-[10px] bg-white border border-line2">
+                <span className="w-fit shrink-0 text-muted">Per page</span>
+                <select value={per} onChange={e => { setPer(Number(e.target.value)); setPage(0); }} className="w-fit px-3.5 py-2.5 rounded-[10px] bg-surface field">
                   {[10, 25, 50].map(n => <option key={n} value={n}>{n}</option>)}
                 </select>
               </label>
-              <Button variant="secondary" aria-label="Halaman sebelum" disabled={page === 0} onClick={() => setPage(page - 1)} className="disabled:opacity-40">‹</Button>
+              <Button variant="secondary" aria-label="Previous page" disabled={page === 0} onClick={() => setPage(page - 1)}>‹</Button>
               <span className="w-fit text-sm num">{page + 1}/{pages}</span>
-              <Button variant="secondary" aria-label="Halaman seterusnya" disabled={page >= pages - 1} onClick={() => setPage(page + 1)} className="disabled:opacity-40">›</Button>
+              <Button variant="secondary" aria-label="Next page" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>›</Button>
             </div>
-            <Button variant="secondary" onClick={exportCsv}><Download className="w-4 h-4 shrink-0" />Eksport CSV</Button>
+            <Button variant="secondary" onClick={exportCsv}><Download className="w-4 h-4 shrink-0" />Export CSV</Button>
           </div>
         )}
       </div>
@@ -136,7 +136,7 @@ export function BookingList() {
 }
 
 /* ---------- V-3.1 / V-3.2 / V-9.0 detail ---------- */
-const REASONS = ['Penuh pada tarikh ini', 'Luar kawasan', 'Lain-lain'];
+const REASONS = ['Fully booked on this date', 'Outside service area', 'Other'];
 
 export function BookingDetail({ id, action }: { id: string; action: string | null }) {
   const { s, set, toast } = useStore();
@@ -144,17 +144,21 @@ export function BookingDetail({ id, action }: { id: string; action: string | nul
   const b = rows.find(x => x.id === id);
   const [accept, setAccept] = useState(action === 'terima');
   const [decline, setDecline] = useState(action === 'tolak');
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelWhy, setCancelWhy] = useState('');
+  const [cancelTried, setCancelTried] = useState(false);
   const [why, setWhy] = useState('');
   const [more, setMore] = useState('');
   const [alt, setAlt] = useState('');
   const [tried, setTried] = useState(false);
 
   if (!b) return (
-    <div className="w-full flex flex-col"><TopBar title="Tempahan" fallback="/v/tempahan" />
-      <EmptyState icon={<SearchX className="w-6 h-6" />} title="Tempahan tidak dijumpai" action={<Button onClick={() => nav('/v/tempahan')}>Semua tempahan</Button>} />
+    <div className="w-full flex flex-col"><TopBar title="Booking" fallback="/v/tempahan" />
+      <EmptyState pose="head-scratch" title="Booking not found" action={<Button onClick={() => nav('/v/tempahan')}>All bookings</Button>} />
     </div>
   );
   const st = effective(b);
+  const fee = feeOf(b);
   const pkg = pkgOf(s, b.packageId) ?? s.listing.packages[0];
   const over = wouldExceed(rows, b, s.listing.capacity);
   const blocked = s.listing.blocked.includes(b.date);
@@ -162,26 +166,47 @@ export function BookingDetail({ id, action }: { id: string; action: string | nul
 
   const doAccept = () => {
     const deadline = depositDeadline(b.date);
-    // same transition as the customer side (BookingDetail simulateAccept): deposit due + schedule from the package plan
-    set(patchBooking(b.id, x => ({ status: 'deposit_due', depositDeadline: deadline, payments: buildPayments(pkg, x.total, x.date, deadline) })));
+    set(patchBooking(b.id, x => ({ status: 'deposit_due', depositDeadline: deadline, fee: { amount: bookingFee(x.total) }, payments: buildPayments(pkg, x.total, x.date, deadline) })));
     setAccept(false);
-    toast(`Tempahan ${b.id} diterima. Pelanggan ada sehingga ${fmtDate(deadline)} untuk bayar deposit.`);
+    toast(`Booking ${b.id} accepted. Customer has until ${fmtDate(deadline)} to pay the WEEV booking fee to lock the date.`);
   };
-  const reasonText = why === 'Lain-lain' ? more.trim() : why;
-  const reasonErr = tried && (!why ? 'Pilih sebab' : why === 'Lain-lain' && !more.trim() ? 'Tulis sebabnya' : '');
+  const markReceived = (idx: number) => {
+    set(patchBooking(b.id, x => ({
+      payments: x.payments.map((p, i) => (i === idx ? { ...p, paidAt: p.paidAt ?? TODAY, vendorConfirmedAt: TODAY } : p)),
+    })));
+    toast(`Marked "${b.payments[idx]?.label}" as received`);
+  };
+  const reasonText = why === 'Other' ? more.trim() : why;
+  const reasonErr = tried && (!why ? 'Select a reason' : why === 'Other' && !more.trim() ? 'Enter the reason' : '');
   const doDecline = () => {
     setTried(true);
-    if (!why || (why === 'Lain-lain' && !more.trim())) return;
-    set(patchBooking(b.id, () => ({ status: 'declined', cancelReason: alt ? `${reasonText} · Cadang tarikh lain: ${fmtDate(alt)}` : reasonText })));
-    if (alt) set(sendMsg(b, `Maaf, ${fmtDate(b.date)} tidak dapat. Saya cadangkan ${fmtDate(alt, true)}, boleh hantar permintaan baru untuk tarikh itu.`));
+    if (!why || (why === 'Other' && !more.trim())) return;
+    set(patchBooking(b.id, () => ({ status: 'declined', cancelReason: alt ? `${reasonText} · Suggested date: ${fmtDate(alt)}` : reasonText })));
+    if (alt) set(sendMsg(b, `Sorry, ${fmtDate(b.date)} is not available. I suggest ${fmtDate(alt, true)} — feel free to send a new request for that date.`));
     setDecline(false);
-    toast(`Tempahan ${b.id} ditolak`);
+    toast(`Booking ${b.id} declined`);
   };
-  const complete = () => { set(patchBooking(b.id, () => ({ status: 'completed' }))); toast('Ditanda selesai. Pelanggan kini boleh tulis ulasan.'); };
+  const complete = () => { set(patchBooking(b.id, () => ({ status: 'completed' }))); toast('Marked as completed. The customer can now leave a review.'); };
+  const doCancel = () => {
+    setCancelTried(true);
+    if (!cancelWhy.trim()) return;
+    set(patchBooking(b.id, x => {
+      const f = feeOf(x);
+      return {
+        status: 'cancelled',
+        cancelReason: `Cancelled by vendor: ${cancelWhy.trim()}`,
+        ...(f.paidAt && !f.refundedAt ? { fee: { ...f, refundedAt: TODAY } } : {}),
+      };
+    }));
+    setCancelOpen(false);
+    setCancelWhy('');
+    setCancelTried(false);
+    toast(`Booking ${b.id} cancelled. WEEV booking fee refunded to ${b.customer}.`);
+  };
 
   return (
     <div className="w-full flex flex-col">
-      <TopBar title={`Tempahan ${b.id}`} fallback="/v/tempahan" />
+      <TopBar title={`Booking ${b.id}`} fallback="/v/tempahan" />
       <div className="w-full flex flex-col gap-4 p-5">
         <Card>
           <span className="w-full text-lg font-semibold">{b.customer}</span>
@@ -192,77 +217,126 @@ export function BookingDetail({ id, action }: { id: string; action: string | nul
 
         {st === 'requested' && (
           <div className="w-full flex flex-row gap-3">
-            <Button variant="secondary" block onClick={() => setDecline(true)}>Tolak</Button>
-            <Button block onClick={() => setAccept(true)}>Terima</Button>
+            <Button variant="secondary" block onClick={() => setDecline(true)}>Decline</Button>
+            <Button block onClick={() => setAccept(true)}>Accept</Button>
           </div>
         )}
 
         <Card>
-          {[['Pakej', pkg?.name ?? '-'], ['Tarikh majlis', fmtDate(b.date, true)], ['Anggaran', rm(b.total)], ['Tetamu', `${b.pax} pax`], ['Lokasi', b.place], ['Dihantar', fmtDate(b.createdAt)],
-            ...(b.note ? [['Nota', b.note]] : []), ...(b.cancelReason ? [[st === 'declined' ? 'Sebab ditolak' : 'Sebab batal', b.cancelReason]] : [])].map(([k, v]) => (
+          {[['Package', pkg?.name ?? '-'], ['Event date', fmtDate(b.date, true)], ['Estimate', rm(b.total)], ['Guests', `${b.pax} pax`], ['Location', b.place], ['Submitted', fmtDate(b.createdAt)],
+            ...(b.note ? [['Note', b.note]] : []), ...(b.cancelReason ? [[st === 'declined' ? 'Decline reason' : 'Cancel reason', b.cancelReason]] : [])].map(([k, v]) => (
             <div key={k} className="w-full flex flex-row items-start gap-3 text-sm"><span className="w-[104px] shrink-0 text-muted">{k}</span><span className="flex-1 min-w-0 font-medium num">{v}</span></div>
           ))}
         </Card>
 
         {b.payments.length > 0 && (
           <Card>
-            <h2 className="w-full text-base font-semibold">Deposit & ansuran</h2>
-            {st === 'deposit_due' && <span className="w-full flex flex-row items-center gap-1.5 text-sm text-amaran"><Lock className="w-4 h-4 shrink-0" /><span className="flex-1 min-w-0">Tarikh ditahan sehingga {fmtDate(b.depositDeadline ?? TODAY)}. Jika deposit tidak dibayar, tempahan luput.</span></span>}
-            {b.payments.map((p, i) => (
-              <div key={p.label} className="w-full flex flex-col gap-3">
-                {i > 0 && <Divider />}
-                <div className="w-full flex flex-row items-center gap-3">
-                  <span className={cx('w-8 h-8 shrink-0 rounded-full flex items-center justify-center', p.paidAt ? 'bg-hijau text-white' : 'bg-kertas border border-line2 text-muted')}>{p.paidAt ? <Check className="w-4 h-4 shrink-0" /> : <span className="text-xs font-bold">{i + 1}</span>}</span>
-                  <span className="flex-1 min-w-0 flex flex-col">
-                    <span className="w-full text-sm font-semibold">{p.label}</span>
-                    <span className="w-full text-xs text-muted">{p.paidAt ? `Dibayar ${fmtDate(p.paidAt)}` : `${!p.paidAt && p.due < TODAY && st !== 'lapsed' ? 'Lewat · ' : ''}Tarikh akhir ${fmtDate(p.due)}`}</span>
-                  </span>
-                  <span className="w-fit text-sm font-bold num">{rm(p.amount)}</span>
+            <div className="w-full flex flex-row items-center justify-between gap-2">
+              <h2 className="flex-1 min-w-0 text-base font-semibold">Payments (direct to you)</h2>
+              <span className="w-fit text-xs text-muted num">
+                WEEV fee ({BOOKING_FEE_PCT}%): {rm(fee.amount)} · {fee.refundedAt ? 'Refunded' : fee.paidAt ? 'Paid' : 'Unpaid'}
+              </span>
+            </div>
+            {st === 'deposit_due' && (
+              <span className="w-full flex flex-row items-start gap-2 text-sm text-amaran">
+                <Lock className="w-4 h-4 shrink-0 mt-0.5" />
+                <span className="flex-1 min-w-0">Waiting for {b.customer} to pay the WEEV booking fee ({rm(fee.amount)}) by {fmtDate(b.depositDeadline ?? TODAY)} to lock the date.</span>
+              </span>
+            )}
+            {b.payments.map((p, i) => {
+              const confirmed = !!p.vendorConfirmedAt;
+              return (
+                <div key={p.label} className="w-full flex flex-col gap-2.5">
+                  {i > 0 && <Divider />}
+                  <div className="w-full flex flex-row items-center gap-3">
+                    <span className={cx('w-8 h-8 shrink-0 rounded-full flex items-center justify-center', confirmed || p.paidAt ? 'bg-hijau text-white' : 'bg-sunk text-muted')}>{confirmed || p.paidAt ? <Check className="w-4 h-4 shrink-0" /> : <span className="text-xs font-bold">{i + 1}</span>}</span>
+                    <span className="flex-1 min-w-0 flex flex-col gap-0.5">
+                      <span className="w-full text-sm font-semibold">{p.label}</span>
+                      <span className="w-full text-xs text-muted">
+                        {p.paidAt
+                          ? `Paid to you directly · Customer marked paid ${fmtDate(p.paidAt)}`
+                          : `Customer pays you directly · ${p.due < TODAY && st !== 'lapsed' ? 'Overdue · ' : ''}Due ${fmtDate(p.due)}`}
+                      </span>
+                      {confirmed && (
+                        <div className="pt-0.5">
+                          <Pill tone="hijau"><Check className="w-3.5 h-3.5 shrink-0" />Received {fmtDate(p.vendorConfirmedAt!)}</Pill>
+                        </div>
+                      )}
+                    </span>
+                    <span className="w-fit text-sm font-bold num">{rm(p.amount)}</span>
+                  </div>
+                  {!!fee.paidAt && !confirmed && !['lapsed', 'cancelled', 'declined', 'expired'].includes(st) && (
+                    <Button variant="secondary" onClick={() => markReceived(i)}><Check className="w-4 h-4 shrink-0" />Mark as received</Button>
+                  )}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </Card>
         )}
 
         {canComplete && (
-          <div className="w-full flex flex-col gap-2 p-4 rounded-2xl bg-pucuk-50">
-            <span className="w-full text-sm text-body">Majlis sudah berlangsung pada {fmtDate(b.date)}. Tanda selesai untuk buka ulasan pelanggan. Jika tidak ditanda, ia selesai sendiri pada {fmtDate(addDays(b.date, 2))}.</span>
-            <Button onClick={complete}><CircleCheckBig className="w-4 h-4 shrink-0" />Tanda selesai</Button>
+          <div className="w-full flex flex-col gap-2 p-4 rounded-xl bg-sunk">
+            <span className="w-full text-sm text-body">The event took place on {fmtDate(b.date)}. Mark as completed to open customer reviews. If left unmarked, it auto-completes on {fmtDate(addDays(b.date, 2))}.</span>
+            <Button onClick={complete}><CircleCheckBig className="w-4 h-4 shrink-0" />Mark completed</Button>
           </div>
         )}
-        {st === 'confirmed' && !canComplete && <p className="w-full text-sm text-muted">Boleh ditanda selesai selepas {fmtDate(b.date)}.</p>}
-        {st === 'cancelled' && <p className="w-full text-sm text-muted">Pelanggan membatalkan tempahan ini, jadi ia tidak boleh ditanda selesai.</p>}
+        {st === 'confirmed' && !canComplete && <p className="w-full text-sm text-muted">Can be marked completed after {fmtDate(b.date)}.</p>}
+        {st === 'cancelled' && (
+          <p className="w-full text-sm text-muted">
+            {b.cancelReason?.startsWith('Cancelled by vendor')
+              ? 'You cancelled this booking. The WEEV booking fee was refunded to the customer.'
+              : 'The customer cancelled this booking, so it cannot be marked completed.'}
+          </p>
+        )}
 
-        <Button variant="secondary" onClick={() => nav(`/v/mesej/${b.id}`)}><MessageCircle className="w-4 h-4 shrink-0" />Mesej {b.customer.split(' ')[0]}</Button>
+        <Button variant="secondary" onClick={() => nav(`/v/mesej/${b.id}`)}><MessageCircle className="w-4 h-4 shrink-0" />Message {b.customer.split(' ')[0]}</Button>
+        {st === 'confirmed' && (
+          <Button variant="danger" onClick={() => setCancelOpen(true)}>Cancel booking</Button>
+        )}
       </div>
 
-      <Sheet open={accept} onClose={() => setAccept(false)} title="Terima tempahan?"
-        footer={<><Button variant="secondary" block onClick={() => setAccept(false)}>Batal</Button><Button block onClick={doAccept}>{over || blocked ? 'Terima juga' : 'Terima'}</Button></>}>
+      <Sheet open={accept} onClose={() => setAccept(false)} title="Accept booking?"
+        footer={<><Button variant="secondary" block onClick={() => setAccept(false)}>Cancel</Button><Button block onClick={doAccept}>{over || blocked ? 'Accept anyway' : 'Accept'}</Button></>}>
         {(over || blocked) && (
           <div role="alert" className="w-full flex flex-row gap-2 p-4 rounded-xl bg-amaran-50 text-amaran">
             <TriangleAlert className="w-4 h-4 shrink-0" />
-            <span className="flex-1 min-w-0 text-sm">{blocked ? <><b>Tarikh ini anda tutup.</b> <span className="text-body">Menerima akan guna slot pada tarikh yang ditutup.</span></> : <><b>Melebihi kapasiti harian.</b> <span className="text-body">{usedOn(rows, b.date, b.id)} daripada {s.listing.capacity} slot pada {fmtDate(b.date)} sudah diambil.</span></>}</span>
+            <span className="flex-1 min-w-0 text-sm">{blocked ? <><b>You blocked this date.</b> <span className="text-body">Accepting will use a slot on a blocked date.</span></> : <><b>Exceeds daily capacity.</b> <span className="text-body">{usedOn(rows, b.date, b.id)} of {s.listing.capacity} slots on {fmtDate(b.date)} are already taken.</span></>}</span>
           </div>
         )}
-        <p className="w-full text-sm text-body">{b.customer} akan ada sehingga {fmtDate(depositDeadline(b.date))} untuk bayar deposit {rm(buildPayments(pkg, b.total, b.date)[0]?.amount ?? 0)}. Tarikh {fmtDate(b.date)} ditahan untuknya.</p>
+        <p className="w-full text-sm text-body">{b.customer} will have until {fmtDate(depositDeadline(b.date))} to pay the {rm(bookingFee(b.total))} WEEV booking fee ({BOOKING_FEE_PCT}%) to lock {fmtDate(b.date)}. Your deposit and instalments are paid directly to you.</p>
       </Sheet>
 
-      <Sheet open={decline} onClose={() => setDecline(false)} title="Tolak permintaan"
-        footer={<><Button variant="secondary" block onClick={() => setDecline(false)}>Batal</Button><Button variant="danger" block onClick={doDecline}>Tolak</Button></>}>
-        <div role="radiogroup" aria-label="Sebab tolak" className="w-full flex flex-col gap-2">
+      <Sheet open={decline} onClose={() => setDecline(false)} title="Decline request"
+        footer={<><Button variant="secondary" block onClick={() => setDecline(false)}>Cancel</Button><Button variant="danger" block onClick={doDecline}>Decline</Button></>}>
+        <div role="radiogroup" aria-label="Decline reason" className="w-full flex flex-col gap-2">
           {REASONS.map(rs => (
-            <label key={rs} className={cx('w-full flex flex-row items-center gap-3 p-4 rounded-xl border cursor-pointer', why === rs ? 'border-2 border-hijau bg-pucuk-50' : 'border-line bg-white')}>
+            <label key={rs} className={cx('w-full flex flex-row items-center gap-3 p-4 rounded-xl border cursor-pointer', why === rs ? 'border-2 border-hijau bg-pucuk-50' : 'border-line bg-surface')}>
               <input type="radio" name="why" checked={why === rs} onChange={() => setWhy(rs)} className="w-5 h-5 shrink-0 accent-hijau" />
-              <span className="flex-1 min-w-0 text-sm">{rs === 'Penuh pada tarikh ini' ? 'Penuh' : rs}</span>
+              <span className="flex-1 min-w-0 text-sm">{rs === 'Fully booked on this date' ? 'Fully booked' : rs}</span>
             </label>
           ))}
         </div>
-        {why === 'Lain-lain' && <textarea value={more} onChange={e => setMore(e.target.value)} rows={3} aria-label="Sebab lain" placeholder="Tulis sebabnya" className={cx(inputCls(tried && !more.trim()), 'resize-none')} />}
+        {why === 'Other' && <textarea value={more} onChange={e => setMore(e.target.value)} rows={3} aria-label="Other reason" placeholder="Enter your reason" className={cx(inputCls(tried && !more.trim()), 'resize-none')} />}
         {reasonErr && <span role="alert" className="w-full text-sm text-bahaya">{reasonErr}</span>}
         <label className="w-full flex flex-col gap-1.5">
-          <span className="w-full text-[13px] font-semibold">Cadang tarikh lain (pilihan)</span>
+          <span className="w-full text-[13px] font-semibold">Suggest another date (optional)</span>
           <input type="date" value={alt} min={TODAY} onChange={e => setAlt(e.target.value)} className={inputCls()} />
-          <span className="w-full text-xs text-muted">Cadangan dihantar sebagai mesej kepada pelanggan.</span>
+          <span className="w-full text-xs text-muted">The suggestion is sent as a message to the customer.</span>
+        </label>
+      </Sheet>
+
+      <Sheet open={cancelOpen} onClose={() => { setCancelOpen(false); setCancelTried(false); }} title="Cancel confirmed booking?"
+        footer={<><Button variant="secondary" block onClick={() => { setCancelOpen(false); setCancelTried(false); }}>Keep booking</Button><Button variant="danger" block onClick={doCancel}>Confirm cancel</Button></>}>
+        <div role="alert" className="w-full flex flex-row gap-2 p-4 rounded-xl bg-amaran-50 text-amaran">
+          <TriangleAlert className="w-4 h-4 shrink-0 mt-0.5" />
+          <span className="flex-1 min-w-0 text-sm text-body">
+            Cancelling a date-locked booking automatically refunds the <b className="text-ink">{rm(fee.amount)}</b> WEEV booking fee to {b.customer}. Any deposit paid directly to you must be refunded according to your cancellation policy.
+          </span>
+        </div>
+        <label className="w-full flex flex-col gap-1.5">
+          <span className="w-full text-[13px] font-semibold">Reason for cancellation</span>
+          <textarea value={cancelWhy} onChange={e => setCancelWhy(e.target.value)} rows={3} placeholder="Explain why you need to cancel" className={cx(inputCls(cancelTried && !cancelWhy.trim()), 'resize-none')} />
+          {cancelTried && !cancelWhy.trim() && <span role="alert" className="w-full text-sm text-bahaya">Enter a reason</span>}
         </label>
       </Sheet>
     </div>

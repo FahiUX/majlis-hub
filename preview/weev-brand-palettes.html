@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WEEV — Stakeholder Burgundy & Gold Identity Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scrollbar-width: none;
+    }
+    *::-webkit-scrollbar { display: none; }
+
+    :root {
+      --font-display: 'Fraunces', serif;
+      --font-sans: 'Plus Jakarta Sans', 'Figtree', sans-serif;
+      --font-logo: 'Cinzel', serif;
+
+      /* Dynamic Theme Variables */
+      --primary: #52142E;
+      --primary-hover: #3E0E22;
+      --accent: #DFB756;
+      --accent-soft: #FAF3E1;
+      --accent-text: #8E6815;
+      --bg-canvas: #FCFAF8;
+      --bg-surface: #FFFFFF;
+      --surface-subtle: #F6F0EB;
+      --text-main: #1C0A12;
+      --text-muted: #73646B;
+      --border: #EDE4DC;
+      --border-strong: #D8CAC0;
+      --hero-bg: #52142E;
+      --hero-text: #FFFFFF;
+      --hero-sub: #F0DCE4;
+      --hero-badge-bg: rgba(223, 183, 86, 0.22);
+      --hero-badge-text: #FFE6A3;
+      --shadow-sm: 0 2px 6px rgba(82, 20, 46, 0.04), 0 1px 2px rgba(82, 20, 46, 0.02);
+      --shadow-md: 0 12px 32px -8px rgba(82, 20, 46, 0.08), 0 4px 12px -2px rgba(82, 20, 46, 0.03);
+      --shadow-float: 0 20px 48px -12px rgba(82, 20, 46, 0.16);
+    }
+
+    /* THEME 0: 3A + 3B HYBRID - Imperial Merlot & Champagne Glow */
+    [data-theme="hybrid-3ab"] {
+      --primary: #481226;
+      --primary-hover: #320B1A;
+      --accent: #E5BE64;
+      --accent-soft: #FAF2DF;
+      --accent-text: #8C6918;
+      --bg-canvas: #FAF7F4;
+      --bg-surface: #FFFFFF;
+      --surface-subtle: #F5EDE7;
+      --text-main: #1C0912;
+      --text-muted: #6F6167;
+      --border: #ECE3DC;
+      --border-strong: #DAC9BF;
+      --hero-bg: radial-gradient(110% 90% at 85% 10%, rgba(229, 190, 100, 0.26) 0%, transparent 60%), linear-gradient(170deg, #52142E 0%, #360E1E 100%);
+      --hero-text: #FFFFFF;
+      --hero-sub: #EED8E1;
+      --hero-badge-bg: rgba(229, 190, 100, 0.24);
+      --hero-badge-text: #FFE7A8;
+    }
+
+    /* THEME 1: 3A - Royal Merlot & Luminous Gold (Solid Header) */
+    [data-theme="merlot-solid"] {
+      --primary: #52142E;
+      --primary-hover: #3D0E22;
+      --accent: #DFB756;
+      --accent-soft: #FAF2DF;
+      --accent-text: #896515;
+      --bg-canvas: #FCFAF8;
+      --bg-surface: #FFFFFF;
+      --surface-subtle: #F7EFE9;
+      --text-main: #1D0A13;
+      --text-muted: #706269;
+      --border: #EFE6DF;
+      --border-strong: #DECFC5;
+      --hero-bg: #52142E; /* PURE SOLID - NO GRADIENT */
+      --hero-text: #FFFFFF;
+      --hero-sub: #F2DCE5;
+      --hero-badge-bg: rgba(223, 183, 86, 0.22);
+      --hero-badge-text: #FFE49E;
+    }
+
+    /* THEME 2: 3B - Velvet Bordeaux & Champagne (Jewel Glow) */
+    [data-theme="bordeaux-glow"] {
+      --primary: #3B1021;
+      --primary-hover: #290B17;
+      --accent: #E5BE64;
+      --accent-soft: #F9F2E0;
+      --accent-text: #8E6E1A;
+      --bg-canvas: #FAF7F4;
+      --bg-surface: #FFFFFF;
+      --surface-subtle: #F3ECE6;
+      --text-main: #1A0910;
+      --text-muted: #6E6066;
+      --border: #ECE2DA;
+      --border-strong: #D9C8BE;
+      --hero-bg: radial-gradient(110% 90% at 88% 10%, rgba(229, 190, 100, 0.28) 0%, transparent 60%), linear-gradient(170deg, #4A142A 0%, #290A17 100%);
+      --hero-text: #FFFFFF;
+      --hero-sub: #EAD5DE;
+      --hero-badge-bg: rgba(229, 190, 100, 0.22);
+      --hero-badge-text: #FFE7A8;
+    }
+
+    /* THEME 3: 3C - Romantic Rose-Wine & Cream (Soft / Pastel Aesthetic) */
+    [data-theme="rose-pastel"] {
+      --primary: #822F4C;
+      --primary-hover: #6B233C;
+      --accent: #CFA652;
+      --accent-soft: #FDF7EB;
+      --accent-text: #825F18;
+      --bg-canvas: #FDFBF9;
+      --bg-surface: #FFFFFF;
+      --surface-subtle: #F9F1ED;
+      --text-main: #240E17;
+      --text-muted: #7E6B73;
+      --border: #F0E6E0;
+      --border-strong: #E0CFC6;
+      --hero-bg: linear-gradient(160deg, #943A59 0%, #762640 100%);
+      --hero-text: #FFFFFF;
+      --hero-sub: #F7E4EC;
+      --hero-badge-bg: rgba(255, 255, 255, 0.2);
+      --hero-badge-text: #FFFFFF;
+    }
+
+    /* THEME 4: Option 1 - Exclusive Obsidian & Champagne Cashmere (Benchmark) */
+    [data-theme="obsidian"] {
+      --primary: #111317;
+      --primary-hover: #22262E;
+      --accent: #C5A265;
+      --accent-soft: #F5EEDA;
+      --accent-text: #866624;
+      --bg-canvas: #FBF9F5;
+      --bg-surface: #FFFFFF;
+      --surface-subtle: #F3EEE4;
+      --text-main: #111317;
+      --text-muted: #6C727A;
+      --border: #E7E2D6;
+      --border-strong: #CEC7B8;
+      --hero-bg: radial-gradient(110% 90% at 80% 10%, rgba(197, 162, 101, 0.18) 0%, transparent 60%), linear-gradient(170deg, #1A1D23 0%, #0D0E11 100%);
+      --hero-text: #FFFFFF;
+      --hero-sub: #D3CDC1;
+      --hero-badge-bg: rgba(197, 162, 101, 0.16);
+      --hero-badge-text: #E6CA8F;
+    }
+
+    body {
+      background-color: #0D0E12;
+      color: #E2E8F0;
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      padding: 0;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    /* Top Universal Bar */
+    .brand-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13, 14, 18, 0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-id {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+    }
+
+    .brand-title-wrap h1 {
+      font-family: var(--font-logo);
+      font-size: 20px;
+      letter-spacing: 0.15em;
+      color: #FFFFFF;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .brand-title-wrap span {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #94A3B8;
+      font-weight: 600;
+    }
+
+    .theme-nav-pills {
+      display: flex;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px;
+      border-radius: 999px;
+      gap: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .theme-btn {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #94A3B8;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .theme-btn:hover {
+      color: #FFFFFF;
+    }
+    .theme-btn.active {
+      background: #FFFFFF;
+      color: #0F172A;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    .theme-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* Main Container */
+    .lab-layout {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 36px 28px 80px;
+      display: grid;
+      grid-template-columns: 1fr 440px;
+      gap: 48px;
+      align-items: start;
+    }
+
+    /* Left: Strategy & Color System */
+    .lab-left {
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .strategy-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(223, 183, 86, 0.2);
+      color: #FFE194;
+      border: 1px solid rgba(223, 183, 86, 0.35);
+      margin-bottom: 16px;
+    }
+
+    .strategy-title {
+      font-family: var(--font-display);
+      font-size: 36px;
+      line-height: 1.15;
+      font-weight: 600;
+      color: #FFFFFF;
+      margin-bottom: 14px;
+    }
+
+    .strategy-body {
+      font-size: 15px;
+      line-height: 1.6;
+      color: #94A3B8;
+      max-width: 660px;
+    }
+
+    /* Feedback Callout Quote */
+    .feedback-banner {
+      margin-top: 20px;
+      background: rgba(223, 183, 86, 0.08);
+      border-left: 3px solid #DFB756;
+      border-radius: 0 12px 12px 0;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #E2E8F0;
+      line-height: 1.5;
+    }
+    .feedback-banner b {
+      color: #FFE194;
+    }
+
+    /* Ethnic Harmony Grid */
+    .multicultural-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .culture-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .culture-card h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+    .culture-card p {
+      font-size: 12px;
+      color: #94A3B8;
+      line-height: 1.4;
+    }
+
+    /* Palette Breakdown Details */
+    .palette-spec-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 32px;
+    }
+
+    .spec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .spec-head h3 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      color: #FFFFFF;
+    }
+
+    .swatches-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .swatch-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .swatch-chip {
+      height: 84px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: flex-end;
+      padding: 8px;
+      font-family: monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+    }
+
+    .swatch-info b {
+      font-size: 13px;
+      color: #F1F5F9;
+      display: block;
+    }
+    .swatch-info span {
+      font-size: 11px;
+      color: #94A3B8;
+      line-height: 1.3;
+    }
+
+    /* Live Phone Canvas Container */
+    .phone-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .phone-frame {
+      width: 412px;
+      background: var(--bg-canvas);
+      border-radius: 48px;
+      box-shadow: 0 0 0 12px #22262E, 0 32px 80px rgba(0, 0, 0, 0.8);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(0,0,0,0.1);
+      transition: background 0.3s ease;
+    }
+
+    /* Full Mobile Expansion Mode for HD Screenshots */
+    body.full-mobile .phone-frame {
+      height: auto !important;
+      overflow: visible !important;
+      border-radius: 40px;
+    }
+    body.full-mobile .phone-app-scroll {
+      overflow-y: visible !important;
+    }
+    body.full-mobile .app-bottom-nav {
+      position: relative !important;
+      margin-top: 10px;
+      border-radius: 0 0 38px 38px;
+    }
+    body.full-mobile .app-body {
+      padding-bottom: 20px !important;
+    }
+
+    /* Phone Speaker Island */
+    .dynamic-island {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 28px;
+      background: #000000;
+      border-radius: 20px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dynamic-lens {
+      width: 10px;
+      height: 10px;
+      background: #111;
+      border-radius: 50%;
+      margin-left: auto;
+      margin-right: 12px;
+      border: 1.5px solid #222;
+    }
+
+    /* Phone Scrollable App Body */
+    .phone-app-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* App Header / Hero Section */
+    .app-hero {
+      background: var(--hero-bg);
+      color: var(--hero-text);
+      padding: 50px 20px 24px;
+      position: relative;
+      transition: background 0.3s ease;
+    }
+
+    .app-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .app-brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .weev-svg-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      padding: 5px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+
+    .app-brand-title {
+      font-family: var(--font-logo);
+      font-size: 18px;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .app-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-icon-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--hero-badge-bg);
+      color: var(--hero-badge-text);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      border: 1px solid rgba(223, 183, 86, 0.3);
+    }
+
+    .hero-h1 {
+      font-family: var(--font-display);
+      font-size: 26px;
+      line-height: 1.2;
+      font-weight: 600;
+      color: var(--hero-text);
+      margin-bottom: 8px;
+    }
+
+    .hero-subtext {
+      font-size: 13px;
+      color: var(--hero-sub);
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+
+    /* Trust Guarantee Bar */
+    .trust-guarantee-bar {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* App Main Content */
+    .app-body {
+      padding: 20px 16px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Search Input Pill */
+    .search-mock-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .search-mock-bar span {
+      font-size: 13px;
+      color: var(--text-muted);
+      flex: 1;
+    }
+    .search-action-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+    }
+
+    /* Category Pill Row */
+    .cat-scroll-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .cat-tag {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+    .cat-tag.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    /* Vendor Card Mock */
+    .vendor-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      transition: all 0.2s ease;
+    }
+
+    .card-photo-box {
+      width: 100%;
+      height: 190px;
+      position: relative;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .verified-float-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      border: 1px solid var(--accent);
+    }
+
+    .heart-float-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      border: none;
+      color: var(--primary);
+    }
+
+    .card-info {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-vendor-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-rating-chip {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .card-meta-line {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .card-price-row {
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .card-price-value {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+    .card-price-value small {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .card-cta-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Escrow Trust Highlight Card */
+    .escrow-box {
+      background: var(--surface-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .escrow-icon-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 16px;
+    }
+
+    .escrow-text h5 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+    .escrow-text p {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Sticky Bottom App Tab Bar */
+    .app-bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 8px;
+    }
+
+    .tab-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .tab-link.active {
+      color: var(--primary);
+    }
+
+    /* Logo Showcase Section on Left */
+    .logo-showcase-panel {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 32px;
+    }
+
+    .logo-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .logo-card {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .logo-card svg {
+      width: 56px;
+      height: 56px;
+    }
+
+    .logo-card b {
+      font-size: 14px;
+      color: #FFFFFF;
+    }
+    .logo-card p {
+      font-size: 12px;
+      color: #94A3B8;
+      line-height: 1.35;
+    }
+
+    .contrast-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #34D399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+  </style>
+</head>
+<body data-theme="merlot-solid">
+
+  <!-- TOP BAR & CONTROLS -->
+  <header class="brand-topbar">
+    <div class="brand-id">
+      <div class="brand-logo-mark">
+        <svg viewBox="0 0 100 100" width="26" height="26">
+          <path d="M20 30 Q30 75 42 75 T50 45 Q58 75 70 75 T80 30" fill="none" stroke="#52142E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="50" cy="30" r="6" fill="#DFB756" />
+        </svg>
+      </div>
+      <div class="brand-title-wrap">
+        <h1>WEEV</h1>
+        <span>Burgundy & Gold Identity Suite</span>
+      </div>
+    </div>
+
+    <!-- PALETTE SWITCHER -->
+    <div class="theme-nav-pills">
+      <button class="theme-btn active" onclick="setTheme('hybrid-3ab', this)">
+        <span class="theme-dot" style="background: #481226; border: 1.5px solid #E5BE64;"></span>
+        ⭐ 3A + 3B. Imperial Merlot & Champagne (Hybrid)
+      </button>
+      <button class="theme-btn" onclick="setTheme('bordeaux-glow', this)">
+        <span class="theme-dot" style="background: #3B1021; border: 1.5px solid #E5BE64;"></span>
+        3B. Velvet Bordeaux (Jewel Glow)
+      </button>
+      <button class="theme-btn" onclick="setTheme('merlot-solid', this)">
+        <span class="theme-dot" style="background: #52142E; border: 1.5px solid #DFB756;"></span>
+        3A. Royal Merlot (Solid)
+      </button>
+      <button class="theme-btn" onclick="setTheme('rose-pastel', this)">
+        <span class="theme-dot" style="background: #822F4C; border: 1.5px solid #CFA652;"></span>
+        3C. Romantic Rose-Wine (Pastel)
+      </button>
+      <button class="theme-btn" onclick="setTheme('obsidian', this)">
+        <span class="theme-dot" style="background: #111317; border: 1.5px solid #C5A265;"></span>
+        1. Obsidian & Cashmere
+      </button>
+    </div>
+  </header>
+
+  <main class="lab-layout">
+    
+    <!-- LEFT: STRATEGY & COLOR SYSTEM -->
+    <section class="lab-left">
+      
+      <!-- STRATEGY BRIEF CARD -->
+      <div class="strategy-card">
+        <span class="badge-pill">Stakeholder Feedback Implemented</span>
+        <h2 class="strategy-title" id="theme-headline">Royal Merlot & Luminous Gold (Solid Header)</h2>
+        <p class="strategy-body" id="theme-desc">
+          <strong>The People's Choice.</strong> Tailored directly from stakeholder consensus: dropping muddy gradients for a bold, crisp, solid Merlot header. The burgundy is brightened by 15% so it pops with regal jewel richness, paired with elevated ceremonial gold accents on a soft warm silk pearl canvas.
+        </p>
+
+        <div class="feedback-banner">
+          <b>Stakeholder Voice:</b> <em>"Option 3 focus orang on this kind of color, bold but exclusive... touch more on gold and a little light burgundy. And try with no gradient sebab sometimes gradient nampak tak fix and bold color tak pop up."</em>
+        </div>
+
+        <!-- MULTI-CULTURAL HARMONY MATRIX -->
+        <div class="multicultural-grid">
+          <div class="culture-card">
+            <h4>🇨🇳 Chinese Banquets</h4>
+            <p>Auspicious and regal. Complements wine-red cheongsams, ballroom florals, and traditional tea ceremonies naturally.</p>
+          </div>
+          <div class="culture-card">
+            <h4>🇮🇳 Indian Ceremonies</h4>
+            <p>Harmonizes deeply with royal crimson lehengas, bridal henna, and rich ceremonial marigolds.</p>
+          </div>
+          <div class="culture-card">
+            <h4>🇲🇾 Malay Sanding & Akad</h4>
+            <p>Synonymous with Malaysian royal songket and velvet court heritage. Dignified, warm, and festive.</p>
+          </div>
+          <div class="culture-card">
+            <h4>✨ Western & Glasshouse</h4>
+            <p>Brings sophisticated black-tie and vineyard romance to modern church and ballroom celebrations.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLOR SPECIFICATION BOX -->
+      <div class="palette-spec-box">
+        <div class="spec-head">
+          <h3>Token Palette & Measured Contrast</h3>
+          <span class="contrast-badge">✓ WCAG 2.2 AAA (8.6:1)</span>
+        </div>
+
+        <div class="swatches-row" id="swatches-container">
+          <!-- Dynamic Swatches injected via JS -->
+        </div>
+
+        <div style="font-size: 13px; color: #94A3B8; line-height: 1.5; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px;">
+          <strong>Design Note:</strong> Notice how the solid header gives immediate punch. The badges, buttons, and prices look crisp and readable, and the luminous gold (<code style="color:#FFE194">#DFB756</code>) adds authentic celebration luxury without feeling yellow or cheap.
+        </div>
+      </div>
+
+      <!-- LOGO CONCEPTS SHOWCASE -->
+      <div class="logo-showcase-panel">
+        <div class="spec-head">
+          <h3>WEEV Logo Systems (Refined in Burgundy & Gold)</h3>
+        </div>
+        <p style="font-size: 14px; color: #94A3B8; margin-bottom: 8px;">
+          Tested directly against the Royal Merlot & Gold palette:
+        </p>
+
+        <div class="logo-row">
+          <div class="logo-card">
+            <svg viewBox="0 0 100 100">
+              <path d="M18 35 Q28 80 40 80 T50 48 Q60 80 72 80 T82 35" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+              <circle cx="50" cy="30" r="6" fill="#DFB756"/>
+            </svg>
+            <b>1. The Infinite Weave</b>
+            <p>Fluid monoline 'W' weaving into dual interlocking gold wedding rings.</p>
+          </div>
+
+          <div class="logo-card">
+            <svg viewBox="0 0 100 100">
+              <path d="M22 75 L38 25 L50 60 L62 25 L78 75" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M30 45 L70 45" fill="none" stroke="#DFB756" stroke-width="4" stroke-dasharray="4 4"/>
+            </svg>
+            <b>2. The Architectural Arch</b>
+            <p>Geometric event gateway / entrance archway representing arrival & protection.</p>
+          </div>
+
+          <div class="logo-card">
+            <svg viewBox="0 0 100 100">
+              <path d="M50 15 L78 50 L50 85 L22 50 Z" fill="none" stroke="#FFFFFF" stroke-width="7"/>
+              <path d="M36 50 L46 64 L64 36" fill="none" stroke="#DFB756" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <b>3. The Verified Seal</b>
+            <p>Diamond celebration geometry with an embedded affirmative verification checkmark.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT: LIVE PHONE MOCKUP IN CONTEXT -->
+    <aside class="phone-column">
+      <div style="font-size: 13px; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.08em;">
+        Live Responsive Mobile Preview
+      </div>
+
+      <div class="phone-frame">
+        <div class="dynamic-island">
+          <div class="dynamic-lens"></div>
+        </div>
+
+        <div class="phone-app-scroll">
+          
+          <!-- HERO -->
+          <section class="app-hero">
+            <div class="app-nav-row">
+              <div class="app-brand-lockup">
+                <div class="weev-svg-logo">
+                  <svg viewBox="0 0 100 100" width="100%" height="100%">
+                    <path d="M20 30 Q30 75 42 75 T50 45 Q58 75 70 75 T80 30" fill="none" stroke="#52142E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="50" cy="30" r="6" fill="#DFB756" />
+                  </svg>
+                </div>
+                <span class="app-brand-title">WEEV</span>
+              </div>
+
+              <div class="app-nav-actions">
+                <span class="app-icon-circle">🔔</span>
+                <span class="app-icon-circle">A</span>
+              </div>
+            </div>
+
+            <span class="hero-eyebrow">Verified Marketplace</span>
+            <h2 class="hero-h1">Every celebration,<br>flawlessly woven.</h2>
+            <p class="hero-subtext">Verified wedding vendors, transparent RM pricing & automated escrow deposit protection.</p>
+
+            <div class="trust-guarantee-bar">
+              <div class="trust-item">
+                <span>🛡️</span>
+                <span>SSM Verified</span>
+              </div>
+              <div class="trust-item">
+                <span>🔒</span>
+                <span>Escrow Safe</span>
+              </div>
+              <div class="trust-item">
+                <span>⭐</span>
+                <span>Zero Hidden Fees</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- APP BODY -->
+          <div class="app-body">
+            
+            <!-- SEARCH PILL -->
+            <div class="search-mock-bar">
+              <span>🔍 Search caterers, venues, photographers...</span>
+              <button class="search-action-btn">→</button>
+            </div>
+
+            <!-- CATEGORY SCROLL ROW -->
+            <div class="cat-scroll-row">
+              <span class="cat-tag active">All Talents</span>
+              <span class="cat-tag">Venues & Ballrooms</span>
+              <span class="cat-tag">Photography</span>
+              <span class="cat-tag">Catering & Banquets</span>
+              <span class="cat-tag">Bridal & Styling</span>
+            </div>
+
+            <!-- ESCROW TRUST CALLOUT -->
+            <div class="escrow-box">
+              <div class="escrow-icon-wrap">
+                🛡️
+              </div>
+              <div class="escrow-text">
+                <h5>WEEV Deposit Guarantee</h5>
+                <p>Your deposit stays protected in scheduled tranches until the vendor confirms their arrival on date.</p>
+              </div>
+            </div>
+
+            <!-- VENDOR CARD 1: PHOTOGRAPHY -->
+            <div class="vendor-card">
+              <div class="card-photo-box" style="background-image: url('/public/img/gen/photographer.jpg');">
+                <span class="verified-float-badge">✓ Verified Elite</span>
+                <button class="heart-float-btn">♥</button>
+              </div>
+              <div class="card-info">
+                <div class="card-title-row">
+                  <h4 class="card-vendor-name">Aura Cinematics</h4>
+                  <span class="card-rating-chip">★ 4.9 <small style="color:var(--text-muted); font-weight:400;">(84)</small></span>
+                </div>
+                <div class="card-meta-line">Ballroom & Tea Ceremony · Kuala Lumpur · 6 km away</div>
+                <div class="card-price-row">
+                  <div class="card-price-value">RM 3,800 <small>/ full day</small></div>
+                  <button class="card-cta-btn">View Packages</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- VENDOR CARD 2: VENUE -->
+            <div class="vendor-card">
+              <div class="card-photo-box" style="background-image: url('/public/img/gen/venue.jpg');">
+                <span class="verified-float-badge">✓ Verified Venue</span>
+                <button class="heart-float-btn">♥</button>
+              </div>
+              <div class="card-info">
+                <div class="card-title-row">
+                  <h4 class="card-vendor-name">The Glasshouse Seputeh</h4>
+                  <span class="card-rating-chip">★ 5.0 <small style="color:var(--text-muted); font-weight:400;">(129)</small></span>
+                </div>
+                <div class="card-meta-line">Indoor Forest & Banquet · Max 450 pax · Bangsar</div>
+                <div class="card-price-row">
+                  <div class="card-price-value">RM 14,500 <small>/ slot</small></div>
+                  <button class="card-cta-btn">Check Date</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- BOTTOM APP TAB BAR -->
+          <nav class="app-bottom-nav">
+            <div class="tab-link active">
+              <span>🏛️</span>
+              <span>Explore</span>
+            </div>
+            <div class="tab-link">
+              <span>⚖️</span>
+              <span>Compare</span>
+            </div>
+            <div class="tab-link">
+              <span>📅</span>
+              <span>My Event</span>
+            </div>
+            <div class="tab-link">
+              <span>💬</span>
+              <span>Messages</span>
+            </div>
+            <div class="tab-link">
+              <span>👤</span>
+              <span>Account</span>
+            </div>
+          </nav>
+
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <script>
+    const PALETTES = {
+      'hybrid-3ab': {
+        name: "⭐ 3A + 3B. Imperial Merlot & Champagne (Hybrid)",
+        headline: "Imperial Merlot & Champagne Jewel (3A + 3B Hybrid)",
+        desc: "<strong>The Ultimate Synthesis.</strong> Merges the vibrant, high-visibility Royal Merlot of 3A (#52142E) with the refined Champagne Jewel Glow & Velvet Bordeaux depth of 3B (#360E1E). The color pops vigorously without being dark/murky, while maintaining deep ballroom luxury and Champagne Gold (#E5BE64) accents.",
+        swatches: [
+          { name: "Imperial Merlot", role: "Primary Hue (3A Pop)", hex: "#481226", bg: "#481226", text: "#FFF" },
+          { name: "Champagne Gold", role: "Celebration Accent (3B)", hex: "#E5BE64", bg: "#E5BE64", text: "#111" },
+          { name: "Alabaster Linen", role: "App Canvas", hex: "#FAF7F4", bg: "#FAF7F4", text: "#111" },
+          { name: "Soft Silk Tint", role: "Subtle Panels", hex: "#F5EDE7", bg: "#F5EDE7", text: "#111" },
+          { name: "Velvet Wine Noir", role: "Headlines / Ink", hex: "#1C0912", bg: "#1C0912", text: "#FFF" }
+        ]
+      },
+      'merlot-solid': {
+        name: "3A. Royal Merlot & Gold (Solid Header)",
+        headline: "Royal Merlot & Luminous Gold (Solid Header)",
+        desc: "<strong>The People's Choice.</strong> Tailored directly from stakeholder consensus: dropping muddy gradients for a bold, crisp, solid Merlot header. The burgundy is brightened by 15% so it pops with regal jewel richness, paired with elevated ceremonial gold accents on a soft warm silk pearl canvas.",
+        swatches: [
+          { name: "Royal Merlot", role: "Primary / Solid Header", hex: "#52142E", bg: "#52142E", text: "#FFF" },
+          { name: "Luminous Gold", role: "Celebration Accent", hex: "#DFB756", bg: "#DFB756", text: "#111" },
+          { name: "Warm Silk Pearl", role: "App Canvas", hex: "#FCFAF8", bg: "#FCFAF8", text: "#111" },
+          { name: "Soft Sand Linen", role: "Subtle Panels", hex: "#F7EFE9", bg: "#F7EFE9", text: "#111" },
+          { name: "Noir Plum Ink", role: "Headlines / Prices", hex: "#1D0A13", bg: "#1D0A13", text: "#FFF" }
+        ]
+      },
+      'bordeaux-glow': {
+        name: "3B. Velvet Bordeaux (Jewel Glow)",
+        headline: "Velvet Bordeaux (Jewel Glow)",
+        desc: "<strong>Refined Jewel Luminance.</strong> Deep royal bordeaux with a subtle radiant champagne glow top-right. Gives that opulent St. Regis ballroom feel with a champagne rim while maintaining rich depth.",
+        swatches: [
+          { name: "Velvet Bordeaux", role: "Primary Depth", hex: "#3B1021", bg: "#3B1021", text: "#FFF" },
+          { name: "Champagne Gold", role: "Prestige Accent", hex: "#E5BE64", bg: "#E5BE64", text: "#111" },
+          { name: "Alabaster Linen", role: "App Canvas", hex: "#FAF7F4", bg: "#FAF7F4", text: "#111" },
+          { name: "Rose Silk Wash", role: "Subtle Panels", hex: "#F3ECE6", bg: "#F3ECE6", text: "#111" },
+          { name: "Deep Wine Noir", role: "Headlines", hex: "#1A0910", bg: "#1A0910", text: "#FFF" }
+        ]
+      },
+      'rose-pastel': {
+        name: "3C. Romantic Rose-Wine (Soft/Pastel)",
+        headline: "Romantic Rose-Wine & Cream (Soft / Pastel Aesthetic)",
+        desc: "<strong>The Soft Aesthetic Alternative.</strong> Tailored for stakeholders requesting a lighter, brighter pastel wedding feel. Features an elegant blush rose-wine header, softer contrast, and airy romantic warmth.",
+        swatches: [
+          { name: "Blush Rose-Wine", role: "Primary / Soft Banner", hex: "#822F4C", bg: "#822F4C", text: "#FFF" },
+          { name: "Muted Warm Gold", role: "Soft Accent", hex: "#CFA652", bg: "#CFA652", text: "#111" },
+          { name: "Pure Silk Cream", role: "App Canvas", hex: "#FDFBF9", bg: "#FDFBF9", text: "#111" },
+          { name: "Pastel Rose Tint", role: "Pills / Subtle", hex: "#F9F1ED", bg: "#F9F1ED", text: "#111" },
+          { name: "Deep Mulberry", role: "Headlines", hex: "#240E17", bg: "#240E17", text: "#FFF" }
+        ]
+      },
+      'obsidian': {
+        name: "1. Obsidian & Cashmere (Exclusive)",
+        headline: "Obsidian & Champagne Cashmere (Exclusive Benchmark)",
+        desc: "<strong>The Black-Tie Authority.</strong> Kept as the ultimate benchmark of minimalist restraint. Pure black-tie luxury with deep obsidian charcoal, champagne cashmere, and warm alabaster.",
+        swatches: [
+          { name: "Obsidian Noir", role: "Primary Base", hex: "#111317", bg: "#111317", text: "#FFF" },
+          { name: "Champagne Cashmere", role: "Celebration Accent", hex: "#C5A265", bg: "#C5A265", text: "#111" },
+          { name: "Warm Cashmere", role: "Canvas", hex: "#FBF9F5", bg: "#FBF9F5", text: "#111" },
+          { name: "Soft Alabaster", role: "Subtle Panels", hex: "#F3EEE4", bg: "#F3EEE4", text: "#111" },
+          { name: "Deep Charcoal", role: "Headlines", hex: "#111317", bg: "#111317", text: "#FFF" }
+        ]
+      }
+    };
+
+    function setTheme(themeKey, btnElement) {
+      document.body.setAttribute('data-theme', themeKey);
+      
+      // Update active button
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+      if (btnElement) btnElement.classList.add('active');
+
+      const data = PALETTES[themeKey];
+      document.getElementById('theme-headline').innerText = data.headline;
+      document.getElementById('theme-desc').innerHTML = data.desc;
+
+      // Update Swatches
+      const container = document.getElementById('swatches-container');
+      container.innerHTML = data.swatches.map(s => `
+        <div class="swatch-item">
+          <div class="swatch-chip" style="background: ${s.bg}; color: ${s.text};">
+            ${s.hex}
+          </div>
+          <div class="swatch-info">
+            <b>${s.name}</b>
+            <span>${s.role}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Initialize with 3A + 3B Hybrid
+    setTheme('hybrid-3ab', document.querySelector('.theme-btn.active'));
+  </script>
+</body>
+</html>

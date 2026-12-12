@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertCircle, Clock, MapPin, RotateCcw, Search, SearchX, SlidersHorizontal, Store, Tag, X } from 'lucide-react';
+import { Clock, MapPin, RotateCcw, Search, SlidersHorizontal, Store, Tag, X } from 'lucide-react';
 import { useStore } from '../../store';
 import { nav, swap, useRoute } from '../../router';
-import { Button, Chip, EmptyState, cx, fmtDate, rm } from '../../components/ui';
+import { Button, Chip, EmptyState, PRESS, cx, fmtDate, rm } from '../../components/ui';
 import { CATS, catById, vendorById } from '../../data/mock';
 import VendorCard from './VendorCard';
 import FilterSheet from './FilterSheet';
@@ -11,7 +11,7 @@ import { PRICE_MAX, RADII, originOf, readFilters, search, suggest, writeFilters,
 
 function Skeleton() {
   return (
-    <div className="w-full flex flex-col gap-6" aria-label="Memuatkan">
+    <div className="w-full flex flex-col gap-6" aria-label="Loading">
       {[0, 1].map(i => (
         <div key={i} className="w-full flex flex-col gap-3">
           <div className="w-full aspect-[4/3] rounded-xl skeleton" />
@@ -55,12 +55,12 @@ export default function SearchScreen() {
 
   const active: { label: string; clear: Partial<Filters> }[] = [
     ...(f.state ? [{ label: f.town ?? f.state, clear: { state: null, town: null } }] : f.km !== 70 ? [{ label: `${f.km} km`, clear: { km: 70 } }] : []),
-    ...(f.free && ev && !f.fromMajlis ? [{ label: `Kosong ${fmtDate(ev.date)}`, clear: { free: false } }] : []),
-    ...(f.pax && !f.fromMajlis ? [{ label: `${f.pax} tetamu`, clear: { pax: 0 } }] : []),
+    ...(f.free && ev && !f.fromMajlis ? [{ label: `Free ${fmtDate(ev.date)}`, clear: { free: false } }] : []),
+    ...(f.pax && !f.fromMajlis ? [{ label: `${f.pax} guests`, clear: { pax: 0 } }] : []),
     ...(f.halal ? [{ label: 'Halal', clear: { halal: false } }] : []),
     ...(f.min > 0 || f.max < PRICE_MAX ? [{ label: `${rm(f.min)} – ${rm(f.max)}`, clear: { min: 0, max: PRICE_MAX } }] : []),
-    ...(f.r4 ? [{ label: 'Rating 4 ke atas', clear: { r4: false } }] : []),
-    ...(f.sort !== 'near' ? [{ label: f.sort === 'top' ? 'Rating tertinggi' : 'Harga terendah', clear: { sort: 'near' as const } }] : []),
+    ...(f.r4 ? [{ label: 'Rated 4+', clear: { r4: false } }] : []),
+    ...(f.sort !== 'near' ? [{ label: f.sort === 'top' ? 'Top rated' : 'Lowest price', clear: { sort: 'near' as const } }] : []),
     ...(f.q ? [{ label: `"${f.q}"`, clear: { q: '' } }] : []),
   ];
   // planner link (?from=majlis): fill in the event's date and guests once, then the URL holds them
@@ -77,32 +77,32 @@ export default function SearchScreen() {
   useEffect(() => {
     if (!pendingSave || !s.authed) return;
     set(p => (p.saved.includes(pendingSave) ? {} : { saved: [...p.saved, pendingSave] })); // idempotent: effects can run twice
-    toast('Disimpan ke senarai pendek');
+    toast('Saved to shortlist');
     const rest = new URLSearchParams(q); rest.delete('save');
     swap('/cari' + (rest.toString() ? '?' + rest.toString() : ''));
   }, [pendingSave, s.authed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="w-full flex-1 flex flex-col">
-      <h1 className="sr-only">Cari vendor</h1>
+      <h1 className="sr-only">Search vendors</h1>
       <div className="sticky top-0 z-20 w-full flex flex-col gap-3 px-4 py-3 bg-kertas/95 backdrop-blur">
         <form role="search" onSubmit={e => { e.preventDefault(); submit(text); }} className="w-full flex flex-row items-center gap-2">
-          <label className="flex-1 min-w-0 flex flex-row items-center gap-2 px-3.5 py-2.5 rounded-full bg-white border border-line2 focus-within:border-hijau focus-within:ring-4 focus-within:ring-pucuk-200/60">
+          <label className="flex-1 min-w-0 flex flex-row items-center gap-2 px-3.5 py-2.5 rounded-full bg-surface field-within">
             <Search className="w-5 h-5 shrink-0 text-muted" />
             <input ref={input} value={text} onChange={e => setText(e.target.value)} onFocus={() => setFocused(true)} enterKeyHint="search"
-              placeholder="Cari vendor, kategori, kawasan" aria-label="Cari vendor" className="flex-1 min-w-0 bg-transparent outline-none text-[15px] leading-6 placeholder:text-muted" />
-            {text && <button type="button" aria-label="Kosongkan carian" onClick={() => { setText(''); input.current?.focus(); }} className="w-6 h-6 shrink-0 flex items-center justify-center"><X className="w-4 h-4 shrink-0 text-muted" /></button>}
+              placeholder="Search vendors, categories, areas" aria-label="Search vendors" className="flex-1 min-w-0 bg-transparent outline-none text-[15px] leading-6 placeholder:text-muted" />
+            {text && <button type="button" aria-label="Clear search" onClick={() => { setText(''); input.current?.focus(); }} className="w-11 h-11 -my-2.5 -mr-2.5 shrink-0 flex items-center justify-center"><X className="w-4 h-4 shrink-0 text-muted" /></button>}
           </label>
           {focused
-            ? <button type="button" onClick={() => { setFocused(false); setText(f.q); }} className="w-fit shrink-0 px-2 py-2.5 text-sm font-semibold text-hijau">Batal</button>
-            : <button type="button" aria-label="Tapis dan susun" onClick={() => setSheet(true)} className="relative w-11 h-11 shrink-0 rounded-full bg-hijau text-white flex items-center justify-center">
+            ? <button type="button" onClick={() => { setFocused(false); setText(f.q); }} className="w-fit min-h-11 shrink-0 px-2 text-sm font-semibold text-hijau">Cancel</button>
+            : <button type="button" aria-label="Filter and sort" onClick={() => setSheet(true)} className={cx('relative w-11 h-11 shrink-0 rounded-full bg-hijau text-white flex items-center justify-center hover:bg-pekat', PRESS)}>
                 <SlidersHorizontal className="w-5 h-5 shrink-0" />
-                {active.length > 0 && <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-ink text-white text-[11px] font-bold flex items-center justify-center num">{active.length}</span>}
+                {active.length > 0 && <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-emas text-ink ring-2 ring-kertas text-[11px] font-extrabold flex items-center justify-center num">{active.length}</span>}
               </button>}
         </form>
         {!focused && (
-          <div ref={chips} className="w-full flex flex-row gap-2 overflow-x-auto" role="group" aria-label="Kategori">
-            <Chip on={!f.cat} onClick={() => pickCat(null)}>Semua</Chip>
+          <div ref={chips} className="w-full flex flex-row gap-2 py-1 overflow-x-auto" role="group" aria-label="Categories">
+            <Chip on={!f.cat} onClick={() => pickCat(null)}>All</Chip>
             {CATS.map(c => <Chip key={c.id} on={f.cat === c.id} onClick={() => pickCat(c.id)}>{c.name}</Chip>)}
           </div>
         )}
@@ -113,8 +113,8 @@ export default function SearchScreen() {
           {text ? (
             sugg.length ? sugg.map(sg => (
               <button key={sg.kind + sg.value} onClick={() => sg.kind === 'cat' ? pickCat(sg.value as Filters['cat']) : sg.kind === 'vendor' ? nav('/vendor/' + sg.value) : (setText(sg.value), submit(sg.value))}
-                className="w-full flex flex-row items-center gap-3 py-2.5 text-left">
-                <span className="w-10 h-10 shrink-0 rounded-full bg-pucuk-50 text-hijau flex items-center justify-center">
+                className="w-full min-h-11 flex flex-row items-center gap-3 px-2 -mx-2 py-2.5 rounded-xl text-left hover:bg-sunk transition-colors">
+                <span className="w-10 h-10 shrink-0 rounded-full bg-sunk text-hijau flex items-center justify-center">
                   {sg.kind === 'cat' ? <Tag className="w-5 h-5 shrink-0" /> : sg.kind === 'vendor' ? <Store className="w-5 h-5 shrink-0" /> : <MapPin className="w-5 h-5 shrink-0" />}
                 </span>
                 <span className="flex-1 min-w-0 flex flex-col">
@@ -122,16 +122,16 @@ export default function SearchScreen() {
                   <span className="w-full text-xs text-muted">{sg.sub}</span>
                 </span>
               </button>
-            )) : <EmptyState icon={<SearchX className="w-6 h-6" />} title="Tiada padanan" body="Cuba kategori lain atau semak ejaan. Kami faham BM dan English, contoh 'jurugambar' atau 'photographer'." />
+            )) : <EmptyState pose="binoculars" title="No matches" body="Try another category or check your spelling. We understand both English and BM, e.g. 'photographer' or 'jurugambar'." />
           ) : (
             <>
-              {s.recent.length > 0 && <p className="w-full text-xs font-semibold uppercase tracking-wider text-muted">Carian terkini</p>}
+              {s.recent.length > 0 && <p className="w-full text-xs font-semibold uppercase tracking-wider text-muted">Recent searches</p>}
               {s.recent.map(r => (
-                <button key={r} onClick={() => { setText(r); submit(r); }} className="w-full flex flex-row items-center gap-3 py-2.5 text-left">
+                <button key={r} onClick={() => { setText(r); submit(r); }} className="w-full min-h-11 flex flex-row items-center gap-3 px-2 -mx-2 py-2.5 rounded-xl text-left hover:bg-sunk transition-colors">
                   <Clock className="w-5 h-5 shrink-0 text-muted" /><span className="flex-1 min-w-0 text-[15px]">{r}</span>
                 </button>
               ))}
-              <p className="w-full text-xs font-semibold uppercase tracking-wider text-muted">Kategori popular</p>
+              <p className="w-full text-xs font-semibold uppercase tracking-wider text-muted">Popular categories</p>
               <div className="w-full flex flex-row flex-wrap gap-2">
                 {CATS.map(c => <Chip key={c.id} onClick={() => pickCat(c.id)}>{c.name}</Chip>)}
               </div>
@@ -141,32 +141,32 @@ export default function SearchScreen() {
       ) : (
         <div className="w-full flex-1 flex flex-col gap-4 p-4">
           {f.fromMajlis && ev && (
-            <div className="w-full flex flex-row items-center gap-2 p-3 rounded-xl bg-pucuk-50">
-              <span className="flex-1 min-w-0 text-sm text-body"><b className="text-ink">Ikut majlis anda:</b> {fmtDate(ev.date)} · {ev.pax} tetamu · {origin}</span>
-              <button aria-label="Buang tapisan majlis" onClick={() => go({ fromMajlis: false, free: false, pax: 0 })} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-pucuk-100"><X className="w-4 h-4 shrink-0" /></button>
+            <div className="w-full flex flex-row items-center gap-2 p-3 rounded-xl bg-sunk">
+              <span className="flex-1 min-w-0 text-sm text-body"><b className="text-ink">Matching your event:</b> {fmtDate(ev.date)} · {ev.pax} guests · {origin}</span>
+              <button aria-label="Remove event filter" onClick={() => go({ fromMajlis: false, free: false, pax: 0 })} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-line"><X className="w-4 h-4 shrink-0" /></button>
             </div>
           )}
           {active.length > 0 && (
             <div className="w-full flex flex-row flex-wrap gap-2">
               {active.map(a => (
-                <Chip key={a.label} on onClick={() => { if ('q' in a.clear) setText(''); go(a.clear); }} aria-label={`Buang penapis ${a.label}`}>
+                <Chip key={a.label} on onClick={() => { if ('q' in a.clear) setText(''); go(a.clear); }} aria-label={`Remove filter ${a.label}`}>
                   {a.label}<X className="w-3.5 h-3.5 shrink-0" />
                 </Chip>
               ))}
             </div>
           )}
           {!isError && <p className="w-full text-sm text-muted" aria-live="polite">
-            <b className="text-ink num">{results.length} vendor</b> {f.cat ? catById(f.cat).name : 'semua kategori'} · {f.state ? (f.town ?? f.state) : `dalam ${f.km} km dari ${origin}`} · disahkan
+            <b className="text-ink num">{results.length} {results.length === 1 ? 'vendor' : 'vendors'}</b> {f.cat ? catById(f.cat).name : 'all categories'} · {f.state ? (f.town ?? f.state) : `within ${f.km} km of ${origin}`} · verified
           </p>}
           {isError ? (
-            <EmptyState icon={<AlertCircle className="w-6 h-6" />} title="Tak dapat muatkan vendor" body="Sambungan terputus. Semak internet anda dan cuba lagi."
-              action={<Button variant="secondary" onClick={() => swap(writeFilters(f))}><RotateCcw className="w-4 h-4 shrink-0" />Cuba lagi</Button>} />
+            <EmptyState pose="head-scratch" title="Couldn't load vendors" body="Connection lost. Check your internet and try again."
+              action={<Button variant="secondary" onClick={() => swap(writeFilters(f))}><RotateCcw className="w-4 h-4 shrink-0" />Try again</Button>} />
           ) : loading ? <Skeleton /> : results.length === 0 ? (
-            <EmptyState icon={<SearchX className="w-6 h-6" />}
-              title={f.state ? `Tiada vendor di ${f.state}` : `Tiada vendor dalam ${f.km} km`}
-              body={f.min > 0 || f.max < PRICE_MAX ? 'Cuba longgarkan julat bajet anda.' : 'Cuba luaskan kawasan carian.'}
-              action={!f.state && nextKm ? <Button onClick={() => go({ km: nextKm })}>Luaskan ke {nextKm} km</Button>
-                : <Button variant="secondary" onClick={() => { setText(''); swap('/cari' + (f.cat ? '?cat=' + f.cat : '')); }}>Buang semua penapis</Button>} />
+            <EmptyState pose="binoculars"
+              title={f.state ? `No vendors in ${f.state}` : `No vendors within ${f.km} km`}
+              body={f.min > 0 || f.max < PRICE_MAX ? 'Try widening your budget range.' : 'Try expanding your search area.'}
+              action={!f.state && nextKm ? <Button onClick={() => go({ km: nextKm })}>Expand to {nextKm} km</Button>
+                : <Button variant="secondary" onClick={() => { setText(''); swap('/cari' + (f.cat ? '?cat=' + f.cat : '')); }}>Clear all filters</Button>} />
           ) : results.map(v => <VendorCard key={v.id} v={v} />)}
         </div>
       )}

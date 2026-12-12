@@ -1,6 +1,6 @@
 import { TODAY, daysBetween } from '../../store';
 import { vendorById } from '../../data/mock';
-import { effective } from '../booking/money';
+import { effective, feeOf } from '../booking/money';
 import type { Booking, Invitation, Rsvp } from '../../data/types';
 
 /** reminder rows derived from bookings + RSVP, no stored state (C-4.4, C-8.1) */
@@ -26,7 +26,7 @@ export function notices(bookings: Booking[], inv: Invitation, rsvps: Rsvp[]): No
     const vendor = vendorById(b.vendorId)?.name;
     if (st === 'deposit_due' && b.depositDeadline) {
       const days = daysBetween(TODAY, b.depositDeadline);
-      out.push({ id: b.id + '-dep', kind: 'deposit', urgent: days <= 3, vendor, amount: b.payments[0]?.amount, date: b.depositDeadline, days, to: '/tempahan/' + b.id });
+      out.push({ id: b.id + '-dep', kind: 'deposit', urgent: days <= 3, vendor, amount: feeOf(b).amount, date: b.depositDeadline, days, to: '/tempahan/' + b.id });
     }
     if (st === 'confirmed') {
       b.payments.forEach((p, i) => {

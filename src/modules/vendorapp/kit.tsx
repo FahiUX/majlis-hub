@@ -19,7 +19,7 @@ export const patchBooking = (id: string, fn: (b: Booking) => Partial<Booking>) =
   bookings: p.bookings.map(b => (b.id === id ? { ...b, ...fn(b) } : b)),
 });
 
-export const inputCls = (err?: string | boolean) => cx('w-full px-3.5 py-3 leading-5 rounded-[10px] bg-white border text-[15px] outline-none focus:border-hijau', err ? 'border-bahaya' : 'border-line2');
+export const inputCls = (err?: string | boolean) => cx('w-full px-3.5 py-3 leading-5 rounded-[10px] bg-surface text-[15px] field', err && '!border-bahaya');
 
 export function Field({ label, err, hint, children }: { label: string; err?: string; hint?: string; children: ReactNode }) {
   return (
@@ -35,7 +35,7 @@ export function Field({ label, err, hint, children }: { label: string; err?: str
 }
 
 export const Card = ({ children, className }: { children: ReactNode; className?: string }) =>
-  <div className={cx('w-full flex flex-col gap-3 p-4 rounded-2xl bg-white border border-line', className)}>{children}</div>;
+  <div className={cx('w-full flex flex-col gap-3 p-4 rounded-2xl bg-surface shadow-card', className)}>{children}</div>;
 
 export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (

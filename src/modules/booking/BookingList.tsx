@@ -1,4 +1,4 @@
-import { CalendarHeart, ChevronRight, Hourglass } from 'lucide-react';
+import { ChevronRight, Hourglass } from 'lucide-react';
 import { useStore, daysBetween, TODAY } from '../../store';
 import { nav } from '../../router';
 import { vendorById } from '../../data/mock';
@@ -14,24 +14,24 @@ export function DepositLine({ b }: { b: Booking }) {
   return (
     <span className={cx('w-full flex flex-row items-center gap-1.5 text-sm font-semibold', left <= 3 ? 'text-bahaya' : 'text-amaran')}>
       <Hourglass className="w-4 h-4 shrink-0" />
-      <span className="flex-1 min-w-0">{left <= 0 ? 'Hari terakhir bayar deposit' : `${left} hari lagi untuk bayar deposit`}</span>
+      <span className="flex-1 min-w-0">{left <= 0 ? 'Last day to lock your date' : `${left} ${left === 1 ? 'day' : 'days'} left to pay the booking fee`}</span>
     </span>
   );
 }
 
 const GROUPS: [string, (b: Booking) => boolean][] = [
-  ['Perlu tindakan', b => effective(b) === 'deposit_due'],
-  ['Aktif', b => ['requested', 'accepted', 'confirmed'].includes(effective(b))],
-  ['Lepas', b => !['deposit_due', 'requested', 'accepted', 'confirmed'].includes(effective(b))],
+  ['Action needed', b => effective(b) === 'deposit_due'],
+  ['Active', b => ['requested', 'accepted', 'confirmed'].includes(effective(b))],
+  ['Past', b => !['deposit_due', 'requested', 'accepted', 'confirmed'].includes(effective(b))],
 ];
 
 export default function BookingList() {
   const { s } = useStore();
   return (
     <div className="w-full flex flex-col">
-      <TopBar title="Tempahan saya" fallback="/majlis" />
+      <TopBar title="My bookings" fallback="/majlis" />
       {s.bookings.length === 0 ? (
-        <EmptyState icon={<CalendarHeart className="w-6 h-6" />} title="Belum ada tempahan" body="Cari vendor dan hantar permintaan. Semua tempahan anda akan muncul di sini." action={<Button onClick={() => nav('/cari')}>Cari vendor</Button>} />
+        <EmptyState pose="sleeping-nest" title="No bookings yet" body="Browse vendors and send a request. All your bookings will appear here." action={<Button onClick={() => nav('/cari')}>Browse vendors</Button>} />
       ) : (
         <div className="w-full flex flex-col gap-6 p-5">
           <MoneyBar bookings={s.bookings} budget={s.event?.budget} />
@@ -46,7 +46,7 @@ export default function BookingList() {
                   if (!v) return null;
                   const pkg = v.packages.find(p => p.id === b.packageId);
                   return (
-                    <button key={b.id} onClick={() => nav(`/tempahan/${b.id}`)} className="w-full flex flex-col gap-3 p-4 rounded-2xl bg-white border border-line text-left">
+                    <button key={b.id} onClick={() => nav(`/tempahan/${b.id}`)} className="w-full flex flex-col gap-3 p-4 rounded-2xl bg-surface shadow-card text-left">
                       <div className="w-full flex flex-row items-center gap-3">
                         <Img src={v.img} cat={v.cat} alt="" className="w-14 h-14 shrink-0 rounded-xl" />
                         <div className="flex-1 min-w-0 flex flex-col gap-0.5">
