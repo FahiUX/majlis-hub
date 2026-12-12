@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus, Trash2, TriangleAlert } from 'lucide-react';
 import { useStore } from '../../store';
 import { Button, Chip, Divider, cx } from '../../components/ui';
+import { useT } from '../../prefs';
 
 /** default ideas per event type (spec C-3.3: "Empty: default checklist per event type") */
 const IDEAS: Record<string, string[]> = {
@@ -14,23 +15,24 @@ const IDEAS: Record<string, string[]> = {
 /** own checklist items (door gifts, kad...), stored in s.event.custom */
 export function CustomChecklist() {
   const { s, set, toast } = useStore();
+  const t = useT();
   const [text, setText] = useState('');
   const [note, setNote] = useState('');
   const [err, setErr] = useState('');
   const e = s.event!;
   const items = e.custom ?? [];
   const save = (list: typeof items) => set(o => ({ event: o.event && { ...o.event, custom: list } }));
-  const add = (t: string, n = '') => save([...items, { id: 'c' + Date.now(), text: t, note: n, done: false }]);
-  const ideas = (IDEAS[e.type] ?? IDEAS.Wedding).filter(i => !items.some(x => x.text.toLowerCase() === i.toLowerCase()));
+  const add = (txt: string, n = '') => save([...items, { id: 'c' + Date.now(), text: txt, note: n, done: false }]);
+  const ideas = (IDEAS[e.type] ?? IDEAS.Wedding).map(i => t(i)).filter(i => !items.some(x => x.text.toLowerCase() === i.toLowerCase()));
 
   const submit = () => {
-    if (!text.trim()) { setErr('Please enter an item name first.'); return; }
+    if (!text.trim()) { setErr(t('Please enter an item name first.')); return; }
     add(text.trim(), note.trim()); setText(''); setNote(''); setErr('');
   };
 
   return (
     <section className="w-full flex flex-col gap-3" aria-labelledby="item-sendiri">
-      <h2 id="item-sendiri" className="w-full text-xl font-semibold">Personal checklist</h2>
+      <h2 id="item-sendiri" className="w-full text-xl font-semibold">{t('Personal checklist')}</h2>
       {items.length > 0 && (
         <div className="w-full flex flex-col rounded-2xl bg-surface shadow-card overflow-hidden">
           {items.map((it, i) => (
@@ -43,7 +45,7 @@ export function CustomChecklist() {
                   <span className={cx('w-full text-[15px] font-semibold', it.done && 'line-through text-muted')}>{it.text}</span>
                   {it.note && <span className="w-full text-sm text-muted">{it.note}</span>}
                 </label>
-                <button aria-label={`Delete ${it.text}`} onClick={() => { const before = items; save(items.filter(x => x.id !== it.id)); toast(`Deleted "${it.text}"`, 'ok', { label: 'Undo', run: () => save(before) }); }}
+                <button aria-label={t('Delete {item}', { item: it.text })} onClick={() => { const before = items; save(items.filter(x => x.id !== it.id)); toast(t('Deleted "{item}"', { item: it.text }), 'ok', { label: t('Undo'), run: () => save(before) }); }}
                   className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-muted hover:bg-sunk"><Trash2 className="w-5 h-5 shrink-0" /></button>
               </div>
             </div>
@@ -52,22 +54,22 @@ export function CustomChecklist() {
       )}
       {ideas.length > 0 && (
         <div className="w-full flex flex-col gap-2">
-          <p className="w-full text-sm text-muted">{items.length ? 'More suggestions' : `Suggestions for ${e.type.toLowerCase()}`}</p>
+          <p className="w-full text-sm text-muted">{items.length ? t('More suggestions') : t('Suggestions for {type}', { type: t(e.type).toLowerCase() })}</p>
           <div className="w-full flex flex-row flex-wrap gap-2">
             {ideas.map(i => <Chip key={i} onClick={() => add(i)}><Plus className="w-4 h-4 shrink-0" />{i}</Chip>)}
           </div>
         </div>
       )}
       <div className="w-full flex flex-col gap-3 p-4 rounded-2xl bg-surface shadow-card">
-        <label htmlFor="ci-text" className="w-full text-[13px] leading-4 font-semibold">Add custom item</label>
-        <input id="ci-text" value={text} onChange={x => { setText(x.target.value); setErr(''); }} placeholder="e.g. Door gift favours"
+        <label htmlFor="ci-text" className="w-full text-[13px] leading-4 font-semibold">{t('Add custom item')}</label>
+        <input id="ci-text" value={text} onChange={x => { setText(x.target.value); setErr(''); }} placeholder={t('e.g. Door gift favours')}
           aria-invalid={!!err} aria-describedby={err ? 'ci-err' : undefined} onKeyDown={x => x.key === 'Enter' && submit()}
           className={cx('w-full px-3.5 py-3.5 leading-5 rounded-[10px] bg-surface text-[15px] field', err ? '!border-bahaya' : '')} />
         {err && <p id="ci-err" role="alert" className="w-full flex flex-row items-center gap-1.5 text-sm text-bahaya"><TriangleAlert className="w-4 h-4 shrink-0" />{err}</p>}
-        <label htmlFor="ci-note" className="w-full text-[13px] leading-4 font-semibold">Note (optional)</label>
-        <input id="ci-note" value={note} onChange={x => setNote(x.target.value)} placeholder="e.g. 500 pcs, order before Jan"
+        <label htmlFor="ci-note" className="w-full text-[13px] leading-4 font-semibold">{t('Note (optional)')}</label>
+        <input id="ci-note" value={note} onChange={x => setNote(x.target.value)} placeholder={t('e.g. 500 pcs, order before Jan')}
           className="w-full px-3.5 py-3.5 leading-5 rounded-[10px] bg-surface text-[15px] field" />
-        <Button variant="secondary" onClick={submit} className="w-full"><Plus className="w-4 h-4 shrink-0" />Add item</Button>
+        <Button variant="secondary" onClick={submit} className="w-full"><Plus className="w-4 h-4 shrink-0" />{t('Add item')}</Button>
       </div>
     </section>
   );

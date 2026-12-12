@@ -1,5 +1,6 @@
 import { CalendarPlus, MapPin, Navigation } from 'lucide-react';
 import { PRESS, cx, fmtDate } from '../../components/ui';
+import { tx, usePrefs } from '../../prefs';
 import type { Invitation } from '../../data/types';
 
 export type KadType = 'wedding' | 'aqiqah' | 'birthday' | 'corporate' | 'other';
@@ -16,6 +17,15 @@ const META_KEY = 'weev.kad.meta';
 const LEGACY_DRESS_KEY = 'weev.kad.dressCode';
 
 export const DEFAULT_DRESS_CODE = 'Smart traditional · Baju Melayu / Baju Kurung';
+
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** stable, human-readable invite ID for #/jemputan/<id> */
+export function inviteIdOf(inv: Invitation): string {
+  const name = slugify(inv.bride || inv.groom || 'majlis').slice(0, 24) || 'majlis';
+  const date = slugify(inv.date || '');
+  return date ? `${name}-${date}` : name;
+}
 
 export function getKadMeta(): KadMeta {
   try {
@@ -76,8 +86,8 @@ export const KAD_TYPES: KadTypeConfig[] = [
     hostLabel: "Parents' names (hosts)",
     hostIntro: h => `With great joy, ${h || 'our families'} cordially invite you to the wedding of`,
     defaultGreeting: 'And among His signs is that He created for you mates from among yourselves, that you may dwell in tranquility with them. (Ar-Rum: 21)',
-    shareLine: (inv, d, link) => `You're invited to ${inv.bride} & ${inv.groom}'s wedding on ${d}! Please RSVP here: ${link}`,
-    icsTitle: inv => `${inv.bride} & ${inv.groom}'s Wedding`,
+    shareLine: (inv, d, link) => tx("You're invited to {a} & {b}'s wedding on {date}! Please RSVP here: {link}", { a: inv.bride, b: inv.groom, date: d, link }),
+    icsTitle: inv => tx("{a} & {b}'s Wedding", { a: inv.bride, b: inv.groom }),
   },
   {
     id: 'aqiqah',
@@ -92,8 +102,8 @@ export const KAD_TYPES: KadTypeConfig[] = [
     hostLabel: "Parents' names (hosts)",
     hostIntro: h => `With gratitude, ${h || 'our family'} warmly invite you to the aqiqah & kesyukuran of`,
     defaultGreeting: 'May our little one grow in health, faith, and kindness — thank you for sharing in our joy.',
-    shareLine: (inv, d, link) => `You're invited to ${inv.bride}'s Aqiqah on ${d}! Please RSVP here: ${link}`,
-    icsTitle: inv => `${inv.bride}'s Aqiqah`,
+    shareLine: (inv, d, link) => tx("You're invited to {a}'s Aqiqah on {date}! Please RSVP here: {link}", { a: inv.bride, date: d, link }),
+    icsTitle: inv => tx("{a}'s Aqiqah", { a: inv.bride }),
   },
   {
     id: 'birthday',
@@ -108,8 +118,8 @@ export const KAD_TYPES: KadTypeConfig[] = [
     hostLabel: 'Hosted by',
     hostIntro: h => `Come celebrate with ${h || 'us'} for the birthday of`,
     defaultGreeting: "Good food, great company, and cake — we can't wait to celebrate together!",
-    shareLine: (inv, d, link) => `You're invited to ${inv.bride}'s birthday party on ${d}! Please RSVP here: ${link}`,
-    icsTitle: inv => `${inv.bride}'s Birthday Party`,
+    shareLine: (inv, d, link) => tx("You're invited to {a}'s birthday party on {date}! Please RSVP here: {link}", { a: inv.bride, date: d, link }),
+    icsTitle: inv => tx("{a}'s Birthday Party", { a: inv.bride }),
   },
   {
     id: 'corporate',
@@ -124,8 +134,8 @@ export const KAD_TYPES: KadTypeConfig[] = [
     hostLabel: 'Host / Organiser',
     hostIntro: h => `${h || 'Our team'} cordially invites you to`,
     defaultGreeting: 'Join us for an evening of insight, connection, and celebration.',
-    shareLine: (inv, d, link) => `You're invited to ${inv.bride} on ${d}! Please RSVP here: ${link}`,
-    icsTitle: inv => inv.bride || 'Corporate Event',
+    shareLine: (inv, d, link) => tx("You're invited to {a} on {date}! Please RSVP here: {link}", { a: inv.bride, date: d, link }),
+    icsTitle: inv => inv.bride || tx('Corporate Event'),
   },
   {
     id: 'other',
@@ -140,8 +150,8 @@ export const KAD_TYPES: KadTypeConfig[] = [
     hostLabel: 'Hosted by',
     hostIntro: h => `${h || 'We'} warmly invite you to`,
     defaultGreeting: 'Your presence would mean the world to us. We hope to see you there!',
-    shareLine: (inv, d, link) => `You're invited to ${inv.bride} on ${d}! Please RSVP here: ${link}`,
-    icsTitle: inv => inv.bride || 'Special Event',
+    shareLine: (inv, d, link) => tx("You're invited to {a} on {date}! Please RSVP here: {link}", { a: inv.bride, date: d, link }),
+    icsTitle: inv => inv.bride || tx('Special Event'),
   },
 ];
 
@@ -314,6 +324,9 @@ export function KadCard({
   templateOverride?: KadTemplate;
   dressCode?: string;
 }) {
+  const { lang, t } = usePrefs();
+  const fmtTime = (s: string) => (lang === 'ms' ? s.replace(/\bAM\b/gi, 'pagi').replace(/\bPM\b/gi, 'petang') : s);
+  const fmtHosts = (s: string) => (lang === 'ms' ? s.replace(/\bMr\.\s*/g, 'Encik ').replace(/\bMrs\.\s*/g, 'Puan ') : s);
   const meta = getKadMeta();
   const type = eventType ?? meta.eventType ?? 'wedding';
   const cfg = kadTypeById(type);
@@ -323,9 +336,17 @@ export function KadCard({
   const dc = rawDc.trim();
   const pillBorder = tpl === 'songket' ? 'border-emas/50' : 'border-current/30';
   const titleText = type === 'wedding' ? `${inv.bride} & ${inv.groom}` : inv.bride;
+  const hostLine = (() => {
+    const h = fmtHosts(inv.parents.trim());
+    if (type === 'wedding') return t('With gratitude, {hosts} joyfully invite you to the wedding of', { hosts: h || t('the family') });
+    if (type === 'aqiqah') return t('With gratitude, {hosts} warmly invite you to the aqiqah & feast of', { hosts: h || t('the family') });
+    if (type === 'birthday') return t('{hosts} invite you to celebrate the birthday of', { hosts: h || t('We') });
+    if (type === 'corporate') return t('{hosts} cordially invites you to', { hosts: h || t('Our team') });
+    return t('{hosts} warmly invite you to', { hosts: h || t('We') });
+  })();
 
   return (
-    <article aria-label={cfg.heading} className={cx('relative w-full flex flex-col items-center gap-5 p-8 rounded-2xl overflow-hidden text-center', k.card)}>
+    <article aria-label={t(cfg.heading)} className={cx('relative w-full flex flex-col items-center gap-5 p-8 rounded-2xl overflow-hidden text-center', k.card)}>
       {tpl === 'songket' && <Songket />}
       {tpl === 'confetti' && <ConfettiDecor />}
       {tpl === 'emas' && (
@@ -337,58 +358,58 @@ export function KadCard({
         </>
       )}
       <div className="relative w-full flex flex-col items-center gap-5">
-        {inv.photo && <img src={inv.photo} alt={titleText || cfg.heading} className="w-24 h-24 shrink-0 rounded-full object-cover border-2 border-white/80" />}
-        <p className={cx('w-full self-stretch text-xs font-semibold tracking-[.2em] uppercase', k.accent)}>{cfg.heading}</p>
+        {inv.photo && <img src={inv.photo} alt={titleText || t(cfg.heading)} className="w-24 h-24 shrink-0 rounded-full object-cover border-2 border-white/80" />}
+        <p className={cx('w-full self-stretch text-xs font-semibold tracking-[.2em] uppercase', k.accent)}>{t(cfg.heading)}</p>
         {tpl === 'krim' ? <LineArt /> : tpl === 'blossom' ? <LineArt tone="text-pink" /> : <div className={cx('w-16 h-px shrink-0', k.rule)} />}
-        {inv.ayat && <p className={cx('w-full self-stretch text-sm italic', k.soft)}>{inv.ayat}</p>}
-        <p className={cx('w-full self-stretch text-sm', k.soft)}>{cfg.hostIntro(inv.parents)}</p>
+        {inv.ayat && <p className={cx('w-full self-stretch text-sm italic', k.soft)}>{t(inv.ayat)}</p>}
+        <p className={cx('w-full self-stretch text-sm', k.soft)}>{hostLine}</p>
         {type === 'wedding' ? (
           <h2 className={cx('w-full self-stretch font-kad font-semibold', nameSize(titleText), k.ink)}>
-            {inv.bride || 'Bride'}
+            {inv.bride || t('Bride')}
             <span className={cx('block text-lg', k.accent)}>&amp;</span>
-            {inv.groom || 'Groom'}
+            {inv.groom || t('Groom')}
           </h2>
         ) : (
           <div className="w-full self-stretch flex flex-col items-center gap-1">
             <h2 className={cx('w-full font-kad font-semibold', nameSize(inv.bride), k.ink)}>
-              {inv.bride || cfg.primaryLabel}
+              {inv.bride || t(cfg.primaryLabel)}
             </h2>
             {inv.groom && <p className={cx('w-full text-sm font-semibold', k.accent)}>{inv.groom}</p>}
           </div>
         )}
         <div className={cx('w-16 h-px shrink-0', k.rule)} />
         <div className="w-full self-stretch flex flex-col gap-1">
-          <p className={cx('w-full text-base font-semibold num', k.ink)}>{inv.date ? fmtDate(inv.date, true) : 'Date'}</p>
-          <p className={cx('w-full text-sm num', k.soft)}>{inv.time}</p>
-          {dc && <p className={cx('w-full text-xs font-semibold pt-1', k.accent)}>Dress code: {dc}</p>}
+          <p className={cx('w-full text-base font-semibold num', k.ink)}>{inv.date ? fmtDate(inv.date, true) : t('Date')}</p>
+          <p className={cx('w-full text-sm num', k.soft)}>{fmtTime(inv.time)}</p>
+          {dc && <p className={cx('w-full text-xs font-semibold pt-1', k.accent)}>{t('Dress code: {code}', { code: t(dc) })}</p>}
         </div>
         <div className="w-full self-stretch flex flex-col items-center gap-2.5">
           <p className={cx('w-full text-sm font-medium', k.ink)}>{inv.venue}</p>
           <div className="w-full flex flex-row flex-wrap items-center justify-center gap-2">
             {inv.venue && (
               <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(inv.venue)}`} target="_blank" rel="noreferrer" className={cx('inline-flex flex-row items-center gap-1.5 min-h-11 px-3.5 rounded-full text-xs font-semibold w-fit border', PRESS, k.accent, pillBorder)}>
-                <MapPin className="w-3.5 h-3.5 shrink-0" />Google Maps
+                <MapPin className="w-3.5 h-3.5 shrink-0" />{t('Google Maps')}
               </a>
             )}
             {inv.venue && (
               <a href={`https://waze.com/ul?q=${encodeURIComponent(inv.venue)}&navigate=yes`} target="_blank" rel="noreferrer" className={cx('inline-flex flex-row items-center gap-1.5 min-h-11 px-3.5 rounded-full text-xs font-semibold w-fit border', PRESS, k.accent, pillBorder)}>
-                <Navigation className="w-3.5 h-3.5 shrink-0" />Waze
+                <Navigation className="w-3.5 h-3.5 shrink-0" />{t('Waze')}
               </a>
             )}
             {inv.date && (
               <button type="button" onClick={() => downloadIcs(inv, type, dc)} className={cx('inline-flex flex-row items-center gap-1.5 min-h-11 px-3.5 rounded-full text-xs font-semibold w-fit border', PRESS, k.accent, pillBorder)}>
-                <CalendarPlus className="w-3.5 h-3.5 shrink-0" />Add to calendar
+                <CalendarPlus className="w-3.5 h-3.5 shrink-0" />{t('Add to calendar')}
               </button>
             )}
           </div>
         </div>
         {inv.aturcara.length > 0 && (
           <div className="w-full self-stretch flex flex-col gap-2">
-            <p className={cx('w-full text-xs font-semibold tracking-[.15em] uppercase', k.accent)}>Itinerary</p>
+            <p className={cx('w-full text-xs font-semibold tracking-[.15em] uppercase', k.accent)}>{t('Itinerary')}</p>
             {inv.aturcara.map((a, i) => (
               <div key={i} className="w-full flex flex-row items-center gap-3 text-sm">
-                <span className={cx('w-[84px] shrink-0 text-right num', k.soft)}>{a.time}</span>
-                <span className={cx('flex-1 min-w-0 text-left', k.ink)}>{a.item}</span>
+                <span className={cx('w-fit min-w-[84px] shrink-0 text-right whitespace-nowrap num', k.soft)}>{fmtTime(a.time)}</span>
+                <span className={cx('flex-1 min-w-0 text-left', k.ink)}>{t(a.item)}</span>
               </div>
             ))}
           </div>

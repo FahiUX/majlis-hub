@@ -104,12 +104,13 @@ export function search(f: Filters, ctx: Ctx = {}): Vendor[] {
 
 export interface Suggestion { kind: 'cat' | 'vendor' | 'area'; label: string; sub: string; value: string }
 
-export function suggest(q: string): Suggestion[] {
+/** `tl` translates the category names and sub labels (pass the prefs t from the screen) */
+export function suggest(q: string, tl: (en: string) => string = s => s): Suggestion[] {
   const t = norm(q);
   if (!t) return [];
-  const cats = CATS.filter(c => [c.name, ...c.keywords].some(k => norm(k).includes(t))).map(c => ({ kind: 'cat' as const, label: c.name, sub: 'Category', value: c.id }));
-  const vendors = VENDORS.filter(v => norm(v.name).includes(t)).slice(0, 4).map(v => ({ kind: 'vendor' as const, label: v.name, sub: `${catById(v.cat).name} · ${v.area}`, value: String(v.id) }));
-  const areas = [...new Set(VENDORS.map(v => v.area))].filter(a => norm(a).includes(t)).slice(0, 3).map(a => ({ kind: 'area' as const, label: a, sub: 'Area', value: a }));
+  const cats = CATS.filter(c => [c.name, ...c.keywords].some(k => norm(k).includes(t))).map(c => ({ kind: 'cat' as const, label: tl(c.name), sub: tl('Category'), value: c.id }));
+  const vendors = VENDORS.filter(v => norm(v.name).includes(t)).slice(0, 4).map(v => ({ kind: 'vendor' as const, label: v.name, sub: `${tl(catById(v.cat).name)} · ${v.area}`, value: String(v.id) }));
+  const areas = [...new Set(VENDORS.map(v => v.area))].filter(a => norm(a).includes(t)).slice(0, 3).map(a => ({ kind: 'area' as const, label: a, sub: tl('Area'), value: a }));
   return [...cats, ...vendors, ...areas];
 }
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertCircle, BadgeCheck, Banknote, ChevronLeft, ChevronRight, Eye, EyeOff, Loader2, Store } from 'lucide-react';
+import { AlertCircle, BadgeCheck, Banknote, ChevronLeft, ChevronRight, Eye, EyeOff, Loader2, MessageCircle, Store } from 'lucide-react';
 import { useStore } from '../../store';
 import { back, nav, swap, useRoute } from '../../router';
 import { Button, Sheet, cx } from '../../components/ui';
@@ -7,6 +7,8 @@ import { WeevLogo } from '../../components/WeevLogo';
 import { AppleMark, FIELD_BOX, GoogleMark, PRESS, cleanPhone, fmtPhone, validEmail, validPhone } from './authUtils';
 import { SignUpFlow, type SignUpData } from './SignUpFlow';
 import { OtpStep } from './OtpStep';
+import { usePrefs } from '../../prefs';
+import { SUPPORT, waLink } from '../../support';
 
 export { fmtPhone };
 
@@ -14,6 +16,7 @@ const KNOWN = '127784021';
 const WAIT = 600;
 
 const SIGNUP_KEY = 'weev.signup.v1';
+const PHONE_KEY = 'weev.loginphone.v1';
 const finish = (to: string) => {
   if (((history.state as { d?: number } | null)?.d ?? 0) > 0) {
     window.addEventListener('hashchange', () => { if (location.hash.slice(1) !== to) swap(to); }, { once: true });
@@ -23,13 +26,16 @@ const finish = (to: string) => {
 
 export default function LoginScreen({ initialTab }: { initialTab?: 'signin' | 'signup' }) {
   const { s: st, set, toast } = useStore();
+  const { t, lang, setLang } = usePrefs();
   const r = useRoute();
   const next = r.q.get('next') ?? '/';
   const step = r.q.get('step') === 'otp' ? 'otp' : 'main';
 
   const [view, setView] = useState<'signin' | 'signup'>(initialTab ?? (r.q.get('tab') === 'signup' ? 'signup' : 'signin'));
   const [mode, setMode] = useState<'phone' | 'email'>('phone');
-  const [phone, setPhone] = useState('');
+  // draft survives the language-switch remount (PrefsProvider is keyed on lang)
+  const [phone, setPhoneRaw] = useState(() => sessionStorage.getItem(PHONE_KEY) ?? '');
+  const setPhone = (v: string) => { setPhoneRaw(v); sessionStorage.setItem(PHONE_KEY, v); };
   const [touched, setTouched] = useState(false);
   const [email, setEmail] = useState(st.email);
   const [pw, setPw] = useState('');
@@ -48,7 +54,7 @@ export default function LoginScreen({ initialTab }: { initialTab?: 'signin' | 's
 
   /** this screen is for customers only; vendors sign in through WEEV for Vendors (/v) */
   const done = (isNew = false) => {
-    toast(isNew ? 'Account created! Welcome to WEEV' : 'Welcome back to WEEV');
+    toast(isNew ? t('Account created! Welcome to WEEV') : t('Welcome back to WEEV'));
     finish(next);
   };
 
@@ -76,7 +82,7 @@ export default function LoginScreen({ initialTab }: { initialTab?: 'signin' | 's
   const socialLogin = (provider: 'Google' | 'Apple') => {
     later(() => {
       set(() => ({ authed: true }));
-      toast(`Signed in with ${provider}`);
+      toast(t('Signed in with {provider}', { provider }));
       finish(next);
     });
   };
@@ -112,7 +118,7 @@ export default function LoginScreen({ initialTab }: { initialTab?: 'signin' | 's
         busy={busy}
         onBack={() => swap(pendingSignup ? `/daftar?next=${encodeURIComponent(next)}` : `/masuk?next=${encodeURIComponent(next)}`)}
         onVerify={handleVerifyOtp}
-        onResend={() => toast('New SMS code sent')}
+        onResend={() => toast(t('New SMS code sent'))}
       />
     );
   }
@@ -130,15 +136,21 @@ export default function LoginScreen({ initialTab }: { initialTab?: 'signin' | 's
       {/* Mascot hero: approved Tempa (public/brand/weev-tempa.png, byte copy of final/png). Linen only: his outline is aubergine. */}
       <section className="w-full shrink-0 flex flex-col items-center px-4 pt-4 pb-2">
         <div className="w-full flex flex-row items-center justify-between">
-          <button type="button" aria-label="Back" onClick={() => back('/')}
+          <button type="button" aria-label={t('Back')} onClick={() => back('/')}
             className={cx('w-11 h-11 rounded-full bg-surface shadow-card text-ink flex items-center justify-center', PRESS)}>
             <ChevronLeft className="w-5 h-5 shrink-0" />
           </button>
           <WeevLogo variant="full" size={26} />
-          <button type="button" onClick={() => nav('/')}
-            className={cx('min-h-11 px-4 rounded-full text-sm font-bold text-body hover:bg-sunk', PRESS)}>
-            Skip
-          </button>
+          <span className="w-fit flex flex-row items-center">
+            <button type="button" onClick={() => setLang(lang === 'ms' ? 'en' : 'ms')} aria-label={lang === 'ms' ? 'Switch to English' : 'Tukar ke Bahasa Melayu'}
+              className={cx('min-h-11 min-w-11 px-2 rounded-full text-sm font-bold text-hijau hover:bg-sunk', PRESS)}>
+              {lang === 'ms' ? 'EN' : 'BM'}
+            </button>
+            <button type="button" onClick={() => nav('/')}
+              className={cx('min-h-11 px-3 rounded-full text-sm font-bold text-body hover:bg-sunk', PRESS)}>
+              {t('Skip')}
+            </button>
+          </span>
         </div>
 
         <div className="relative w-full flex flex-col items-center pt-3">
@@ -148,27 +160,27 @@ export default function LoginScreen({ initialTab }: { initialTab?: 'signin' | 's
 
         <div className="w-full flex flex-col items-center gap-2 pt-3 text-center">
           <h1 className="w-full font-display text-[28px] leading-[34px] font-extrabold text-ink text-balance">
-            Every moment, beautifully woven.
+            {t('Every moment, beautifully woven.')}
           </h1>
           <ul className="w-full flex flex-row flex-wrap justify-center gap-2 pt-1 text-[13px] leading-[18px] font-semibold text-ink">
-            <li className="flex flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-line"><BadgeCheck className="w-4 h-4 shrink-0 text-emas-teks" />40+ SSM-verified vendors</li>
-            <li className="flex flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-line"><Banknote className="w-4 h-4 shrink-0 text-emas-teks" />Pay vendors directly</li>
+            <li className="flex flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-line"><BadgeCheck className="w-4 h-4 shrink-0 text-emas-teks" />{t('40+ SSM-verified vendors')}</li>
+            <li className="flex flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-line"><Banknote className="w-4 h-4 shrink-0 text-emas-teks" />{t('Pay vendors directly')}</li>
           </ul>
         </div>
       </section>
 
       <div className="w-full flex-1 flex flex-col gap-5 px-5 pt-5 pb-8">
         <div className="w-full flex flex-col gap-1">
-          <h2 className="font-display text-xl leading-[1.2] font-extrabold text-ink">Sign in</h2>
+          <h2 className="font-display text-xl leading-[1.2] font-extrabold text-ink">{t('Sign in')}</h2>
           <p className="w-full text-[13px] leading-[1.45] text-body">
-            {mode === 'phone' ? 'Enter your number and we\'ll text you a 6-digit code.' : 'Use the email and password on your WEEV account.'}
+            {mode === 'phone' ? t("Enter your number and we'll text you a 6-digit code.") : t('Use the email and password on your WEEV account.')}
           </p>
         </div>
 
         {mode === 'phone' ? (
           <form onSubmit={sendPhoneOtp} noValidate className="w-full flex flex-col gap-3.5">
             <label className="w-full flex flex-col gap-1.5">
-              <span className="w-full text-[13px] font-bold text-ink">Mobile number</span>
+              <span className="w-full text-[13px] font-bold text-ink">{t('Mobile number')}</span>
               <span className={FIELD_BOX(phoneErr)}>
                 <span className="w-fit text-base font-bold text-ink pr-2.5 border-r border-line2 tabular-nums">+60</span>
                 <input inputMode="tel" autoComplete="tel-national" value={phone} onChange={e => setPhone(e.target.value)} onBlur={() => setTouched(true)}
@@ -177,54 +189,54 @@ export default function LoginScreen({ initialTab }: { initialTab?: 'signin' | 's
               </span>
               {phoneErr && (
                 <span role="alert" className="w-full flex flex-row items-center gap-1.5 text-xs font-medium text-bahaya">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />Enter a valid Malaysian number (e.g. 12-345 6789)
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />{t('Enter a valid Malaysian number (e.g. 12-345 6789)')}
                 </span>
               )}
               {validPhone(phone) && cleanPhone(phone) === KNOWN && (
-                <span className="w-full text-xs font-semibold text-hijau">Welcome back! We&apos;ll sign you straight into your account.</span>
+                <span className="w-full text-xs font-semibold text-hijau">{t("Welcome back! We'll sign you straight into your account.")}</span>
               )}
             </label>
 
             <button type="submit" disabled={busy} aria-busy={busy}
               className={cx('w-full inline-flex flex-row items-center justify-center gap-2 py-4 px-5 rounded-[10px] bg-hijau text-white text-base font-bold hover:bg-pekat disabled:bg-sunk disabled:text-muted disabled:cursor-not-allowed', PRESS)}>
               {busy && <Loader2 className="w-4 h-4 shrink-0 animate-spin" />}
-              {busy ? 'Sending code…' : 'Continue'}
+              {busy ? t('Sending code…') : t('Continue')}
             </button>
           </form>
         ) : (
           <form onSubmit={emailLogin} noValidate className="w-full flex flex-col gap-3.5">
             <label className="w-full flex flex-col gap-1.5">
-              <span className="w-full text-[13px] font-bold text-ink">Email</span>
+              <span className="w-full text-[13px] font-bold text-ink">{t('Email')}</span>
               <span className={FIELD_BOX(emailErr)}>
-                <input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.my"
+                <input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={t('name@example.my')}
                   aria-invalid={emailErr || undefined}
                   className="flex-1 min-w-0 text-base leading-5 outline-none bg-transparent text-ink placeholder:text-muted/70" />
               </span>
-              {emailErr && <span role="alert" className="w-full flex flex-row items-center gap-1.5 text-xs font-medium text-bahaya"><AlertCircle className="w-3.5 h-3.5 shrink-0" />Enter a valid email address</span>}
+              {emailErr && <span role="alert" className="w-full flex flex-row items-center gap-1.5 text-xs font-medium text-bahaya"><AlertCircle className="w-3.5 h-3.5 shrink-0" />{t('Enter a valid email address')}</span>}
             </label>
 
             <label className="w-full flex flex-col gap-1.5">
               <span className="w-full flex flex-row items-center justify-between">
-                <span className="text-[13px] font-bold text-ink">Password</span>
+                <span className="text-[13px] font-bold text-ink">{t('Password')}</span>
                 <button type="button" onClick={() => { setResetEmail(email); setResetSent(false); setForgotOpen(true); }}
-                  className="text-xs font-bold text-pink-teks underline decoration-pink-teks/40 underline-offset-4">Forgot?</button>
+                  className="text-xs font-bold text-pink-teks underline decoration-pink-teks/40 underline-offset-4">{t('Forgot?')}</button>
               </span>
               <span className={cx(FIELD_BOX(pwErr), 'py-2')}>
-                <input type={showPw ? 'text' : 'password'} autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} placeholder="Enter password"
+                <input type={showPw ? 'text' : 'password'} autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} placeholder={t('Enter password')}
                   aria-invalid={pwErr || undefined}
                   className="flex-1 min-w-0 py-1.5 text-base leading-5 outline-none bg-transparent text-ink placeholder:text-muted/70" />
-                <button type="button" onClick={() => setShowPw(v => !v)} aria-label={showPw ? 'Hide password' : 'Show password'}
+                <button type="button" onClick={() => setShowPw(v => !v)} aria-label={showPw ? t('Hide password') : t('Show password')}
                   className="w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-muted hover:text-ink">
                   {showPw ? <EyeOff className="w-5 h-5 shrink-0" /> : <Eye className="w-5 h-5 shrink-0" />}
                 </button>
               </span>
-              {pwErr && <span role="alert" className="w-full flex flex-row items-center gap-1.5 text-xs font-medium text-bahaya"><AlertCircle className="w-3.5 h-3.5 shrink-0" />Password must be at least 8 characters</span>}
+              {pwErr && <span role="alert" className="w-full flex flex-row items-center gap-1.5 text-xs font-medium text-bahaya"><AlertCircle className="w-3.5 h-3.5 shrink-0" />{t('Password must be at least 8 characters')}</span>}
             </label>
 
             <button type="submit" disabled={busy} aria-busy={busy}
               className={cx('w-full inline-flex flex-row items-center justify-center gap-2 py-4 px-5 rounded-[10px] bg-hijau text-white text-base font-bold hover:bg-pekat disabled:bg-sunk disabled:text-muted disabled:cursor-not-allowed', PRESS)}>
               {busy && <Loader2 className="w-4 h-4 shrink-0 animate-spin" />}
-              {busy ? 'Signing in…' : 'Sign in'}
+              {busy ? t('Signing in…') : t('Sign in')}
             </button>
           </form>
         )}
@@ -232,7 +244,7 @@ export default function LoginScreen({ initialTab }: { initialTab?: 'signin' | 's
         {/* Divider */}
         <div className="w-full flex flex-row items-center gap-3">
           <span className="flex-1 h-px bg-line2" />
-          <span className="text-xs font-semibold text-muted">or</span>
+          <span className="text-xs font-semibold text-muted">{t('or')}</span>
           <span className="flex-1 h-px bg-line2" />
         </div>
 
@@ -250,15 +262,15 @@ export default function LoginScreen({ initialTab }: { initialTab?: 'signin' | 's
           </div>
           <button type="button" onClick={() => setMode(m => (m === 'phone' ? 'email' : 'phone'))}
             className={cx('w-full py-3 rounded-[10px] bg-sunk text-hijau text-sm font-bold hover:bg-line', PRESS)}>
-            {mode === 'phone' ? 'Continue with email & password' : 'Continue with phone OTP'}
+            {mode === 'phone' ? t('Continue with email & password') : t('Continue with phone OTP')}
           </button>
         </div>
 
         {/* Create account footer */}
         <p className="w-full mt-auto pt-2 text-sm text-body text-center">
-          New to WEEV?{' '}
+          {t('New to WEEV?')}{' '}
           <button type="button" onClick={() => setView('signup')} className="relative before:absolute before:-inset-y-3 before:-inset-x-1 font-extrabold text-hijau underline decoration-hijau/40 underline-offset-4">
-            Create an account
+            {t('Create an account')}
           </button>
         </p>
 
@@ -267,27 +279,32 @@ export default function LoginScreen({ initialTab }: { initialTab?: 'signin' | 's
           className={cx('w-full flex flex-row items-center gap-3 px-4 py-3 rounded-2xl bg-surface shadow-card text-left', PRESS)}>
           <Store className="w-5 h-5 shrink-0 text-muted" />
           <span className="flex-1 min-w-0 flex flex-col">
-            <span className="text-sm font-bold text-ink">Are you a vendor?</span>
-            <span className="text-xs text-muted">Sign in to WEEV for Vendors</span>
+            <span className="text-sm font-bold text-ink">{t('Are you a vendor?')}</span>
+            <span className="text-xs text-muted">{t('Sign in to WEEV for Vendors')}</span>
           </span>
           <ChevronRight className="w-4 h-4 shrink-0 text-muted" />
         </button>
+
+        <a href={waLink(t('Hi WEEV, I need help signing in.'))} target="_blank" rel="noreferrer"
+          className="w-full min-h-11 flex flex-row items-center justify-center gap-2 text-sm font-semibold text-body">
+          <MessageCircle className="w-4 h-4 shrink-0 text-hijau" />{t('Trouble signing in? WhatsApp us')} · <span className="num">{SUPPORT.whatsappLabel}</span>
+        </a>
       </div>
 
-      <Sheet open={forgotOpen} onClose={() => setForgotOpen(false)} title="Reset password"
+      <Sheet open={forgotOpen} onClose={() => setForgotOpen(false)} title={t('Reset password')}
         footer={resetSent
-          ? <Button block onClick={() => setForgotOpen(false)}>Done</Button>
-          : <><Button variant="secondary" block onClick={() => setForgotOpen(false)}>Cancel</Button><Button block onClick={() => { if (!validEmail(resetEmail)) { toast('Enter a valid email', 'info'); return; } setResetSent(true); toast('Reset link sent'); }}>Send link</Button></>}>
+          ? <Button block onClick={() => setForgotOpen(false)}>{t('Done')}</Button>
+          : <><Button variant="secondary" block onClick={() => setForgotOpen(false)}>{t('Cancel')}</Button><Button block onClick={() => { if (!validEmail(resetEmail)) { toast(t('Enter a valid email'), 'info'); return; } setResetSent(true); toast(t('Reset link sent')); }}>{t('Send link')}</Button></>}>
         {resetSent ? (
-          <p className="w-full text-[15px] leading-[1.5] text-body">We sent a reset link to <span className="font-bold text-ink">{resetEmail}</span>. Check your inbox and spam folder.</p>
+          <p className="w-full text-[15px] leading-[1.5] text-body">{t('We sent a reset link to {email}. Check your inbox and spam folder.', { email: resetEmail })}</p>
         ) : (
           <label className="w-full flex flex-col gap-1.5">
-            <span className="w-full text-[13px] font-bold text-ink">Registered email</span>
+            <span className="w-full text-[13px] font-bold text-ink">{t('Registered email')}</span>
             <span className={FIELD_BOX(false)}>
               <input type="email" value={resetEmail} onChange={e => setResetEmail(e.target.value)} placeholder="name@example.my"
                 className="flex-1 min-w-0 text-base leading-5 outline-none bg-transparent text-ink" />
             </span>
-            <span className="w-full text-xs text-muted">We&apos;ll email you a secure link to set a new password.</span>
+            <span className="w-full text-xs text-muted">{t("We'll email you a secure link to set a new password.")}</span>
           </label>
         )}
       </Sheet>

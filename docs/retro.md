@@ -354,3 +354,25 @@ The 17 Nov team minutes (`team-chat-kami-pasti-berjaya.md` ~L2889) already said 
 ### Rules for next round
 - **R17.** Before building any money, pricing or business-model flow, quote the deciding line from the team minutes next to the PRD section it maps to. If they differ, stop and ask the user. Never pick one yourself.
 - **R18.** Every number and promise in copy comes from code: rates go through `BOOKING_FEE_PCT`-style constants, and every promise (refund, confirm, lock) needs a code path that sets its field. List any promise without one in the handover.
+
+---
+
+## 2026-12-12: Round 9, Bahasa Melayu + product decisions
+
+**Scope:** the user decided 7 product questions: (1) BM = yes, (2) helpline + company info = yes, (3) demo text behind a demo mode = yes, (4) guest privacy = yes, (5) deposit protection stays as is (fee refund + claim help only), (6) new vendor photos = no, (7) unique invite links = yes. R9 held: Claude froze `src/prefs.tsx` first (`usePrefs`/`useT`/`tr`/`tx`, `getLang`). Dictionaries are auto-merged from `src/i18n/*.ts` via `import.meta.glob`, one file per module so owners never collide. Keys are the exact English string, and a missing key falls back to English. `PrefsProvider` keys its children on `lang`, so the whole app remounts on a switch and plain helpers (`fmtDate`, `StatusChip`) can read `getLang()`. `src/support.ts` holds helpline placeholders. Split: Neon did kad/home/chat/inspirasi/vendorapp, guest privacy and invite IDs (`inviteIdOf` slug, `#/jemputan/<id>`, not-found state). Three Claude subagents did booking+tabung, planner+vendor and search. Claude did App/ui/auth/core dicts, helpline and the demo switch. ~1,500 keys across 12 files.
+
+### Misses
+- **M10. Same English, different BM.** 13 keys were translated differently in different files (Undo = 'Buat asal' / 'Batal', Wedding = 'Perkahwinan' / 'Kahwin', Requested = 'Dimohon' / 'Diminta'). The file that merges last wins, so the UI was inconsistent. Root cause: each agent translated on its own, with no shared glossary. A conflict-scan script and canonical values fixed it.
+- **M11. Agents re-reported solved work.** Every subagent flagged "`fmtDate`/`StatusChip` in `ui.tsx` still English", but the owner had already made them language-aware. Root cause: the R9 freeze gave the API but did not say what the shared pieces already handle.
+- **M12. Data labels leaked in English.** Store labels like '2nd Payment' showed untranslated in Home reminders: translation happens at render, and one render point (Neon's) skipped it. The "DAYS" label in the countdown ring was missed too.
+- **M13. Key drift.** One `t()` key differed from its dictionary key by a trailing full stop, so it fell back to English with no error.
+- **R12 failed again:** zero-byte `(e.at` and `{title` in the repo root (shell redirects).
+
+### Open items
+- `src/support.ts` still has placeholders. The user needs to supply the real WhatsApp number, SSM number and address.
+- Guest privacy works like this: opening an invite link signs the demo account out. Check that this does not wipe the cross-app demo data (R16).
+
+### Rules for next round
+- **R19.** One glossary for shared terms. `src/i18n/glossary.ts` holds the canonical BM for every term that appears in more than one module (Undo, Wedding, Requested, statuses, money words). Module dictionaries import it or copy it word for word, and the brief links it before translation starts. The R9 freeze note also lists what shared helpers already handle (e.g. "`fmtDate`/`StatusChip` are language-aware"), so agents don't redo or re-report them.
+- **R20.** An i18n check is part of every round's verify step (R11). One script reports: (a) the same key with different values across dictionaries, (b) `t()`/`tr()` keys with no exact dictionary match (catches punctuation and case drift), (c) visible English literals in JSX that skip `t()`. The counts go in the handover, and all three must be 0.
+- **R21.** Data stays English; translate only at render. Store values (payment labels, statuses, kinds) are never translated in the store. Before handover, grep every render point of each data label field (e.g. `\.label\b`, `kind`, `status`) across all owners and confirm each one goes through `tr()`. Same idea as R13: count every X.

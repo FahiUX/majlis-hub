@@ -4,6 +4,7 @@ import { StoreProvider, useStore } from './store';
 import { nav, useRoute, type Route } from './router';
 import { Button, EmptyState, cx } from './components/ui';
 import { Splash } from './components/Splash';
+import { tx } from './prefs';
 import HomeScreen from './modules/home/HomeScreen';
 import SearchScreen from './modules/search/SearchScreen';
 import CompareScreen from './modules/search/CompareScreen';
@@ -27,15 +28,15 @@ import VendorApp from './modules/vendorapp/VendorApp';
 import AdminApp from './modules/admin/AdminApp';
 
 /** pages with the customer's own data; guests get a login prompt instead (RBAC, PM audit B1) */
-const PRIVATE = ['tempahan', 'majlis', 'tabung', 'kad', 'mesej', 'notifikasi'];
+const PRIVATE = ['tempahan', 'majlis', 'tabung', 'kad', 'mesej', 'notifikasi', 'v'];
 
 function LoginGate({ r }: { r: Route }) {
   const next = encodeURIComponent(r.path + (r.q.toString() ? '?' + r.q.toString() : ''));
   return (
     <div className="w-full flex-1 flex flex-col justify-center">
-      <EmptyState pose="wave" title="Sign in to continue"
-        body="This page holds your event details. Sign in with your phone number to view it."
-        action={<Button onClick={() => nav('/masuk?next=' + next)}>Sign in</Button>} />
+      <EmptyState pose="wave" title={tx('Sign in to continue')}
+        body={tx('This page holds your event details. Sign in with your phone number to view it.')}
+        action={<Button onClick={() => nav('/masuk?next=' + next)}>{tx('Sign in')}</Button>} />
     </div>
   );
 }
@@ -79,9 +80,9 @@ const hideNav = (r: Route) => NO_NAV.includes(r.parts[0]) || (r.parts[0] === 'ma
 function BottomNav({ r }: { r: Route }) {
   const { s } = useStore();
   const dark = r.parts[0] === 'inspirasi';
-  const unread = Object.keys(s.chats).length > 0;
+  const unread = s.authed && Object.keys(s.chats).length > 0;
   return (
-    <nav aria-label="Main navigation" className={cx('w-full flex flex-row items-stretch shrink-0 border-t', dark ? 'bg-black border-white/10' : 'bg-surface border-line')}>
+    <nav aria-label={tx('Main navigation')} className={cx('w-full flex flex-row items-stretch shrink-0 border-t', dark ? 'bg-black border-white/10' : 'bg-surface border-line')}>
       {TABS.map(({ to, match, label, Icon }) => {
         const on = match.includes(r.parts[0]);
         return (
@@ -91,7 +92,7 @@ function BottomNav({ r }: { r: Route }) {
               <Icon className="w-6 h-6 shrink-0" strokeWidth={on ? 2.25 : 1.75} />
               {label === 'Messages' && unread && <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-bahaya" />}
             </span>
-            {label}
+            {tx(label)}
           </button>
         );
       })}
@@ -105,9 +106,9 @@ export function Toast({ desk }: { desk?: boolean }) {
   return (
     <div role="status" className={cx('absolute z-[60]', desk ? 'right-10 bottom-10 w-[360px]' : 'left-4 right-4 bottom-40') + ' flex flex-row items-center gap-2 px-4 py-3 rounded-2xl bg-ink text-white text-sm font-medium shadow-float'}>
       {toastTone === 'info' ? <Info className="w-4 h-4 shrink-0 text-emas" /> : <CircleCheckBig className="w-4 h-4 shrink-0 text-pucuk-200" />}
-      <span className="flex-1 min-w-0">{toastMsg}</span>
+      <span className="flex-1 min-w-0">{tx(toastMsg)}</span>
       {toastAction && (
-        <button onClick={() => { toastAction.run(); toast('Restored'); }} className="min-h-11 -my-2 -mr-2 px-3 rounded-[10px] text-sm font-bold text-emas hover:bg-white/10">{toastAction.label}</button>
+        <button onClick={() => { toastAction.run(); toast(tx('Restored')); }} className="min-h-11 -my-2 -mr-2 px-3 rounded-[10px] text-sm font-bold text-emas hover:bg-white/10">{tx(toastAction.label)}</button>
       )}
     </div>
   );
@@ -119,6 +120,7 @@ function Shell() {
   const main = useRef<HTMLElement>(null);
   useEffect(() => { main.current?.scrollTo(0, 0); }, [r.path]);
   // Wave 2 admin console is a desktop web app (1440 baseline), not the phone frame
+  if (r.parts[0] === 'admin' && !s.authed) return <div className="w-full h-dvh flex flex-col justify-center bg-kertas"><LoginGate r={r} /></div>;
   if (r.parts[0] === 'admin') return <div className="relative w-full h-dvh flex flex-col bg-kertas"><Fragment key={r.path}><AdminApp r={r} /></Fragment><Toast desk /></div>;
   return (
     // phone-sized app; on desktop it sits centred like a device so stakeholders see the mobile layout

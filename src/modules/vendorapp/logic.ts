@@ -1,4 +1,5 @@
 import { addDays, TODAY } from '../../store';
+import { tx } from '../../prefs';
 import { effective, feeOf } from '../booking/money';
 import type { Booking, BookingStatus, Instalment } from '../../data/types';
 
@@ -9,7 +10,8 @@ export const NOW = new Date(TODAY + 'T20:00:00').getTime();
 /** hours left to reply: 48h from createdAt (a date, read as midnight). effective() expires it a day later, so 0h shows as "Under 1 hour" until then */
 export const hoursLeft = (b: Pick<Booking, 'createdAt'>, now = NOW) =>
   Math.max(0, Math.floor((new Date(addDays(b.createdAt, 2) + 'T00:00:00').getTime() - now) / 36e5));
-export const replyLabel = (h: number) => (h < 1 ? '1 hour' : h < 24 ? `${h}h` : `${Math.floor(h / 24)}d ${h % 24}h`);
+export const replyLabel = (h: number) =>
+  (h < 1 ? tx('1 hour') : h < 24 ? tx('{h}h', { h }) : tx('{d}d {h}h', { d: Math.floor(h / 24), h: h % 24 }));
 
 /** urgency: unanswered requests (least time first), then unpaid deposits (nearest deadline), then upcoming events, then the rest */
 export function byUrgency<T extends Booking>(list: T[]): T[] {

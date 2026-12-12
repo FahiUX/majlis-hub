@@ -3,6 +3,7 @@ import { Bookmark, ChevronRight, Flag, Heart, MapPin, MessageCircle, Play, Plus,
 import { PRESS, VerifiedBadge, cx, rm } from '../../components/ui';
 import { catById, fromPrice, vendorById } from '../../data/mock';
 import { nav } from '../../router';
+import { useT } from '../../prefs';
 import type { Reel } from '../../data/types';
 
 /** one sound switch for the whole feed (TikTok-style): starts muted (autoplay rule), stays on once the viewer unmutes */
@@ -66,6 +67,7 @@ export function ReelSlide({ reel, liked, saved, followed, commentCount, onLike, 
     tap.current.t = window.setTimeout(() => setPaused(p => !p), 280);
   };
 
+  const t = useT();
   const short = reel.desc.length > 80 && !open;
   const rail = cx('w-12 min-h-11 shrink-0 flex flex-col items-center justify-center gap-1 text-xs font-semibold text-white [text-shadow:0_1px_4px_rgba(0,0,0,.6)]', PRESS);
   const railIcon = 'w-[30px] h-[30px] shrink-0 drop-shadow';
@@ -99,26 +101,26 @@ export function ReelSlide({ reel, liked, saved, followed, commentCount, onLike, 
       {burst > 0 && <Heart key={burst} aria-hidden="true" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 fill-pink text-pink pointer-events-none animate-[pop_.8s_ease-out_forwards]" />}
 
       {/* sound: top-right under the category chips, so the rail stays short on small phones */}
-      <button aria-label={sound ? 'Mute' : 'Unmute'} aria-pressed={sound} onClick={() => toggleSound(!sound)}
+      <button aria-label={sound ? t('Mute') : t('Unmute')} aria-pressed={sound} onClick={() => toggleSound(!sound)}
         className="absolute right-3 top-[68px] z-10 h-11 shrink-0 inline-flex flex-row items-center gap-1.5 pl-3 pr-3.5 rounded-full bg-black/45 text-white text-xs font-semibold backdrop-blur-sm">
-        {sound ? <Volume2 className="w-4 h-4 shrink-0" /> : <VolumeX className="w-4 h-4 shrink-0" />}{sound ? 'Sound' : 'Muted'}
+        {sound ? <Volume2 className="w-4 h-4 shrink-0" /> : <VolumeX className="w-4 h-4 shrink-0" />}{sound ? t('Sound') : t('Muted')}
       </button>
       <div className="absolute right-2 bottom-[100px] z-10 flex flex-col items-center gap-4">
         <div className="relative w-12 h-14 shrink-0 flex flex-col items-center">
-          <button aria-label={`${v.name}'s profile`} onClick={() => nav('/vendor/' + v.id)} className="w-12 h-12 shrink-0 rounded-full border-2 border-white overflow-hidden bg-sunk">
+          <button aria-label={t("{name}'s profile", { name: v.name })} onClick={() => nav('/vendor/' + v.id)} className="w-12 h-12 shrink-0 rounded-full border-2 border-white overflow-hidden bg-sunk">
             <img src={v.img} alt="" className="w-full h-full object-cover" />
           </button>
           {!followed && (
-            <button aria-label={`Follow ${v.name}`} onClick={onFollow} className={cx('absolute -bottom-3.5 left-1/2 -translate-x-1/2 w-11 h-11 flex items-center justify-center', PRESS)}>
+            <button aria-label={t('Follow {name}', { name: v.name })} onClick={onFollow} className={cx('absolute -bottom-3.5 left-1/2 -translate-x-1/2 w-11 h-11 flex items-center justify-center', PRESS)}>
               <span className="w-6 h-6 rounded-full bg-hijau text-white ring-2 ring-white/80 flex items-center justify-center"><Plus className="w-3.5 h-3.5 shrink-0" strokeWidth={2.75} /></span>
             </button>
           )}
         </div>
-        <button aria-label="Like" aria-pressed={liked} onClick={onLike} className={rail}><Heart className={cx(railIcon, liked && 'fill-pink text-pink')} />{fmtN(reel.likes + (liked ? 1 : 0))}</button>
-        <button aria-label="Comments" onClick={onComments} className={rail}><MessageCircle className={railIcon} />{fmtN(commentCount)}</button>
-        <button aria-label="Save" aria-pressed={saved} onClick={onSave} className={rail}><Bookmark className={cx(railIcon, saved && 'fill-white')} />{saved ? 'Saved' : 'Save'}</button>
-        <button aria-label="Share" onClick={onShare} className={rail}><Share2 className={railIcon} />{fmtN(reel.shares)}</button>
-        <button aria-label="Report" onClick={onReport} className={cx(rail, 'min-w-11 min-h-11')}><Flag className="w-[26px] h-[26px] shrink-0 drop-shadow" />Report</button>
+        <button aria-label={t('Like')} aria-pressed={liked} onClick={onLike} className={rail}><Heart className={cx(railIcon, liked && 'fill-pink text-pink')} />{fmtN(reel.likes + (liked ? 1 : 0))}</button>
+        <button aria-label={t('Comments')} onClick={onComments} className={rail}><MessageCircle className={railIcon} />{fmtN(commentCount)}</button>
+        <button aria-label={t('Save')} aria-pressed={saved} onClick={onSave} className={rail}><Bookmark className={cx(railIcon, saved && 'fill-white')} />{saved ? t('Saved') : t('Save')}</button>
+        <button aria-label={t('Share')} onClick={onShare} className={rail}><Share2 className={railIcon} />{fmtN(reel.shares)}</button>
+        <button aria-label={t('Report')} onClick={onReport} className={cx(rail, 'min-w-11 min-h-11')}><Flag className="w-[26px] h-[26px] shrink-0 drop-shadow" />{t('Report')}</button>
       </div>
 
       <div className="absolute left-4 right-[76px] bottom-6 z-10 flex flex-col gap-1.5 [text-shadow:0_1px_6px_rgba(0,0,0,.5)]">
@@ -127,19 +129,19 @@ export function ReelSlide({ reel, liked, saved, followed, commentCount, onLike, 
           <span className="w-fit [text-shadow:none]"><VerifiedBadge v={v} onPhoto /></span>
         </button>
         <h2 className="w-full text-[17px] leading-snug font-bold">{reel.title}</h2>
-        <p className="w-full flex flex-row items-center gap-1 text-[13px]"><MapPin className="w-3.5 h-3.5 shrink-0" />{reel.loc} · {v.km} km · {catById(v.cat).name}</p>
+        <p className="w-full flex flex-row items-center gap-1 text-[13px]"><MapPin className="w-3.5 h-3.5 shrink-0" />{reel.loc} · {v.km} km · {t(catById(v.cat).name)}</p>
         <p className="w-full text-sm leading-snug">
           {short ? reel.desc.slice(0, 80).trimEnd() + '… ' : reel.desc + ' '}
           {!short && <span className="font-semibold">{reel.tags}</span>}
         </p>
-        {reel.desc.length > 80 && <button onClick={() => setOpen(o => !o)} className="w-fit min-w-11 min-h-11 -my-2 py-2.5 text-left text-[13px] leading-5 font-bold text-white/90 hover:text-white">{open ? 'Less' : 'more'}</button>}
+        {reel.desc.length > 80 && <button onClick={() => setOpen(o => !o)} className="w-fit min-w-11 min-h-11 -my-2 py-2.5 text-left text-[13px] leading-5 font-bold text-white/90 hover:text-white">{open ? t('Less') : t('more')}</button>}
         <span className="relative w-full h-[3px] shrink-0 rounded-full bg-white/30 overflow-hidden mt-1" aria-hidden="true">
           {!noVideo
             ? <span className="absolute inset-y-0 left-0 w-full origin-left bg-surface transition-transform duration-150 ease-linear" style={{ transform: `scaleX(${progress})` }} />
             : active && !paused && <span className="absolute inset-y-0 left-0 w-full origin-left bg-surface animate-[grow_10s_linear_infinite]" />}
         </span>
         <button onClick={() => nav('/vendor/' + v.id)} className={cx('w-full min-h-11 flex flex-row items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/18 hover:bg-white/24 backdrop-blur-md border border-white/28 text-sm font-semibold [text-shadow:none]', PRESS)}>
-          <span className="flex-1 min-w-0 text-left">View packages · from {rm(fromPrice(v))}</span>
+          <span className="flex-1 min-w-0 text-left">{t('View packages · from {price}', { price: rm(fromPrice(v)) })}</span>
           <ChevronRight className="w-4 h-4 shrink-0" />
         </button>
       </div>

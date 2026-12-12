@@ -1,12 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, CornerUpLeft, VideoOff } from 'lucide-react';
 import type { ChatMsg } from '../../data/types';
+import { useT } from '../../prefs';
 import { alive, whenLabel } from './media';
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** WhatsApp-style full-screen media viewer: swipe (native scroll-snap) or arrows through every photo/video in the thread */
 export function Gallery({ items, start, who, onClose, onReply }: { items: ChatMsg[]; start: number; who: string; onClose: () => void; onReply?: (m: ChatMsg) => void }) {
+  const t = useT();
   const dialog = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLButtonElement>(null);
@@ -58,15 +60,15 @@ export function Gallery({ items, start, who, onClose, onReply }: { items: ChatMs
   useEffect(() => { [...(track.current?.children ?? [])].forEach((el, i) => i !== at && el.querySelector('video')?.pause()); }, [at]);
   const m = items[at];
   return (
-    <div ref={dialog} role="dialog" aria-modal="true" aria-label="Media" className="absolute inset-0 z-50 bg-black text-white flex flex-col">
+    <div ref={dialog} role="dialog" aria-modal="true" aria-label={t('Media')} className="absolute inset-0 z-50 bg-black text-white flex flex-col">
       <div className="w-full flex flex-row items-center gap-2 p-2">
-        <button ref={back} aria-label="Close" onClick={onClose} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-white/10"><ArrowLeft className="w-6 h-6 shrink-0" /></button>
+        <button ref={back} aria-label={t('Close')} onClick={onClose} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-white/10"><ArrowLeft className="w-6 h-6 shrink-0" /></button>
         <span className="flex-1 min-w-0 flex flex-col">
-          <span className="w-full text-[15px] font-semibold">{m?.me ? 'You' : who}</span>
+          <span className="w-full text-[15px] font-semibold">{m?.me ? t('You') : who}</span>
           <span className="w-full text-xs text-white/70">{m && whenLabel(m)}</span>
         </span>
         {items.length > 1 && <span className="w-fit text-sm text-white/70 num">{at + 1} / {items.length}</span>}
-        {onReply && <button aria-label="Reply" onClick={() => m && onReply(m)} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-white/10"><CornerUpLeft className="w-5 h-5 shrink-0" /></button>}
+        {onReply && <button aria-label={t('Reply')} onClick={() => m && onReply(m)} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-white/10"><CornerUpLeft className="w-5 h-5 shrink-0" /></button>}
       </div>
       <div className="relative w-full flex-1 min-h-0">
         <div ref={track} onScroll={e => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
@@ -75,14 +77,14 @@ export function Gallery({ items, start, who, onClose, onReply }: { items: ChatMs
             <div key={i} className="w-full h-full shrink-0 snap-center flex items-center justify-center">
               {x.video
                 ? (alive(x.video)
-                  ? <video src={x.video} controls playsInline className="w-full h-full object-contain" aria-label="Video" />
-                  : <span className="flex flex-col items-center gap-2 text-white/70 text-sm"><VideoOff className="w-8 h-8 shrink-0" />Video is no longer available</span>)
-                : <img src={x.photo} alt={x.text || 'Photo'} className="w-full h-full object-contain" />}
+                  ? <video src={x.video} controls playsInline className="w-full h-full object-contain" aria-label={t('Video')} />
+                  : <span className="flex flex-col items-center gap-2 text-white/70 text-sm"><VideoOff className="w-8 h-8 shrink-0" />{t('Video is no longer available')}</span>)
+                : <img src={x.photo} alt={x.text || t('Photo')} className="w-full h-full object-contain" />}
             </div>
           ))}
         </div>
-        {at > 0 && <button ref={prevBtn} aria-label="Previous" onClick={() => go(at - 1)} className="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/50 flex items-center justify-center"><ChevronLeft className="w-6 h-6 shrink-0" /></button>}
-        {at < items.length - 1 && <button ref={nextBtn} aria-label="Next" onClick={() => go(at + 1)} className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/50 flex items-center justify-center"><ChevronRight className="w-6 h-6 shrink-0" /></button>}
+        {at > 0 && <button ref={prevBtn} aria-label={t('Previous')} onClick={() => go(at - 1)} className="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/50 flex items-center justify-center"><ChevronLeft className="w-6 h-6 shrink-0" /></button>}
+        {at < items.length - 1 && <button ref={nextBtn} aria-label={t('Next')} onClick={() => go(at + 1)} className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/50 flex items-center justify-center"><ChevronRight className="w-6 h-6 shrink-0" /></button>}
       </div>
       <p className="w-full px-5 py-4 text-[15px] leading-[22px] text-center whitespace-pre-wrap break-words">{m?.text || '\u00a0'}</p>
     </div>

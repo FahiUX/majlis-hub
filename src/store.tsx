@@ -146,7 +146,12 @@ const initial: AppState = {
 
 const KEY = 'weev.en.v1';
 const load = (): AppState => {
-  try { const s = localStorage.getItem(KEY); return s ? { ...initial, ...JSON.parse(s) } : initial; } catch { return initial; }
+  try {
+    const s = localStorage.getItem(KEY);
+    if (s) return { ...initial, ...JSON.parse(s) };
+    // a fresh visitor arriving on an invite link is a guest, never the seeded demo couple (R9 guest privacy)
+    return location.hash.startsWith('#/jemputan') ? { ...initial, authed: false } : initial;
+  } catch { return initial; }
 };
 
 interface Ctx { s: AppState; set: (fn: (s: AppState) => Partial<AppState>) => void; reset: () => void; toast: (msg: string, tone?: ToastTone, action?: ToastAction) => void; toastMsg: string | null; toastTone: ToastTone; toastAction: ToastAction | null }

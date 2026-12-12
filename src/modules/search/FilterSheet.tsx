@@ -3,19 +3,21 @@ import { CalendarCheck, Loader2, LocateFixed, Minus, Plus, Star } from 'lucide-r
 import { TOWNS, kmFrom } from '../../data/mock';
 import { Button, Chip, Divider, Sheet, cx, fmtDate, rm } from '../../components/ui';
 import { useStore } from '../../store';
+import { useT } from '../../prefs';
 import { HALAL_CATS, PRICE_MAX, PRICE_STEP, STATES, histogram, originOf, search, townsIn, type Filters } from './searchLogic';
 
 const THUMB = 'absolute inset-0 w-full h-11 appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-7 [&::-webkit-slider-thumb]:h-7 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-surface [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-hijau [&::-webkit-slider-thumb]:shadow-float [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:w-7 [&::-moz-range-thumb]:h-7 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-surface [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-hijau';
 
 /** two-handle budget slider: two native range inputs on one track, snapping to RM 100 */
 export function BudgetSlider({ min, max, cat, onChange }: { min: number; max: number; cat: Filters['cat']; onChange: (min: number, max: number) => void }) {
+  const t = useT();
   const bars = histogram(cat);
   const top = Math.max(1, ...bars.map(b => b.count));
   const pct = (n: number) => (n / PRICE_MAX) * 100;
   return (
     <div className="w-full flex flex-col gap-3">
       <div className="w-full flex flex-row items-center gap-2">
-        <span className="flex-1 min-w-0 text-sm text-muted">Budget (starting price)</span>
+        <span className="flex-1 min-w-0 text-sm text-muted">{t('Budget (starting price)')}</span>
         <span className="w-fit shrink-0 text-[15px] font-bold num">{rm(min)} – {max >= PRICE_MAX ? rm(PRICE_MAX) + '+' : rm(max)}</span>
       </div>
       <div className="w-full flex flex-row items-end gap-1 h-12" aria-hidden="true">
@@ -26,9 +28,9 @@ export function BudgetSlider({ min, max, cat, onChange }: { min: number; max: nu
       <div className="relative w-full h-11 shrink-0">
         <span className="absolute left-0 right-0 top-[20px] h-1 rounded-full bg-line" />
         <span className="absolute top-[20px] h-1 rounded-full bg-hijau" style={{ left: pct(min) + '%', right: 100 - pct(max) + '%' }} />
-        <input type="range" aria-label="Minimum budget" min={0} max={PRICE_MAX} step={PRICE_STEP} value={min} className={THUMB}
+        <input type="range" aria-label={t('Minimum budget')} min={0} max={PRICE_MAX} step={PRICE_STEP} value={min} className={THUMB}
           onChange={e => onChange(Math.min(Number(e.target.value), max - PRICE_STEP), max)} />
-        <input type="range" aria-label="Maximum budget" min={0} max={PRICE_MAX} step={PRICE_STEP} value={max} className={THUMB}
+        <input type="range" aria-label={t('Maximum budget')} min={0} max={PRICE_MAX} step={PRICE_STEP} value={max} className={THUMB}
           onChange={e => onChange(min, Math.max(Number(e.target.value), min + PRICE_STEP))} />
       </div>
       <div className="w-full flex flex-row items-center justify-between text-xs text-muted num">
@@ -39,6 +41,7 @@ export function BudgetSlider({ min, max, cat, onChange }: { min: number; max: nu
 }
 
 export default function FilterSheet({ open, f, onClose, onApply }: { open: boolean; f: Filters; onClose: () => void; onApply: (f: Filters) => void }) {
+  const t = useT();
   const [d, setD] = useState(f);
   const ev = useStore().s.event;
   const ctx = { place: ev?.place, date: ev?.date };
@@ -60,92 +63,94 @@ export default function FilterSheet({ open, f, onClose, onApply }: { open: boole
   const count = search(d, ctx).length;
   const halalOk = !d.cat || HALAL_CATS.includes(d.cat);
   return (
-    <Sheet open={open} onClose={onClose} title="Filter & sort"
+    <Sheet open={open} onClose={onClose} title={t('Filter & sort')}
       footer={<>
-        <Button variant="secondary" onClick={() => setD({ ...d, km: 70, state: null, town: null, min: 0, max: PRICE_MAX, sort: 'near', r4: false, verified: true, free: false, pax: 0, halal: false, fromMajlis: false })}>Reset</Button>
-        <Button block onClick={() => onApply(d)} disabled={count === 0}>{count === 0 ? 'No matches' : `Show ${count} ${count === 1 ? 'vendor' : 'vendors'}`}</Button>
+        <Button variant="secondary" onClick={() => setD({ ...d, km: 70, state: null, town: null, min: 0, max: PRICE_MAX, sort: 'near', r4: false, verified: true, free: false, pax: 0, halal: false, fromMajlis: false })}>{t('Reset')}</Button>
+        <Button block onClick={() => onApply(d)} disabled={count === 0}>{count === 0 ? t('No matches') : t(count === 1 ? 'Show {n} vendor' : 'Show {n} vendors', { n: count })}</Button>
       </>}>
       <BudgetSlider min={d.min} max={d.max} cat={d.cat} onChange={(min, max) => setD({ ...d, min, max })} />
       <Divider />
       <div className="w-full flex flex-col gap-3">
         <div className="w-full flex flex-row items-center gap-2">
-          <span className="flex-1 min-w-0 text-sm font-semibold">Location</span>
-          <div className="w-fit shrink-0 flex flex-row p-0.5 rounded-full bg-sunk" role="group" aria-label="Location mode">
+          <span className="flex-1 min-w-0 text-sm font-semibold">{t('Location')}</span>
+          <div className="w-fit shrink-0 flex flex-row p-0.5 rounded-full bg-sunk" role="group" aria-label={t('Location mode')}>
             {(['radius', 'state'] as const).map(m => (
               <button key={m} aria-pressed={mode === m} onClick={() => { setMode(m); setD({ ...d, state: m === 'radius' ? null : d.state ?? STATES[0], town: null }); }}
-                className={cx('relative px-3 py-1.5 rounded-full text-xs font-bold before:absolute before:-inset-y-2 before:inset-x-0', mode === m ? 'bg-surface text-ink shadow-float' : 'text-muted')}>{m === 'radius' ? 'Distance' : 'By state'}</button>
+                className={cx('relative px-3 py-1.5 rounded-full text-xs font-bold before:absolute before:-inset-y-2 before:inset-x-0', mode === m ? 'bg-surface text-ink shadow-float' : 'text-muted')}>{m === 'radius' ? t('Distance') : t('By state')}</button>
             ))}
           </div>
         </div>
         {mode === 'radius' ? (
           <div className="w-full flex flex-col gap-1">
             <div className="w-full flex flex-row items-center gap-2">
-              <span className="flex-1 min-w-0 text-sm text-muted">Maximum distance</span>
+              <span className="flex-1 min-w-0 text-sm text-muted">{t('Maximum distance')}</span>
               <span className="w-fit shrink-0 text-[15px] font-bold num">{d.km} km</span>
             </div>
-            <input type="range" aria-label="Maximum distance in km" min={10} max={150} step={5} value={d.km}
+            <input type="range" aria-label={t('Maximum distance in km')} min={10} max={150} step={5} value={d.km}
               onChange={e => setD({ ...d, km: Number(e.target.value) })} className="w-full h-11 accent-hijau" />
             <Button variant="secondary" onClick={useGps} disabled={gps === 'busy'} aria-busy={gps === 'busy'}>
-              {gps === 'busy' ? <Loader2 className="w-4 h-4 shrink-0 animate-spin" /> : <LocateFixed className="w-4 h-4 shrink-0" />}{gps === 'busy' ? 'Finding location…' : 'Use current location'}
+              {gps === 'busy' ? <Loader2 className="w-4 h-4 shrink-0 animate-spin" /> : <LocateFixed className="w-4 h-4 shrink-0" />}{gps === 'busy' ? t('Finding location…') : t('Use current location')}
             </Button>
           </div>
         ) : (
           <div className="w-full flex flex-col gap-3">
-            {gps === 'denied' && <p role="alert" className="w-full text-sm text-amaran">Unable to access location. Choose your state and district.</p>}
+            {gps === 'denied' && <p role="alert" className="w-full text-sm text-amaran">{t('Unable to access location. Choose your state and district.')}</p>}
             <div className="w-full flex flex-row flex-wrap gap-2">
               {STATES.map(st => <Chip key={st} on={d.state === st} onClick={() => setD({ ...d, state: st, town: null })}>{st}</Chip>)}
             </div>
             {d.state && (
               <label className="w-full flex flex-col gap-1.5">
-                <span className="w-full text-[13px] font-semibold">District / town</span>
+                <span className="w-full text-[13px] font-semibold">{t('District / town')}</span>
                 <select value={d.town ?? ''} onChange={e => setD({ ...d, town: e.target.value || null })}
                   className="w-full px-3.5 py-3.5 leading-5 rounded-[10px] bg-surface text-[15px] field">
-                  <option value="">All in {d.state}</option>
+                  <option value="">{t('All in {state}', { state: d.state })}</option>
                   {townsIn(d.state).map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
               </label>
             )}
           </div>
         )}
-        <p className="w-full text-xs text-muted">{mode === 'radius' ? `Distance measured from ${originOf(d, ev?.place)}${d.town ? ' (your current location)' : ev ? ' (your event location)' : ''}.` : d.town ? `Vendors based in ${d.town}; distance from ${d.town}.` : 'Vendors based in this state.'}</p>
+        <p className="w-full text-xs text-muted">{mode === 'radius'
+          ? t(d.town ? 'Distance measured from {place} (your current location).' : ev ? 'Distance measured from {place} (your event location).' : 'Distance measured from {place}.', { place: originOf(d, ev?.place) })
+          : d.town ? t('Vendors based in {town}; distance from {town}.', { town: d.town }) : t('Vendors based in this state.')}</p>
       </div>
       <Divider />
       <div className="w-full flex flex-col gap-3">
-        <span className="w-full text-sm font-semibold">Your event</span>
+        <span className="w-full text-sm font-semibold">{t('Your event')}</span>
         <div className="w-full flex flex-row flex-wrap gap-2">
           <Chip on={d.free} disabled={!ev} onClick={() => setD({ ...d, free: !d.free })} className="disabled:text-muted disabled:bg-kertas disabled:cursor-not-allowed">
-            <CalendarCheck className="w-3.5 h-3.5 shrink-0" />Free on {ev ? fmtDate(ev.date) : 'event date'}
+            <CalendarCheck className="w-3.5 h-3.5 shrink-0" />{ev ? t('Free on {date}', { date: fmtDate(ev.date) }) : t('Free on event date')}
           </Chip>
-          <Chip on={d.halal} disabled={!halalOk} onClick={() => setD({ ...d, halal: !d.halal })} className="disabled:text-muted disabled:bg-kertas disabled:cursor-not-allowed">Halal</Chip>
+          <Chip on={d.halal} disabled={!halalOk} onClick={() => setD({ ...d, halal: !d.halal })} className="disabled:text-muted disabled:bg-kertas disabled:cursor-not-allowed">{t('Halal')}</Chip>
         </div>
-        {!halalOk && <p className="w-full text-xs text-muted">Halal: not applicable for this category.</p>}
+        {!halalOk && <p className="w-full text-xs text-muted">{t('Halal: not applicable for this category.')}</p>}
         <div className="w-full flex flex-row items-center gap-3">
           <span className="flex-1 min-w-0 flex flex-col">
-            <span className="w-full text-sm">Guest count</span>
-            <span className="w-full text-xs text-muted">{d.pax ? `Vendors that can handle ${d.pax} guests` : 'Not filtered'}</span>
+            <span className="w-full text-sm">{t('Guest count')}</span>
+            <span className="w-full text-xs text-muted">{d.pax ? t('Vendors that can handle {n} guests', { n: d.pax }) : t('Not filtered')}</span>
           </span>
-          <button aria-label="Decrease guests" disabled={!d.pax} onClick={() => setD({ ...d, pax: Math.max(0, d.pax - 100) })}
+          <button aria-label={t('Decrease guests')} disabled={!d.pax} onClick={() => setD({ ...d, pax: Math.max(0, d.pax - 100) })}
             className="w-11 h-11 shrink-0 rounded-full border border-line2 bg-surface flex items-center justify-center disabled:opacity-40"><Minus className="w-4 h-4 shrink-0" /></button>
           <span className="w-12 shrink-0 text-center text-[15px] font-bold num">{d.pax || '–'}</span>
-          <button aria-label="Increase guests" onClick={() => setD({ ...d, pax: d.pax ? d.pax + 100 : ev?.pax ?? 300 })}
+          <button aria-label={t('Increase guests')} onClick={() => setD({ ...d, pax: d.pax ? d.pax + 100 : ev?.pax ?? 300 })}
             className="w-11 h-11 shrink-0 rounded-full border border-line2 bg-surface flex items-center justify-center"><Plus className="w-4 h-4 shrink-0" /></button>
         </div>
       </div>
       <Divider />
       <div className="w-full flex flex-col gap-3">
-        <span className="w-full text-sm font-semibold">Sort by</span>
+        <span className="w-full text-sm font-semibold">{t('Sort by')}</span>
         <div className="w-full flex flex-row flex-wrap gap-2">
           {([['near', 'Nearest'], ['top', 'Top rated'], ['price', 'Price low to high']] as const).map(([k, l]) => (
-            <Chip key={k} on={d.sort === k} onClick={() => setD({ ...d, sort: k })}>{l}</Chip>
+            <Chip key={k} on={d.sort === k} onClick={() => setD({ ...d, sort: k })}>{t(l)}</Chip>
           ))}
         </div>
       </div>
       <Divider />
       <div className="w-full flex flex-row flex-wrap gap-2">
-        <Chip on={d.r4} onClick={() => setD({ ...d, r4: !d.r4 })}><Star className="w-3.5 h-3.5 shrink-0 fill-current" />4 &amp; above</Chip>
-        <Chip on={d.verified} onClick={() => setD({ ...d, verified: !d.verified })}>Verified only</Chip>
+        <Chip on={d.r4} onClick={() => setD({ ...d, r4: !d.r4 })}><Star className="w-3.5 h-3.5 shrink-0 fill-current" />{t('4 & above')}</Chip>
+        <Chip on={d.verified} onClick={() => setD({ ...d, verified: !d.verified })}>{t('Verified only')}</Chip>
       </div>
-      <p className="w-full text-xs text-muted">All vendors on WEEV are verified before being listed.</p>
+      <p className="w-full text-xs text-muted">{t('All vendors on WEEV are verified before being listed.')}</p>
     </Sheet>
   );
 }

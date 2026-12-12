@@ -5,16 +5,18 @@ import { vendorById } from '../../data/mock';
 import type { Booking } from '../../data/types';
 import { effective } from './money';
 import MoneyBar from './MoneyBar';
+import { useT } from '../../prefs';
 import { Button, EmptyState, Img, StatusChip, TopBar, cx, fmtDate, rm } from '../../components/ui';
 
 export { effective } from './money';
 
 export function DepositLine({ b }: { b: Booking }) {
+  const t = useT();
   const left = daysBetween(TODAY, b.depositDeadline ?? TODAY);
   return (
     <span className={cx('w-full flex flex-row items-center gap-1.5 text-sm font-semibold', left <= 3 ? 'text-bahaya' : 'text-amaran')}>
       <Hourglass className="w-4 h-4 shrink-0" />
-      <span className="flex-1 min-w-0">{left <= 0 ? 'Last day to lock your date' : `${left} ${left === 1 ? 'day' : 'days'} left to pay the booking fee`}</span>
+      <span className="flex-1 min-w-0">{left <= 0 ? t('Last day to lock your date') : t(left === 1 ? '{n} day left to pay the booking fee' : '{n} days left to pay the booking fee', { n: left })}</span>
     </span>
   );
 }
@@ -27,11 +29,12 @@ const GROUPS: [string, (b: Booking) => boolean][] = [
 
 export default function BookingList() {
   const { s } = useStore();
+  const t = useT();
   return (
     <div className="w-full flex flex-col">
-      <TopBar title="My bookings" fallback="/majlis" />
+      <TopBar title={t('My bookings')} fallback="/majlis" />
       {s.bookings.length === 0 ? (
-        <EmptyState pose="sleeping-nest" title="No bookings yet" body="Browse vendors and send a request. All your bookings will appear here." action={<Button onClick={() => nav('/cari')}>Browse vendors</Button>} />
+        <EmptyState pose="sleeping-nest" title={t('No bookings yet')} body={t('Browse vendors and send a request. All your bookings will appear here.')} action={<Button onClick={() => nav('/cari')}>{t('Browse vendors')}</Button>} />
       ) : (
         <div className="w-full flex flex-col gap-6 p-5">
           <MoneyBar bookings={s.bookings} budget={s.event?.budget} />
@@ -40,7 +43,7 @@ export default function BookingList() {
             if (!list.length) return null;
             return (
               <section key={label} className="w-full flex flex-col gap-3">
-                <h2 className="w-full text-base font-semibold">{label} · {list.length}</h2>
+                <h2 className="w-full text-base font-semibold">{t(label)} · {list.length}</h2>
                 {list.map(b => {
                   const v = vendorById(b.vendorId);
                   if (!v) return null;
